@@ -116,6 +116,20 @@ MODIFIERS = {
 
 MODIFIER_ORDER = ("Ctrl", "Alt", "Shift", "Win")
 
+# A modifier must be spelled out: a glyph reads as part of the key that
+# follows it, so a label such as Ctrl+⇧T is ambiguous. This applies to the
+# shortcut surfaces only, never to arrow keys or to prose.
+MODIFIER_GLYPHS = {
+    "⇧": "Shift",
+    "⌘": "Cmd",
+    "⌥": "Alt",
+    "⌃": "Ctrl",
+    "⇪": "CapsLock",
+    "⎇": "Alt",
+    "⊞": "Win",
+    "❖": "Win",
+}
+
 KEYS = {
     "esc": "Esc",
     "escape": "Esc",
@@ -182,6 +196,21 @@ KEY_ALIASES = {
     "oemopenbrackets": "[",
     "oemclosebrackets": "]",
 }
+
+
+def glyph_modifier(label: str) -> tuple[str, str] | None:
+    """Return the first modifier glyph in a label, with the name to write."""
+    text = html.unescape(label)
+    for glyph, name in MODIFIER_GLYPHS.items():
+        if glyph in text:
+            return glyph, name
+    return None
+
+
+def note_glyph(label: str, glyphed: list[str] | None) -> None:
+    """Record a shortcut label that writes a modifier as a glyph."""
+    if glyphed is not None and glyph_modifier(label):
+        glyphed.append(label)
 
 
 def decode(text: str) -> str:
@@ -252,7 +281,7 @@ def normalize(chord: str) -> str | None:
     return "+".join([*modifiers, key])
 
 
-def jsx_keycap_chords(text: str) -> set[str]:
+def jsx_keycap_chords(text: str, glyphed: list[str] | None = None) -> set[str]:
     """Chords spelled as separate keycaps joined by `+` on one line."""
     found: set[str] = set()
     for run in JSX_KEYCAP_RUN.finditer(text):
@@ -260,13 +289,20 @@ def jsx_keycap_chords(text: str) -> set[str]:
             re.sub(r"<[^>]+>", "", keycap).strip()
             for keycap in re.findall(r"<kbd[^>]*>[^<]{1,20}</kbd>", run.group(0), re.IGNORECASE)
         ]
-        chord = normalize("+".join(keys))
+        label = "+".join(keys)
+        note_glyph(label, glyphed)
+        chord = normalize(label)
         if chord:
             found.add(chord)
     return found
 
 
-def announcements(text: str, patterns: list[str], constants: dict[str, str]) -> set[str]:
+def announcements(
+    text: str,
+    patterns: list[str],
+    constants: dict[str, str],
+    glyphed: list[str] | None = None,
+) -> set[str]:
     found: set[str] = set()
     if JS_SHORTCUT in patterns and JS_SHORTCUT_NAME not in patterns:
         # Every surface that announces a literal shortcut may name a constant
@@ -275,27 +311,30 @@ def announcements(text: str, patterns: list[str], constants: dict[str, str]) -> 
     if JS_KEYCAP in patterns:
         # A run is one chord; leave the individual keycaps out so the final
         # letter does not also count as a shortcut on its own.
-        found |= jsx_keycap_chords(text)
+        found |= jsx_keycap_chords(text, glyphed)
         text = JSX_KEYCAP_RUN.sub(" ", text)
     for pattern in patterns:
         for match in re.finditer(pattern, text):
             value = match.group(1)
             if value in constants:
                 value = constants[value]
+            note_glyph(value, glyphed)
             chord = normalize(value)
             if chord:
                 found.add(chord)
     return found
 
 
-def kbd_sheet_chords(text: str) -> set[str]:
+def kbd_sheet_chords(text: str, glyphed: list[str] | None = None) -> set[str]:
     """Read a shortcut sheet: one <dt> holding one or more <kbd> keycaps."""
     found: set[str] = set()
     for row in re.finditer(r"<dt[^>]*>(.*?)</dt>", text, re.DOTALL):
         keys = re.findall(r"<kbd[^>]*>(.*?)</kbd>", row.group(1), re.DOTALL)
         if not keys:
             continue
-        chord = normalize("+".join(re.sub(r"<[^>]+>", "", key).strip() for key in keys))
+        label = "+".join(re.sub(r"<[^>]+>", "", key).strip() for key in keys)
+        note_glyph(label, glyphed)
+        chord = normalize(label)
         if chord:
             found.add(chord)
     return found
@@ -927,11 +966,14 @@ def is_glob(source: str) -> bool:
     return any(character in source for character in "*?[")
 
 
-def gather(repo: Path, patterns: list[tuple[str, list[str]]]) -> tuple[set[str], dict[str, str], list[Path]]:
-    """Return announced chords, constants and the files that were examined."""
+def gather(
+    repo: Path, patterns: list[tuple[str, list[str]]]
+) -> tuple[set[str], dict[str, str], list[Path], list[tuple[Path, str]]]:
+    """Return announced chords, constants, examined files and glyph labels."""
     chords: set[str] = set()
     constants: dict[str, str] = {}
     examined: set[Path] = set()
+    glyphed: list[tuple[Path, str]] = []
     for source, _ in patterns:
         for path in sorted(repo.glob(source)):
             if not path.is_file() or is_test_file(path):
@@ -943,8 +985,10 @@ def gather(repo: Path, patterns: list[tuple[str, list[str]]]) -> tuple[set[str],
         for path in sorted(repo.glob(source)):
             if not path.is_file() or is_test_file(path):
                 continue
-            chords |= announcements(read(path), regexes, constants)
-    return chords, constants, sorted(examined)
+            labels: list[str] = []
+            chords |= announcements(read(path), regexes, constants, labels)
+            glyphed.extend((path, label) for label in labels)
+    return chords, constants, sorted(examined), glyphed
 
 
 def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
@@ -985,13 +1029,15 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
             return [f"{repo.name}: no shortcut rules are registered for this app"], ""
         return [], ""
 
-    announced, _, announce_files = gather(repo, rules["announce"])
+    announced, _, announce_files, glyphed = gather(repo, rules["announce"])
     examined_announcements = set(announce_files)
     problems: list[str] = []
     for relative in rules.get("kbd_sheet", []):
         path = repo / relative
         if path.is_file():
-            announced |= kbd_sheet_chords(read(path))
+            labels: list[str] = []
+            announced |= kbd_sheet_chords(read(path), labels)
+            glyphed.extend((path, label) for label in labels)
             examined_announcements.add(path)
         else:
             problems.append(f"{repo.name}: shortcut sheet {relative} is gone")
@@ -1018,6 +1064,21 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
     allowed = rules.get("allow", {})
     for chord in sorted(announced - handled - PLATFORM_CHORDS - set(allowed)):
         problems.append(f"{repo.name}: announces {chord} but no handler resolves it")
+
+    reported: set[tuple[str, str]] = set()
+    for path, label in glyphed:
+        hit = glyph_modifier(label)
+        if not hit:
+            continue
+        key = (path.as_posix(), label)
+        if key in reported:
+            continue
+        reported.add(key)
+        glyph, name = hit
+        problems.append(
+            f"{repo.name}: {path.relative_to(repo).as_posix()} writes the {name} modifier "
+            f"as {glyph} in \"{label}\"; spell it out"
+        )
     summary = (
         f"{len(examined_announcements)} announcement file(s), {len(handler_files)} handler file(s), "
         f"{len(announced)} announced, {len(handled)} resolved"

@@ -26,13 +26,13 @@ def write(path: Path, text: str) -> None:
 class ViewerRepo:
     """A CyberViewer-shaped repository: HTML announcements and js handlers."""
 
-    def __init__(self, root: Path, announcements: str, script: str) -> None:
+    def __init__(self, root: Path, announcements: str, script: str, extra_html: str = "") -> None:
         self.path = root / "CyberViewer"
         self.path.mkdir()
         write(self.path / "package.json", "{}")
         write(
             self.path / "CyberViewer.html",
-            f"<!doctype html>\n<button {announcements}></button>\n",
+            f"<!doctype html>\n<button {announcements}></button>\n{extra_html}\n",
         )
         write(self.path / "js" / "app.js", script)
         # The app rules declare these too; the checker now fails when one is
@@ -78,6 +78,60 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("Ctrl+Shift+F", problems[0])
         self.assertIn("no handler resolves it", problems[0])
+
+    def test_glyph_modifier_in_menu_shortcut_fails(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'class="menu-shortcut">Ctrl+&#8679;T</span',
+            "if (e.ctrlKey && e.shiftKey && e.key === 't') reopenTab();\n",
+        )
+        problems, _ = repo.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("writes the Shift modifier as ⇧", problems[0])
+        self.assertIn("CyberViewer.html", problems[0])
+        self.assertIn("spell it out", problems[0])
+
+    def test_glyph_modifier_in_tooltip_fails(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Ctrl+⌘+K"',
+            "if ((e.ctrlKey || e.metaKey) && e.key === 'k') openLink();\n",
+        )
+        problems, _ = repo.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("writes the Cmd modifier as ⌘", problems[0])
+
+    def test_glyph_modifier_in_shortcut_sheet_fails(self) -> None:
+        sheet = (
+            '<dl><div><dt><kbd>Ctrl</kbd><kbd>⇧</kbd><kbd>T</kbd></dt>'
+            '<dd>Reopen</dd></div></dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("writes the Shift modifier as ⇧", problems[0])
+        self.assertIn("Ctrl+⇧+T", problems[0])
+
+    def test_spelled_out_modifiers_and_arrows_pass(self) -> None:
+        sheet = (
+            '<dl>'
+            '<div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></dt><dd>Reopen</dd></div>'
+            '<div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Move</dd></div>'
+            '</dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
 
     def test_platform_chords_are_exempt(self) -> None:
         repo = ViewerRepo(
