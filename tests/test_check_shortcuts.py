@@ -262,6 +262,67 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertIn("Alt+M", chords)
         self.assertIn("J", chords)
 
+    def test_named_chord_constant_is_announced(self) -> None:
+        text = (
+            "const OPEN_ACCELERATOR = 'Ctrl+K'\n"
+            "const item = { shortcut: OPEN_ACCELERATOR, label: 'Open' }\n"
+        )
+        constants = check_shortcuts.chord_constants(text)
+        chords = check_shortcuts.announcements(text, [check_shortcuts.JS_SHORTCUT], constants)
+        self.assertEqual(chords, {"Ctrl+K"})
+
+    def test_named_chord_constant_resolves_registration(self) -> None:
+        script = (
+            "const SHOW_HIDE = 'Alt+Shift+R';\n"
+            "globalShortcut.register(SHOW_HIDE, () => show())\n"
+            "const item = { accelerator: FETCH_ACCELERATOR, global: true }\n"
+            "const FETCH_ACCELERATOR = 'Alt+Shift+F';\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
+        self.assertIn("Alt+Shift+R", chords)
+        self.assertIn("Alt+Shift+F", chords)
+
+    def test_constant_alias_resolves_registration(self) -> None:
+        script = (
+            "const DEFAULT_TOGGLE_HOTKEY = 'Alt+Shift+V';\n"
+            "const acc = DEFAULT_TOGGLE_HOTKEY;\n"
+            "globalShortcut.register(acc, () => toggle())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
+        self.assertIn("Alt+Shift+V", chords)
+
+    def test_comment_is_not_handler_evidence(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "// if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.key === 'k') next();\n",
+        )
+        problems, _ = repo.check()
+        self.assertTrue(any("announces Alt+O but no handler resolves it" in p for p in problems))
+
+    def test_commented_announcement_is_ignored(self) -> None:
+        text = check_shortcuts.blank_comments(
+            '<!-- <button data-tooltip-kbd="Alt+O"></button> -->\n'
+            '<button data-tooltip-kbd="Alt+F"></button>\n'
+        )
+        chords = check_shortcuts.announcements(text, [check_shortcuts.TOOLTIP_ATTR], {})
+        self.assertEqual(chords, {"Alt+F"})
+
+    def test_blank_comments_keeps_lines_strings_and_block_depth(self) -> None:
+        text = (
+            "const url = 'https://example.com';\n"
+            "if (e.key === 'Delete') {\n"
+            "  // } a brace in a comment must not close the block\n"
+            "  if (e.shiftKey) { remove() }\n"
+            "}\n"
+        )
+        blanked = check_shortcuts.blank_comments(text)
+        self.assertEqual(blanked.count("\n"), text.count("\n"))
+        self.assertIn("https://example.com", blanked)
+        chords = check_shortcuts.js_handler_chords(blanked)
+        self.assertIn("Shift+Delete", chords)
+
     def test_handler_without_keyboard_code_fails(self) -> None:
         repo = ViewerRepo(
             self.root,

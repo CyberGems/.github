@@ -48,6 +48,8 @@ TOOLTIP_ATTR = r'data-tooltip-kbd="([^"]+)"'
 ARIA_KEYS = r'(?:aria-keyshortcuts|data-keyshortcuts)="([^"]+)"'
 MENU_SPAN = r'class="menu-shortcut"[^>]*>([^<]+)<'
 JS_SHORTCUT = r"\bshortcut\s*[:=]\s*[\"']([^\"']+)[\"']"
+# The same property naming a constant: { shortcut: OPEN_ACCELERATOR }.
+JS_SHORTCUT_NAME = r"\bshortcut\s*[:=]\s*([A-Za-z_$][\w$]*)\b"
 JS_KEYSHORTCUTS = r"\bkeyshortcuts\s*[:=]\s*[\"']([^\"']+)[\"']"
 # A tooltip built as withShortcut(label, 'Ctrl+H'): the chord is an argument,
 # not a property, so JS_SHORTCUT never sees it.
@@ -78,6 +80,23 @@ DOTNET_CONST_GESTURE = r"InputGestureText\s*=\s*KeyboardShortcuts\.(\w+)"
 DOTNET_ATTACH_SHORTCUT = r"Attach\([^;]*?,\s*\(\)\s*=>[^;]*?,\s*\(\)\s*=>[^;]*?\"([^\"]+)\""
 DOTNET_ATTACH_ALT = r"Attach\([^;]*?,\s*\(\)\s*=>[^;]*?,\s*\(\)\s*=>[^;]*?\?[^;]*?:\s*\"([^\"]+)\""
 XAML_GESTURE = r'InputGestureText="([^"]+)"'
+# A chord kept in a named constant: const OPEN = 'Ctrl+K' / const OPEN = "Ctrl+K"
+# and the C# form const string Open = "Ctrl+K".
+CHORD_CONSTANT = re.compile(
+    r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*"
+    r"(['\"`])([^'\"`\n]{1,40})\2"
+)
+DOTNET_CHORD_CONSTANT = re.compile(r'const\s+string\s+(\w+)\s*=\s*"([^"]+)"')
+# const acc = NOMBRE: a local alias of a named chord, one hop only.
+CHORD_CONSTANT_ALIAS = re.compile(
+    r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*"
+    r"([A-Za-z_$][\w$]*)\s*[;,]?\s*$",
+    re.MULTILINE,
+)
+# globalShortcut.register(NOMBRE, …) and accelerator: NOMBRE, resolved from
+# the constants above instead of a literal.
+GLOBAL_SHORTCUT_NAME = re.compile(r"globalShortcut\.register\(\s*([A-Za-z_$][\w$]*)\b")
+ACCELERATOR_NAME = re.compile(r"\baccelerator\s*:\s*([A-Za-z_$][\w$]*)\b")
 
 MODIFIERS = {
     "control": "Ctrl",
@@ -249,6 +268,10 @@ def jsx_keycap_chords(text: str) -> set[str]:
 
 def announcements(text: str, patterns: list[str], constants: dict[str, str]) -> set[str]:
     found: set[str] = set()
+    if JS_SHORTCUT in patterns and JS_SHORTCUT_NAME not in patterns:
+        # Every surface that announces a literal shortcut may name a constant
+        # instead, so the two readings travel together.
+        patterns = [*patterns, JS_SHORTCUT_NAME]
     if JS_KEYCAP in patterns:
         # A run is one chord; leave the individual keycaps out so the final
         # letter does not also count as a shortcut on its own.
@@ -458,7 +481,8 @@ def case_context_flags(lines: list[str], index: int) -> dict[str, bool]:
     return preceding_modifiers(lines, switch)
 
 
-def js_handler_chords(text: str) -> set[str]:
+def js_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
+    constants = constants or {}
     found: set[str] = set()
     # `const keyLower = e.key.toLowerCase()` is the same comparison as `e.key`;
     # fold the alias back so the patterns below can read it.
@@ -497,6 +521,18 @@ def js_handler_chords(text: str) -> set[str]:
         # globalShortcut.register('Alt+G', …).
         for match in GLOBAL_SHORTCUT.finditer(line):
             chord = normalize(match.group(1))
+            if chord:
+                found.add(chord)
+        # The registration may name a constant chord instead of spelling it:
+        # globalShortcut.register(SHOW, …) with const SHOW = 'Alt+Shift+R'.
+        for match in GLOBAL_SHORTCUT_NAME.finditer(line):
+            value = constants.get(match.group(1))
+            chord = normalize(value) if value else None
+            if chord:
+                found.add(chord)
+        for match in ACCELERATOR_NAME.finditer(line):
+            value = constants.get(match.group(1))
+            chord = normalize(value) if value else None
             if chord:
                 found.add(chord)
         for match in SHORT_VAR_COMPARE.finditer(line):
@@ -570,7 +606,7 @@ def js_handler_chords(text: str) -> set[str]:
     return found
 
 
-def cs_handler_chords(text: str) -> set[str]:
+def cs_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
     found: set[str] = set()
     for line in text.splitlines():
         if ANNOUNCEMENT_LINE.search(line):
@@ -609,7 +645,7 @@ def cs_handler_chords(text: str) -> set[str]:
     return found
 
 
-def rust_handler_chords(text: str) -> set[str]:
+def rust_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
     found: set[str] = set()
     for line in text.splitlines():
         for literal in CHORD_LITERAL.finditer(line):
@@ -816,8 +852,70 @@ APPS: dict[str, dict] = {
 }
 
 
+def blank_comments(text: str) -> str:
+    """Replace comment text with spaces, keeping every line in place.
+
+    A chord that only exists in a comment is not handled by the code, so the
+    comment must not count as evidence. Blanking instead of deleting keeps the
+    line numbering and brace depth that the block heuristics read.
+    """
+    chars = list(text)
+    index = 0
+    length = len(text)
+    quote = ""
+    while index < length:
+        char = text[index]
+        if quote:
+            if char == "\\" and index + 1 < length:
+                index += 2
+                continue
+            if char == quote:
+                quote = ""
+            index += 1
+            continue
+        if char in "'\"`":
+            quote = char
+            index += 1
+            continue
+        for opening, closing in (("//", "\n"), ("/*", "*/"), ("<!--", "-->")):
+            if not text.startswith(opening, index):
+                continue
+            end = text.find(closing, index + len(opening))
+            end = length if end == -1 else end + len(closing)
+            for position in range(index, end):
+                if chars[position] != "\n":
+                    chars[position] = " "
+            index = end
+            break
+        else:
+            index += 1
+    return "".join(chars)
+
+
 def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    text = path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+    return blank_comments(text)
+
+
+def chord_constants(text: str) -> dict[str, str]:
+    """Named chord constants, including one-hop aliases of another constant."""
+    found: dict[str, str] = {}
+    for name, value in DOTNET_CHORD_CONSTANT.findall(text):
+        found[name] = value
+    for match in CHORD_CONSTANT.finditer(text):
+        value = match.group(3)
+        # A template literal with an interpolation is not a constant chord.
+        if "${" in value:
+            continue
+        found[match.group(1)] = value
+    for _ in range(4):
+        before = dict(found)
+        for alias, target in CHORD_CONSTANT_ALIAS.findall(text):
+            if target in found:
+                found.setdefault(alias, found[target])
+        if found == before:
+            break
+    return found
 
 
 def is_test_file(path: Path) -> bool:
@@ -840,8 +938,7 @@ def gather(repo: Path, patterns: list[tuple[str, list[str]]]) -> tuple[set[str],
                 continue
             text = read(path)
             examined.add(path)
-            for name, value in re.findall(r"const\s+string\s+(\w+)\s*=\s*\"([^\"]+)\"", text):
-                constants[name] = value
+            constants.update(chord_constants(text))
     for source, regexes in patterns:
         for path in sorted(repo.glob(source)):
             if not path.is_file() or is_test_file(path):
@@ -854,10 +951,11 @@ def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
     found: set[str] = set()
     examined: set[Path] = set()
     extractors = {"js": js_handler_chords, "cs": cs_handler_chords, "rust": rust_handler_chords}
+    sources: list[tuple[str, Path, str]] = []
 
     def add(kind: str, path: Path) -> None:
         if path.is_file() and not is_test_file(path):
-            found.update(extractors[kind](read(path)))
+            sources.append((kind, path, read(path)))
             examined.add(path)
 
     for relative in rules["handlers"]:
@@ -870,6 +968,13 @@ def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
             add(rules["kind"], path)
     for kind, relative in rules.get("extra_handlers", []):
         add(kind, repo / relative)
+    # A constant chord may be declared in one handler file and registered in
+    # another, so collect the names across the app first.
+    constants: dict[str, str] = {}
+    for _, _, text in sources:
+        constants.update(chord_constants(text))
+    for kind, _, text in sources:
+        found.update(extractors[kind](text, constants))
     return found, sorted(examined)
 
 
