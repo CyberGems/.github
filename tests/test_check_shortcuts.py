@@ -377,6 +377,118 @@ class CheckShortcutsTest(unittest.TestCase):
         chords = check_shortcuts.js_handler_chords(blanked)
         self.assertIn("Shift+Delete", chords)
 
+    def test_two_menu_items_sharing_a_chord_fail(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="open"><span class="menu-label">Abrir</span>'
+            '<span class="menu-shortcut">Alt+O</span></button>\n'
+            '<button class="menu-item" data-action="reveal"><span class="menu-label">Mostrar</span>'
+            '<span class="menu-shortcut">Alt+O</span></button>\n'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=menu,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("announces Alt+O for", problems[0])
+        self.assertIn("one chord, one action", problems[0])
+
+    def test_announcements_without_action_ids_are_not_paired(self) -> None:
+        menu = (
+            '<button class="menu-item"><span class="menu-label">Abrir</span>'
+            '<span class="menu-shortcut">Alt+O</span></button>\n'
+            '<button class="menu-item"><span class="menu-label">Mostrar</span>'
+            '<span class="menu-shortcut">Alt+O</span></button>\n'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=menu,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
+    def test_same_chord_on_two_surfaces_is_not_a_duplicate(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="open"><span class="menu-label">Abrir</span>'
+            '<span class="menu-shortcut">Alt+O</span></button>\n'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=menu,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
+    def test_menu_and_sheet_disagreeing_on_one_action_fail(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="reopen-tab">'
+            '<span class="menu-label" data-i18n="tabs_reopen">Reabrir</span>'
+            '<span class="menu-shortcut">Ctrl+Shift+T</span></button>\n'
+        )
+        sheet = (
+            '<dl><div><dt><kbd>Ctrl</kbd><kbd>Y</kbd></dt>'
+            '<dd data-i18n="tabs_reopen">Reabrir</dd></div></dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.ctrlKey && e.key === 'y') redo();\n",
+            extra_html=menu + sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("menu offers Ctrl+Shift+T", problems[0])
+        self.assertIn("sheet documents Ctrl+Y", problems[0])
+
+    def test_key_reused_for_two_contexts_does_not_contradict_the_menu(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="fullscreen">'
+            '<span class="menu-label" data-i18n="menu_fullscreen">Pantalla completa</span>'
+            '<span class="menu-shortcut">Enter</span></button>\n'
+        )
+        sheet = (
+            '<dl><div><dt><kbd>Enter</kbd></dt>'
+            '<dd data-i18n="fullscreen">PANTALLA</dd></div>'
+            '<div><dt><kbd>Ctrl</kbd><kbd>F</kbd></dt>'
+            '<dd data-i18n="menu_fullscreen">PANTALLA COMPLETA</dd></div></dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.ctrlKey && e.key === 'f') videoFullscreen();\n"
+            "if (e.key === 'Enter') toggleFullscreen();\n",
+            extra_html=menu + sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
+    def test_menu_and_sheet_agreeing_on_one_action_pass(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="reopen-tab">'
+            '<span class="menu-label" data-i18n="tabs_reopen">Reabrir</span>'
+            '<span class="menu-shortcut">Ctrl+Shift+T</span></button>\n'
+        )
+        sheet = (
+            '<dl><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></dt>'
+            '<dd data-i18n="tabs_reopen">Reabrir</dd></div></dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html=menu + sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
     def test_handler_without_keyboard_code_fails(self) -> None:
         repo = ViewerRepo(
             self.root,

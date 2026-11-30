@@ -10,6 +10,10 @@ announcement surfaces and the keyboard handlers of each app, normalizes both
 sides to the same chord spelling and reports every announced chord that the
 handlers never produce.
 
+Two further readings guard the announcements themselves: one chord bound to
+two different actions in the same file, and a menu item and a shortcut-sheet
+row that document the same action with different chords.
+
 Usage:
     python3 scripts/check_shortcuts.py path/to/AppRepo [more repos...]
 
@@ -297,11 +301,34 @@ def jsx_keycap_chords(text: str, glyphed: list[str] | None = None) -> set[str]:
     return found
 
 
+# A menu item owns the chord printed next to its label, so the element that
+# surrounds the shortcut is the identity of the announcement. Scanning stops at
+# the previous element: an item without its own action must not inherit one.
+ACTION_ATTR = re.compile(r'data-action="([^"]+)"')
+I18N_ATTR = re.compile(r'data-i18n="([^"]+)"')
+
+
+def announcement_identity(text: str, start: int) -> str:
+    """Name the action that announces a chord, or "" when it has no id.
+
+    Only an explicit action id is trusted. A label cannot identify an action:
+    two menus in one file legitimately offer the same command with different
+    wording, and a translated label names no stable key.
+    """
+    window = text[max(0, start - 800):start]
+    closing = window.rfind("</button>")
+    matches = list(ACTION_ATTR.finditer(window))
+    if matches and matches[-1].start() > closing:
+        return f"action:{matches[-1].group(1)}"
+    return ""
+
+
 def announcements(
     text: str,
     patterns: list[str],
     constants: dict[str, str],
     glyphed: list[str] | None = None,
+    entries: list[tuple[str, str, str]] | None = None,
 ) -> set[str]:
     found: set[str] = set()
     if JS_SHORTCUT in patterns and JS_SHORTCUT_NAME not in patterns:
@@ -322,6 +349,11 @@ def announcements(
             chord = normalize(value)
             if chord:
                 found.add(chord)
+                identity = ""
+                if entries is not None:
+                    identity = announcement_identity(text, match.start())
+                if identity:
+                    entries.append((pattern, identity, chord))
     return found
 
 
@@ -875,6 +907,13 @@ APPS: dict[str, dict] = {
             ("CyberViewer.html", [TOOLTIP_ATTR, MENU_SPAN, ARIA_KEYS, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD]),
         ],
         "kbd_sheet": ["CyberViewer.html"],
+        # The shortcut sheet is the reference for the actions the menu prints
+        # next to their label, so the two must not disagree.
+        "parity": {
+            "source": "CyberViewer.html",
+            "menu": [MENU_SPAN],
+            "sheet": "CyberViewer.html",
+        },
     },
     "CyberWall": {
         "kind": "cs",
@@ -968,12 +1007,13 @@ def is_glob(source: str) -> bool:
 
 def gather(
     repo: Path, patterns: list[tuple[str, list[str]]]
-) -> tuple[set[str], dict[str, str], list[Path], list[tuple[Path, str]]]:
-    """Return announced chords, constants, examined files and glyph labels."""
+) -> tuple[set[str], dict[str, str], list[Path], list[tuple[Path, str]], list[tuple[Path, str, str, str]]]:
+    """Return announced chords, constants, files, glyph labels and claims."""
     chords: set[str] = set()
     constants: dict[str, str] = {}
     examined: set[Path] = set()
     glyphed: list[tuple[Path, str]] = []
+    claims: list[tuple[Path, str, str, str]] = []
     for source, _ in patterns:
         for path in sorted(repo.glob(source)):
             if not path.is_file() or is_test_file(path):
@@ -986,9 +1026,115 @@ def gather(
             if not path.is_file() or is_test_file(path):
                 continue
             labels: list[str] = []
-            chords |= announcements(read(path), regexes, constants, labels)
+            entries: list[tuple[str, str, str]] = []
+            chords |= announcements(read(path), regexes, constants, labels, entries)
             glyphed.extend((path, label) for label in labels)
-    return chords, constants, sorted(examined), glyphed
+            claims.extend((path, *entry) for entry in entries)
+    return chords, constants, sorted(examined), glyphed, claims
+
+
+def duplicate_problems(repo: Path, claims: list[tuple[Path, str, str, str]]) -> list[str]:
+    """Report one chord bound to several actions on the same surface.
+
+    A surface is one file and one announcement pattern: a tooltip and a menu
+    row may name the same chord for the same action, but two rows of the same
+    menu may not, because only one of them can ever fire. Only announcements
+    that carry an explicit action id take part; the rest have no identity to
+    compare, so they are left alone instead of being paired by their wording.
+    """
+    owners: dict[tuple[str, str, str], set[str]] = {}
+    for path, family, identity, chord in claims:
+        key = (path.relative_to(repo).as_posix(), family, chord)
+        owners.setdefault(key, set()).add(identity)
+    problems: list[str] = []
+    for (path, _, chord), identities in sorted(owners.items()):
+        if len(identities) < 2:
+            continue
+        names = ", ".join(f'"{name}"' for name in sorted(identities))
+        problems.append(
+            f"{repo.name}: {path} announces {chord} for {names}; one chord, one action"
+        )
+    return problems
+
+
+SHEET_ROW = re.compile(r"<dt[^>]*>(.*?)</dt>(.*?)(?=<div\b|</dl>|$)", re.DOTALL)
+
+
+def sheet_rows(text: str) -> dict[str, set[str]]:
+    """Shortcut-sheet rows keyed by the i18n key that labels them."""
+    rows: dict[str, set[str]] = {}
+    for row in SHEET_ROW.finditer(text):
+        keys = re.findall(r"<kbd[^>]*>(.*?)</kbd>", row.group(1), re.DOTALL)
+        if not keys:
+            continue
+        label = "+".join(re.sub(r"<[^>]+>", "", key).strip() for key in keys)
+        chord = normalize(label)
+        if not chord:
+            continue
+        identity = I18N_ATTR.search(row.group(2))
+        if identity:
+            rows.setdefault(identity.group(1), set()).add(chord)
+    return rows
+
+
+def menu_identity(text: str, start: int) -> str:
+    """The i18n key of the menu item that prints a chord, else its action."""
+    window = text[max(0, start - 800):start]
+    closing = window.rfind("</button>")
+    for pattern in (I18N_ATTR, ACTION_ATTR):
+        matches = list(pattern.finditer(window))
+        if matches and matches[-1].start() > closing:
+            return matches[-1].group(1)
+    return ""
+
+
+def menu_rows(
+    text: str, patterns: list[str], constants: dict[str, str]
+) -> dict[str, set[str]]:
+    """Menu chords keyed by the label or action that names the item."""
+    rows: dict[str, set[str]] = {}
+    for pattern in patterns:
+        for match in re.finditer(pattern, text):
+            value = match.group(1)
+            if value in constants:
+                value = constants[value]
+            chord = normalize(value)
+            identity = menu_identity(text, match.start())
+            if chord and identity:
+                rows.setdefault(identity, set()).add(chord)
+    return rows
+
+
+def parity_problems(
+    repo: Path, rules: dict, constants: dict[str, str]
+) -> list[str]:
+    """Report an action the menu and the shortcut sheet spell differently."""
+    parity = rules.get("parity")
+    if not parity:
+        return []
+    menu_path = repo / parity["source"]
+    sheet_path = repo / parity["sheet"]
+    if not menu_path.is_file() or not sheet_path.is_file():
+        return [f"{repo.name}: parity sources are gone; nothing was examined"]
+    menu = menu_rows(read(menu_path), parity["menu"], constants)
+    sheet = sheet_rows(read(sheet_path))
+    # One label may cover two contexts (an image and a video both say "full
+    # screen"), so a key is not always a unique action. When the menu chord is
+    # documented somewhere in the sheet, the two surfaces do not contradict
+    # each other; only a chord missing under its own key is a disagreement.
+    documented_anywhere: set[str] = set()
+    for chords in sheet.values():
+        documented_anywhere |= chords
+    problems: list[str] = []
+    for identity, chords in sorted(menu.items()):
+        documented = sheet.get(identity)
+        if not documented or documented & chords or chords & documented_anywhere:
+            continue
+        problems.append(
+            f"{repo.name}: menu offers {'/'.join(sorted(chords))} for \"{identity}\" "
+            f"but the shortcut sheet documents {'/'.join(sorted(documented))}"
+        )
+    return problems
 
 
 def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
@@ -1029,7 +1175,7 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
             return [f"{repo.name}: no shortcut rules are registered for this app"], ""
         return [], ""
 
-    announced, _, announce_files, glyphed = gather(repo, rules["announce"])
+    announced, constants, announce_files, glyphed, claims = gather(repo, rules["announce"])
     examined_announcements = set(announce_files)
     problems: list[str] = []
     for relative in rules.get("kbd_sheet", []):
@@ -1060,6 +1206,9 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
         problems.append(f"{repo.name}: no handler source matched; nothing was examined")
     if not handled:
         problems.append(f"{repo.name}: no handler chord was resolved; the handler files hold no keyboard code")
+
+    problems.extend(duplicate_problems(repo, claims))
+    problems.extend(parity_problems(repo, rules, constants))
 
     allowed = rules.get("allow", {})
     for chord in sorted(announced - handled - PLATFORM_CHORDS - set(allowed)):
