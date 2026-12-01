@@ -678,7 +678,15 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         out = io.StringIO()
         with redirect_stdout(out):
-            code = check_shortcuts.main(["check_shortcuts.py", "--json", str(repo.path)])
+            code = check_shortcuts.main(
+                [
+                    "check_shortcuts.py",
+                    "--json",
+                    "--baseline",
+                    str(self.root / "missing-baseline.json"),
+                    str(repo.path),
+                ]
+            )
         payload = json.loads(out.getvalue())
         self.assertEqual(code, 1)
         self.assertEqual(len(payload["failures"]), 1)
@@ -686,6 +694,7 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertEqual(app["name"], "CyberViewer")
         self.assertEqual(app["announced"], 1)
         self.assertEqual(app["resolved"], 1)
+        self.assertEqual(app["unannounced"], 1)
         self.assertIn("Ctrl+Shift+F", app["problems"][0])
 
     def test_baseline_fails_when_resolved_drops_and_announcements_hold(self) -> None:
@@ -761,6 +770,93 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         problems, _ = repo.check()
         self.assertEqual(problems, [])
+
+    def test_handler_chord_no_surface_announces_is_a_new_problem(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'p') printFile();\n",
+        )
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        self.assertEqual(report.unannounced, {"Alt+P"})
+        problems, _ = check_shortcuts.baseline_problems(
+            [report], {"CyberViewer": {"announced": 1, "resolved": 2, "unannounced": []}}
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("a handler resolves Alt+P but no surface announces it", problems[0])
+
+    def test_unannounced_chord_recorded_in_the_baseline_passes(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'p') printFile();\n",
+        )
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        problems, warnings = check_shortcuts.baseline_problems(
+            [report],
+            {"CyberViewer": {"announced": 1, "resolved": 2, "unannounced": ["Alt+P"]}},
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(warnings, [])
+
+    def test_baseline_entry_that_left_the_unannounced_set_warns(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'p') printFile();\n",
+        )
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        problems, warnings = check_shortcuts.baseline_problems(
+            [report],
+            {
+                "CyberViewer": {
+                    "announced": 1,
+                    "resolved": 2,
+                    "unannounced": ["Alt+P", "Alt+O"],
+                }
+            },
+        )
+        self.assertEqual(problems, [])
+        self.assertTrue(any("Alt+O left the unannounced set" in warning for warning in warnings))
+
+    def test_platform_chords_are_not_reported_as_unannounced(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'F4') quitApp();\n",
+        )
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        self.assertNotIn("Alt+F4", report.unannounced)
+
+    def test_update_baseline_records_the_unannounced_chords(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'p') printFile();\n",
+        )
+        baseline = self.root / "baseline.json"
+        with redirect_stdout(io.StringIO()):
+            check_shortcuts.main(
+                [
+                    "check_shortcuts.py",
+                    "--update-baseline",
+                    "--baseline",
+                    str(baseline),
+                    str(repo.path),
+                ]
+            )
+        recorded = json.loads(baseline.read_text(encoding="utf-8"))
+        self.assertEqual(recorded["CyberViewer"]["unannounced"], ["Alt+P"])
+        with redirect_stdout(io.StringIO()):
+            code = check_shortcuts.main(
+                ["check_shortcuts.py", "--baseline", str(baseline), str(repo.path)]
+            )
+        self.assertEqual(code, 0)
 
     def test_unused_platform_exemption_is_not_reported_as_dead(self) -> None:
         repo = ViewerRepo(

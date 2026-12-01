@@ -1349,6 +1349,7 @@ class Report:
         announced: int = 0,
         resolved: int = 0,
         origins: dict[str, list[tuple[str, int, str]]] | None = None,
+        unannounced: set[str] | None = None,
     ) -> None:
         self.name = name
         self.problems = [] if problems is None else problems
@@ -1357,6 +1358,7 @@ class Report:
         self.announced = announced
         self.resolved = resolved
         self.origins = {} if origins is None else origins
+        self.unannounced = set() if unannounced is None else unannounced
 
 
 def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
@@ -1449,6 +1451,7 @@ def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
         len(announced),
         len(handled),
         origins,
+        handled - announced - PLATFORM_CHORDS,
     )
 
 
@@ -1472,7 +1475,11 @@ def write_baseline(path: Path, reports: list[Report]) -> None:
     """Record the coverage of the checked apps, keeping the other entries."""
     recorded = load_baseline(path)
     for report in reports:
-        recorded[report.name] = {"announced": report.announced, "resolved": report.resolved}
+        recorded[report.name] = {
+            "announced": report.announced,
+            "resolved": report.resolved,
+            "unannounced": sorted(report.unannounced),
+        }
     path.write_text(json.dumps(recorded, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -1484,6 +1491,11 @@ def baseline_problems(
     Losing a resolution is a regression only while the app still announces the
     same shortcuts: when the announcement went away too, the shortcut was
     removed on purpose and the resolved count is allowed to follow.
+
+    The reverse direction starts from what the code already binds: a handler
+    chord no surface announces is a shortcut the user cannot discover. The
+    baseline keeps the ones that were there before -- most are editor or
+    platform bindings -- so only a newly added one fails.
     """
     problems: list[str] = []
     warnings: list[str] = []
@@ -1503,6 +1515,17 @@ def baseline_problems(
             warnings.append(
                 f"{report.name}: announcements dropped from {recorded['announced']} to "
                 f"{report.announced}; refresh the baseline if that was on purpose"
+            )
+        known = set(recorded.get("unannounced", []))
+        for chord in sorted(report.unannounced - known):
+            problems.append(
+                f"{report.name}: a handler resolves {chord} but no surface announces it"
+            )
+        stale = sorted(known - report.unannounced)
+        if stale:
+            warnings.append(
+                f"{report.name}: {', '.join(stale)} left the unannounced set; "
+                "refresh the baseline"
             )
     return problems, warnings
 
@@ -1528,6 +1551,7 @@ def report_json(
             "name": report.name,
             "announced": report.announced,
             "resolved": report.resolved,
+            "unannounced": len(report.unannounced),
             "summary": report.summary,
             "problems": report.problems,
             "warnings": report.warnings,
