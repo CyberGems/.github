@@ -98,9 +98,15 @@ CHORD_CONSTANT_ALIAS = re.compile(
     re.MULTILINE,
 )
 # globalShortcut.register(NOMBRE, …) and accelerator: NOMBRE, resolved from
-# the constants above instead of a literal.
-GLOBAL_SHORTCUT_NAME = re.compile(r"globalShortcut\.register\(\s*([A-Za-z_$][\w$]*)\b")
-ACCELERATOR_NAME = re.compile(r"\baccelerator\s*:\s*([A-Za-z_$][\w$]*)\b")
+# the constants above instead of a literal. The name may be a member chain:
+# shortcuts.showHide.accelerator or DEFAULTS.toggle.accelerator.
+NAMED_EXPR = r"[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*"
+GLOBAL_SHORTCUT_NAME = re.compile(rf"globalShortcut\.register\(\s*({NAMED_EXPR})\b")
+ACCELERATOR_NAME = re.compile(rf"\baccelerator\s*:\s*({NAMED_EXPR})\b")
+# A chord nested in an object literal: const SHORTCUTS = { showHide: {…} }.
+MEMBER_OBJECT = re.compile(
+    r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*[^=\n;{]+)?=\s*\{"
+)
 
 MODIFIERS = {
     "control": "Ctrl",
@@ -552,8 +558,13 @@ def case_context_flags(lines: list[str], index: int) -> dict[str, bool]:
     return preceding_modifiers(lines, switch)
 
 
-def js_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
+def js_handler_chords(
+    text: str,
+    constants: dict[str, str] | None = None,
+    members: dict[str, str] | None = None,
+) -> set[str]:
     constants = constants or {}
+    members = members or {}
     found: set[str] = set()
     # `const keyLower = e.key.toLowerCase()` is the same comparison as `e.key`;
     # fold the alias back so the patterns below can read it.
@@ -594,16 +605,15 @@ def js_handler_chords(text: str, constants: dict[str, str] | None = None) -> set
             chord = normalize(match.group(1))
             if chord:
                 found.add(chord)
-        # The registration may name a constant chord instead of spelling it:
-        # globalShortcut.register(SHOW, …) with const SHOW = 'Alt+Shift+R'.
+        # The registration may name a chord instead of spelling it:
+        # globalShortcut.register(SHOW, …) with const SHOW = 'Alt+Shift+R', or
+        # point at a nested property: shortcuts.showHide.accelerator.
         for match in GLOBAL_SHORTCUT_NAME.finditer(line):
-            value = constants.get(match.group(1))
-            chord = normalize(value) if value else None
+            chord = named_chord(match.group(1), constants, members)
             if chord:
                 found.add(chord)
         for match in ACCELERATOR_NAME.finditer(line):
-            value = constants.get(match.group(1))
-            chord = normalize(value) if value else None
+            chord = named_chord(match.group(1), constants, members)
             if chord:
                 found.add(chord)
         for match in SHORT_VAR_COMPARE.finditer(line):
@@ -996,6 +1006,140 @@ def chord_constants(text: str) -> dict[str, str]:
     return found
 
 
+def _skip_string(text: str, index: int) -> int:
+    """Index just past the quoted literal that starts at text[index]."""
+    quote = text[index]
+    index += 1
+    while index < len(text):
+        if text[index] == "\\":
+            index += 2
+            continue
+        if text[index] == quote:
+            return index + 1
+        index += 1
+    return index
+
+
+def _skip_value(text: str, index: int) -> int:
+    """Index just past one value that is not an object literal."""
+    depth = 0
+    while index < len(text):
+        char = text[index]
+        if char in "'\"`":
+            index = _skip_string(text, index)
+            continue
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            if depth == 0:
+                return index
+            depth -= 1
+        elif char in ",;" and depth == 0:
+            return index
+        index += 1
+    return index
+
+
+def _object_members(
+    text: str, index: int, prefix: tuple[str, ...], found: dict[str, str]
+) -> int:
+    """Read one object literal and record its key: "chord" pairs by path."""
+    index += 1  # the opening brace
+    while index < len(text):
+        while index < len(text) and text[index] in " \t\r\n,":
+            index += 1
+        if index >= len(text):
+            return index
+        if text[index] == "}":
+            return index + 1
+        if text.startswith("...", index):
+            index = _skip_value(text, index + 3)
+            continue
+        if text[index] in "'\"":
+            end = _skip_string(text, index)
+            key = text[index + 1:end - 1]
+            index = end
+        else:
+            match = re.match(r"[\w$]+", text[index:])
+            if not match:
+                # Computed key or unexpected syntax: leave this object alone
+                # rather than guess at paths it does not have.
+                return index + 1
+            key = match.group(0)
+            index += match.end()
+        while index < len(text) and text[index] in " \t\r\n":
+            index += 1
+        if index < len(text) and text[index] == ":":
+            index += 1
+            while index < len(text) and text[index] in " \t\r\n":
+                index += 1
+            if index < len(text) and text[index] == "{":
+                index = _object_members(text, index, (*prefix, key), found)
+                continue
+            if index < len(text) and text[index] in "'\"":
+                end = _skip_string(text, index)
+                chord = normalize(text[index + 1:end - 1])
+                if chord:
+                    found[".".join((*prefix, key))] = chord
+                index = end
+                continue
+        index = _skip_value(text, index)
+    return index
+
+
+def chord_members(text: str) -> dict[str, str]:
+    """Chord literals nested in object literals, keyed by their dotted path.
+
+    A settings table or a menu descriptor keeps hotkeys one level down, and
+    the registration only names the property (`SHORTCUTS.showHide.accelerator`).
+    Reading the literal is what turns that reference into a chord.
+    """
+    found: dict[str, str] = {}
+    for match in MEMBER_OBJECT.finditer(text):
+        paths: dict[str, str] = {}
+        _object_members(text, match.end() - 1, (), paths)
+        for path, chord in paths.items():
+            found[f"{match.group(1)}.{path}"] = chord
+    return found
+
+
+def named_chord(
+    expression: str,
+    constants: dict[str, str] | None = None,
+    members: dict[str, str] | None = None,
+) -> str | None:
+    """Resolve a dotted reference to a chord, or None when it stays opaque.
+
+    Three readings, in order: the whole path is a known member, its last
+    segment names a chord constant (`DEFAULTS.toggle`), or the tail matches one
+    member path (`settings.shortcuts` carrying `DEFAULTS.shortcuts`). A tail
+    that matches several different chords is ambiguous, so it resolves to
+    nothing instead of picking one.
+    """
+    constants = constants or {}
+    members = members or {}
+    path = re.sub(r"\s+", "", expression)
+    if not path:
+        return None
+    for table in (members, constants):
+        if path in table:
+            chord = normalize(table[path])
+            if chord:
+                return chord
+    parts = path.split(".")
+    last = parts[-1]
+    if last in constants:
+        chord = normalize(constants[last])
+        if chord:
+            return chord
+    if len(parts) > 1:
+        tail = ".".join(parts[1:])
+        hits = {chord for key, chord in members.items() if key.endswith(f".{tail}")}
+        if len(hits) == 1:
+            return hits.pop()
+    return None
+
+
 def is_test_file(path: Path) -> bool:
     name = path.name.lower()
     return ".test." in name or ".spec." in name or "/tests/" in path.as_posix()
@@ -1160,8 +1304,16 @@ def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
     constants: dict[str, str] = {}
     for _, _, text in sources:
         constants.update(chord_constants(text))
+    # A hotkey table and the registration that reads it may live in different
+    # files, so the nested literals are collected across the app too.
+    members: dict[str, str] = {}
+    for _, _, text in sources:
+        members.update(chord_members(text))
     for kind, _, text in sources:
-        found.update(extractors[kind](text, constants))
+        if kind == "js":
+            found.update(js_handler_chords(text, constants, members))
+        else:
+            found.update(extractors[kind](text, constants))
     return found, sorted(examined)
 
 

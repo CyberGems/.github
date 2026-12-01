@@ -345,6 +345,73 @@ class CheckShortcutsTest(unittest.TestCase):
         chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
         self.assertIn("Alt+Shift+V", chords)
 
+    def test_member_registration_resolves_its_nested_literal(self) -> None:
+        # The property is not called accelerator on purpose: nothing else in
+        # these lines can supply the chord, so only the lookup can find it.
+        script = (
+            "const SHORTCUTS = {\n"
+            "  showHide: { chord: 'Alt+Shift+R' },\n"
+            "  fetch: { chord: 'Alt+Shift+F' }\n"
+            "}\n"
+            "globalShortcut.register(SHORTCUTS.showHide.chord, () => show())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(
+            script, {}, check_shortcuts.chord_members(script)
+        )
+        self.assertIn("Alt+Shift+R", chords)
+        self.assertNotIn("Alt+Shift+F", chords)
+
+    def test_member_accelerator_property_resolves_its_nested_literal(self) -> None:
+        script = (
+            "const KEYS = { capture: { chord: 'Alt+Shift+G' } }\n"
+            "const item = { label: 'Capture', accelerator: KEYS.capture.chord }\n"
+        )
+        chords = check_shortcuts.js_handler_chords(
+            script, {}, check_shortcuts.chord_members(script)
+        )
+        self.assertIn("Alt+Shift+G", chords)
+
+    def test_settings_member_resolves_through_the_defaults_tail(self) -> None:
+        script = (
+            "const DEFAULTS = { shortcuts: { showHide: { chord: 'Alt+Shift+H' } } }\n"
+            "const settings = { shortcuts: DEFAULTS.shortcuts }\n"
+            "globalShortcut.register(settings.shortcuts.showHide.chord, () => show())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(
+            script, {}, check_shortcuts.chord_members(script)
+        )
+        self.assertIn("Alt+Shift+H", chords)
+
+    def test_member_chain_naming_a_constant_resolves(self) -> None:
+        script = (
+            "const toggle = 'Alt+Shift+V'\n"
+            "globalShortcut.register(SHORTCUTS.toggle, () => toggleWindow())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
+        self.assertIn("Alt+Shift+V", chords)
+
+    def test_ambiguous_member_tail_resolves_to_nothing(self) -> None:
+        script = (
+            "const A = { toggle: { chord: 'Alt+Shift+A' } }\n"
+            "const B = { toggle: { chord: 'Alt+Shift+B' } }\n"
+            "globalShortcut.register(SETTINGS.toggle.chord, () => show())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(
+            script, {}, check_shortcuts.chord_members(script)
+        )
+        self.assertEqual(chords, set())
+
+    def test_member_without_a_literal_stays_unresolved(self) -> None:
+        script = (
+            "const shortcuts = settings.shortcuts as KeyboardShortcuts\n"
+            "globalShortcut.register(shortcuts.showHide.accelerator, () => show())\n"
+            "const item = { label: 'Show', accelerator: item.shortcut }\n"
+        )
+        chords = check_shortcuts.js_handler_chords(
+            script, {}, check_shortcuts.chord_members(script)
+        )
+        self.assertEqual(chords, set())
+
     def test_comment_is_not_handler_evidence(self) -> None:
         repo = ViewerRepo(
             self.root,
