@@ -827,5 +827,16 @@
       "Tab",
       "Up"
     ]
+  },
+  "CyberWords": {
+    "announced": 6,
+    "duplicated": [
+      "Esc"
+    ],
+    "resolved": 2,
+    "unannounced": [
+      "Enter",
+      "Esc"
+    ]
   }
 }

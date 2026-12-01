@@ -599,6 +599,34 @@ class CheckShortcutsTest(unittest.TestCase):
         problems, _ = repo.check()
         self.assertEqual(problems, [])
 
+    def test_parity_needs_no_per_app_configuration(self) -> None:
+        # The sheet is the only rule: menu rows come from the suite's
+        # `menu-shortcut` convention, so no `parity` block is declared.
+        write(
+            self.root / "app.html",
+            '<button class="menu-item"><span class="menu-label" data-i18n="reopen">Reabrir</span>'
+            '<span class="menu-shortcut">Ctrl+Shift+T</span></button>\n'
+            '<dl><div><dt><kbd>Ctrl</kbd><kbd>Y</kbd></dt>'
+            '<dd data-i18n="reopen">Reabrir</dd></div></dl>\n',
+        )
+        rules = {
+            "announce": [("app.html", [check_shortcuts.MENU_SPAN])],
+            "kbd_sheet": ["app.html"],
+        }
+        problems = check_shortcuts.parity_problems(self.root, rules, {})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("menu offers Ctrl+Shift+T", problems[0])
+        self.assertIn("sheet documents Ctrl+Y", problems[0])
+
+    def test_parity_is_skipped_without_a_sheet(self) -> None:
+        write(
+            self.root / "app.html",
+            '<button class="menu-item"><span class="menu-label" data-i18n="reopen">Reabrir</span>'
+            '<span class="menu-shortcut">Ctrl+Shift+T</span></button>\n',
+        )
+        rules = {"announce": [("app.html", [check_shortcuts.MENU_SPAN])], "kbd_sheet": []}
+        self.assertEqual(check_shortcuts.parity_problems(self.root, rules, {}), [])
+
     def test_handler_without_keyboard_code_fails(self) -> None:
         repo = ViewerRepo(
             self.root,

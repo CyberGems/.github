@@ -12,7 +12,10 @@ handlers never produce.
 
 Two further readings guard the announcements themselves: one chord bound to
 two different actions in the same file, and a menu item and a shortcut-sheet
-row that document the same action with different chords.
+row that document the same action with different chords. The second applies to
+every app that publishes a sheet: the rows come from the suite's
+`menu-shortcut` convention and the labels they sit under, so a new sheet needs
+no rule of its own.
 
 The handlers get the same treatment: one chord claimed by two handler sites --
 two files, two branches of one listener -- is reported, with the chords that
@@ -935,13 +938,28 @@ APPS: dict[str, dict] = {
         "announce": [
             ("CyberViewer.html", [TOOLTIP_ATTR, MENU_SPAN, ARIA_KEYS, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD]),
         ],
+        # The sheet is the reference for the actions the menu prints next to
+        # their label, so the two are compared; no extra rule is needed.
         "kbd_sheet": ["CyberViewer.html"],
-        # The shortcut sheet is the reference for the actions the menu prints
-        # next to their label, so the two must not disagree.
-        "parity": {
-            "source": "CyberViewer.html",
-            "menu": [MENU_SPAN],
-            "sheet": "CyberViewer.html",
+    },
+    "CyberWords": {
+        "kind": "js",
+        "handlers": ["frontend/src/App.tsx", "frontend/src/components"],
+        "announce": [
+            (
+                "frontend/src/**/*.tsx",
+                [JS_SHORTCUT, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD],
+            )
+        ],
+        # The context-menu rows name the editing commands the text field
+        # implements natively (undo, redo and the clipboard).
+        "allow": {
+            "Ctrl+A": "native text editing",
+            "Ctrl+C": "native clipboard",
+            "Ctrl+V": "native clipboard",
+            "Ctrl+X": "native text editing",
+            "Ctrl+Y": "native text editing",
+            "Ctrl+Z": "native text editing",
         },
     },
     "CyberWall": {
@@ -1290,16 +1308,32 @@ def menu_rows(
 def parity_problems(
     repo: Path, rules: dict, constants: dict[str, str]
 ) -> list[str]:
-    """Report an action the menu and the shortcut sheet spell differently."""
-    parity = rules.get("parity")
-    if not parity:
+    """Report an action the menu and the shortcut sheet spell differently.
+
+    Any app that publishes a sheet takes part: the menu rows are the ones the
+    suite prints as `menu-shortcut` in its announcement sources, and the sheet
+    rows are labelled with their i18n keys. A missing sheet is already a
+    problem of its own, so this check stays quiet instead of repeating it.
+    """
+    sheets = rules.get("kbd_sheet", [])
+    if not sheets:
         return []
-    menu_path = repo / parity["source"]
-    sheet_path = repo / parity["sheet"]
-    if not menu_path.is_file() or not sheet_path.is_file():
-        return [f"{repo.name}: parity sources are gone; nothing was examined"]
-    menu = menu_rows(read(menu_path), parity["menu"], constants)
-    sheet = sheet_rows(read(sheet_path))
+    menu: dict[str, set[str]] = {}
+    for source, regexes in rules["announce"]:
+        if MENU_SPAN not in regexes:
+            continue
+        for path in sorted(repo.glob(source)):
+            if not path.is_file() or is_test_file(path):
+                continue
+            for identity, chords in menu_rows(read(path), [MENU_SPAN], constants).items():
+                menu.setdefault(identity, set()).update(chords)
+    sheet: dict[str, set[str]] = {}
+    for relative in sheets:
+        path = repo / relative
+        if not path.is_file():
+            continue
+        for identity, chords in sheet_rows(read(path)).items():
+            sheet.setdefault(identity, set()).update(chords)
     # A key may cover two contexts (an image and a video both say "full
     # screen"), so one key can hold several chords. The menu chord still has to
     # be one of them: a chord documented under another row is not the chord the
