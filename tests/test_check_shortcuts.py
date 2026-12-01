@@ -695,6 +695,7 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertEqual(app["announced"], 1)
         self.assertEqual(app["resolved"], 1)
         self.assertEqual(app["unannounced"], 1)
+        self.assertEqual(app["duplicated"], 0)
         self.assertIn("Ctrl+Shift+F", app["problems"][0])
 
     def test_baseline_fails_when_resolved_drops_and_announcements_hold(self) -> None:
@@ -852,6 +853,122 @@ class CheckShortcutsTest(unittest.TestCase):
             )
         recorded = json.loads(baseline.read_text(encoding="utf-8"))
         self.assertEqual(recorded["CyberViewer"]["unannounced"], ["Alt+P"])
+        with redirect_stdout(io.StringIO()):
+            code = check_shortcuts.main(
+                ["check_shortcuts.py", "--baseline", str(baseline), str(repo.path)]
+            )
+        self.assertEqual(code, 0)
+
+    def test_chord_claimed_in_two_files_is_a_new_duplicate(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+        )
+        write(repo.path / "js" / "workspace.js", "if (e.altKey && e.key === 'o') openTab();\n")
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        self.assertEqual(set(report.duplicates), {"Alt+O"})
+        problems, _ = check_shortcuts.baseline_problems(
+            [report],
+            {
+                "CyberViewer": {
+                    "announced": 1,
+                    "resolved": 1,
+                    "unannounced": [],
+                    "duplicated": [],
+                }
+            },
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("Alt+O is claimed by 2 handlers", problems[0])
+        self.assertIn("js/app.js:1", problems[0])
+        self.assertIn("js/workspace.js:1", problems[0])
+        self.assertIn("one chord, one handler", problems[0])
+
+    def test_chord_claimed_twice_in_one_file_is_a_new_duplicate(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.altKey && e.key === 'o') openTab();\n",
+        )
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        self.assertEqual(report.duplicates, {"Alt+O": ["js/app.js:1", "js/app.js:2"]})
+        problems, _ = check_shortcuts.baseline_problems(
+            [report],
+            {"CyberViewer": {"announced": 1, "resolved": 1, "unannounced": []}},
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("js/app.js:1", problems[0])
+        self.assertIn("js/app.js:2", problems[0])
+
+    def test_duplicate_chord_recorded_in_the_baseline_passes(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+        )
+        write(repo.path / "js" / "workspace.js", "if (e.altKey && e.key === 'o') openTab();\n")
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        problems, warnings = check_shortcuts.baseline_problems(
+            [report],
+            {
+                "CyberViewer": {
+                    "announced": 1,
+                    "resolved": 1,
+                    "unannounced": [],
+                    "duplicated": ["Alt+O"],
+                }
+            },
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(warnings, [])
+
+    def test_duplicate_entry_that_left_the_set_warns(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+            extra_html='<button class="menu-shortcut">Alt+O</button>\n',
+        )
+        write(repo.path / "js" / "workspace.js", "if (e.altKey && e.key === 'o') openTab();\n")
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        problems, warnings = check_shortcuts.baseline_problems(
+            [report],
+            {
+                "CyberViewer": {
+                    "announced": 1,
+                    "resolved": 1,
+                    "unannounced": [],
+                    "duplicated": ["Alt+O", "Alt+P"],
+                }
+            },
+        )
+        self.assertEqual(problems, [])
+        self.assertTrue(
+            any("Alt+P left the duplicated set" in warning for warning in warnings)
+        )
+
+    def test_update_baseline_records_the_duplicated_chords(self) -> None:
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+        )
+        write(repo.path / "js" / "workspace.js", "if (e.altKey && e.key === 'o') openTab();\n")
+        baseline = self.root / "baseline.json"
+        with redirect_stdout(io.StringIO()):
+            check_shortcuts.main(
+                [
+                    "check_shortcuts.py",
+                    "--update-baseline",
+                    "--baseline",
+                    str(baseline),
+                    str(repo.path),
+                ]
+            )
+        recorded = json.loads(baseline.read_text(encoding="utf-8"))
+        self.assertEqual(recorded["CyberViewer"]["duplicated"], ["Alt+O"])
         with redirect_stdout(io.StringIO()):
             code = check_shortcuts.main(
                 ["check_shortcuts.py", "--baseline", str(baseline), str(repo.path)]

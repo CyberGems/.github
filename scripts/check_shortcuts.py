@@ -14,6 +14,10 @@ Two further readings guard the announcements themselves: one chord bound to
 two different actions in the same file, and a menu item and a shortcut-sheet
 row that document the same action with different chords.
 
+The handlers get the same treatment: one chord claimed by two handler sites --
+two files, two branches of one listener -- is reported, with the chords that
+already clashed recorded in the baseline so only a new clash fails.
+
 Usage:
     python3 scripts/check_shortcuts.py path/to/AppRepo [more repos...]
 
@@ -625,7 +629,8 @@ def js_handler_chords(
             if match.group(1) in {"key", "code", "Key", "tag"}:
                 continue
             flags = modifier_flags(line) or preceding_modifiers(lines, index)
-            add(make_chord(flags, match.group(2)), index + 1, "short variable comparison")
+            rule = "short variable guard" if "!=" in match.group(0) else "short variable comparison"
+            add(make_chord(flags, match.group(2)), index + 1, rule)
         for match in KEY_COMPARE.finditer(line):
             raw = match.group(1) or match.group(2) or match.group(3)
             if raw and raw.isdigit():
@@ -638,15 +643,20 @@ def js_handler_chords(
                 raw = raw[5:]
             elif raw.startswith("Numpad") and len(raw) > 6:
                 raw = raw[6:]
+            # `key !== 'Tab'` names a chord the branch rejects, so it still
+            # resolves it but is not a claim on it: two exclusions of the same
+            # key are not two handlers fighting over it.
+            guards = "!=" in match.group(0)
+            rule = "key guard" if guards else "key comparison"
             candidates = [modifier_flags(line)]
             if not any(candidates[0].values()) or len(KEY_COMPARE.findall(line)) > 1:
                 candidates.append(preceding_modifiers(lines, index))
             for flags in candidates:
-                add(make_chord(flags, raw), index + 1, "key comparison")
+                add(make_chord(flags, raw), index + 1, rule)
             # A block that uses a modifier handles the chord with it too:
             #   if (e.key === 'Enter') { if (e.shiftKey) previous(); }
             for flags in block_modifier_flags(lines, index):
-                add(make_chord(flags, raw), index + 1, "modifier in the key block")
+                add(make_chord(flags, raw), index + 1, rule)
         case = CASE_KEY.search(line)
         if case and not KEY_COMPARE.search(line):
             # A switch over e.key inherits the modifiers around it, and a case
@@ -1205,6 +1215,30 @@ def duplicate_problems(repo: Path, claims: list[tuple[Path, str, str, str]]) -> 
     return problems
 
 
+def duplicate_handler_chords(
+    sites: dict[str, list[tuple[str, int, str]]],
+) -> dict[str, list[str]]:
+    """Chords claimed by more than one handler site, with those sites.
+
+    A chord handled in two components or in two branches of the same file is
+    not always a bug -- Escape closes whichever dialog is open -- so the
+    baseline keeps the ones that were already there and only a chord that
+    starts clashing now fails. Rule repeats on one line are one site: a key
+    comparison and the modifier branch under it describe the same binding.
+    Guards are not claims: a `key !== 'Tab'` mention names the chord it keeps
+    out, so it neither adds a site nor counts as one.
+    """
+    duplicates: dict[str, list[str]] = {}
+    for chord, claims in sites.items():
+        places = sorted(
+            {(where, line) for where, line, rule in claims if not rule.endswith("guard")}
+        )
+        if len(places) < 2:
+            continue
+        duplicates[chord] = [f"{where}:{line}" for where, line in places]
+    return duplicates
+
+
 SHEET_ROW = re.compile(r"<dt[^>]*>(.*?)</dt>(.*?)(?=<div\b|</dl>|$)", re.DOTALL)
 
 
@@ -1286,7 +1320,13 @@ def handler_chords(
     repo: Path,
     rules: dict,
     origins: dict[str, list[tuple[str, int, str]]] | None = None,
-) -> tuple[set[str], list[Path]]:
+) -> tuple[set[str], list[Path], dict[str, list[tuple[str, int, str]]]]:
+    """Every resolved chord, the files examined and the sites behind each one.
+
+    The sites are collected whether or not the caller asked for provenance:
+    two sites for one chord is how a conflict is found, and that check must not
+    depend on `--explain` being on.
+    """
     found: set[str] = set()
     examined: set[Path] = set()
     extractors = {"js": js_handler_chords, "cs": cs_handler_chords, "rust": rust_handler_chords}
@@ -1317,19 +1357,18 @@ def handler_chords(
     members: dict[str, str] = {}
     for _, _, text in sources:
         members.update(chord_members(text))
+    sites = {} if origins is None else origins
     for kind, path, text in sources:
-        emit = None
-        if origins is not None:
-            where = path.relative_to(repo).as_posix()
+        where = path.relative_to(repo).as_posix()
 
-            def emit(chord: str, line: int, rule: str, where: str = where) -> None:
-                origins.setdefault(chord, []).append((where, line, rule))
+        def emit(chord: str, line: int, rule: str, where: str = where) -> None:
+            sites.setdefault(chord, []).append((where, line, rule))
 
         if kind == "js":
             found.update(js_handler_chords(text, constants, members, emit))
         else:
             found.update(extractors[kind](text, constants, emit))
-    return found, sorted(examined)
+    return found, sorted(examined), sites
 
 
 class Report:
@@ -1350,6 +1389,7 @@ class Report:
         resolved: int = 0,
         origins: dict[str, list[tuple[str, int, str]]] | None = None,
         unannounced: set[str] | None = None,
+        duplicates: dict[str, list[str]] | None = None,
     ) -> None:
         self.name = name
         self.problems = [] if problems is None else problems
@@ -1359,6 +1399,7 @@ class Report:
         self.resolved = resolved
         self.origins = {} if origins is None else origins
         self.unannounced = set() if unannounced is None else unannounced
+        self.duplicates = {} if duplicates is None else duplicates
 
 
 def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
@@ -1383,8 +1424,11 @@ def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
             problems.append(f"{repo.name}: shortcut sheet {relative} is gone")
 
     origins: dict[str, list[tuple[str, int, str]]] = {}
-    handled, handler_files = handler_chords(repo, rules, origins if with_origins else None)
+    handled, handler_files, sites = handler_chords(
+        repo, rules, origins if with_origins else None
+    )
     handled |= set(rules.get("handled_extra", []))
+    duplicates = duplicate_handler_chords(sites)
 
     # A rule only guards the app while its sources still exist. A renamed
     # directory or file would otherwise leave both sides empty and the check
@@ -1452,6 +1496,7 @@ def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
         len(handled),
         origins,
         handled - announced - PLATFORM_CHORDS,
+        duplicates,
     )
 
 
@@ -1479,6 +1524,7 @@ def write_baseline(path: Path, reports: list[Report]) -> None:
             "announced": report.announced,
             "resolved": report.resolved,
             "unannounced": sorted(report.unannounced),
+            "duplicated": sorted(report.duplicates),
         }
     path.write_text(json.dumps(recorded, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -1527,6 +1573,19 @@ def baseline_problems(
                 f"{report.name}: {', '.join(stale)} left the unannounced set; "
                 "refresh the baseline"
             )
+        known_clashes = set(recorded.get("duplicated", []))
+        for chord in sorted(set(report.duplicates) - known_clashes):
+            places = report.duplicates[chord]
+            problems.append(
+                f"{report.name}: {chord} is claimed by {len(places)} handlers "
+                f"({', '.join(places)}); one chord, one handler"
+            )
+        unclashed = sorted(known_clashes - set(report.duplicates))
+        if unclashed:
+            warnings.append(
+                f"{report.name}: {', '.join(unclashed)} left the duplicated set; "
+                "refresh the baseline"
+            )
     return problems, warnings
 
 
@@ -1552,6 +1611,7 @@ def report_json(
             "announced": report.announced,
             "resolved": report.resolved,
             "unannounced": len(report.unannounced),
+            "duplicated": len(report.duplicates),
             "summary": report.summary,
             "problems": report.problems,
             "warnings": report.warnings,
