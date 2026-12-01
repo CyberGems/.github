@@ -382,13 +382,26 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         self.assertIn("Alt+Shift+H", chords)
 
-    def test_member_chain_naming_a_constant_resolves(self) -> None:
-        script = (
+    def test_member_chain_does_not_borrow_unrelated_constants_or_objects(self) -> None:
+        # The last segment can match a bare constant of the same name, and a
+        # one-segment tail can match any object's property. Neither says the
+        # chord belongs to this member, so neither resolves.
+        bare = (
             "const toggle = 'Alt+Shift+V'\n"
             "globalShortcut.register(SHORTCUTS.toggle, () => toggleWindow())\n"
         )
-        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
-        self.assertIn("Alt+Shift+V", chords)
+        self.assertEqual(
+            check_shortcuts.js_handler_chords(bare, check_shortcuts.chord_constants(bare)),
+            set(),
+        )
+        single = (
+            "const A = { chord: 'Alt+Shift+A' }\n"
+            "globalShortcut.register(UNKNOWN.chord, () => show())\n"
+        )
+        self.assertEqual(
+            check_shortcuts.js_handler_chords(single, {}, check_shortcuts.chord_members(single)),
+            set(),
+        )
 
     def test_ambiguous_member_tail_resolves_to_nothing(self) -> None:
         script = (

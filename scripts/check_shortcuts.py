@@ -1034,7 +1034,7 @@ def _skip_value(text: str, index: int) -> int:
             if depth == 0:
                 return index
             depth -= 1
-        elif char in ",;" and depth == 0:
+        elif char == "," and depth == 0:
             return index
         index += 1
     return index
@@ -1110,34 +1110,29 @@ def named_chord(
 ) -> str | None:
     """Resolve a dotted reference to a chord, or None when it stays opaque.
 
-    Three readings, in order: the whole path is a known member, its last
-    segment names a chord constant (`DEFAULTS.toggle`), or the tail matches one
-    member path (`settings.shortcuts` carrying `DEFAULTS.shortcuts`). A tail
-    that matches several different chords is ambiguous, so it resolves to
-    nothing instead of picking one.
+    A path that exists as a member (or as a plain chord constant) is exact. A
+    longer chain may be reached through another name, so its tail after the
+    root is matched against the member paths (`settings.shortcuts` carrying
+    `DEFAULTS.shortcuts`). The tail keeps at least two segments: one segment
+    alone says nothing about which object the property belongs to. A tail that
+    fits several different chords is ambiguous, so it resolves to nothing
+    instead of picking one.
     """
     constants = constants or {}
     members = members or {}
     path = re.sub(r"\s+", "", expression)
     if not path:
         return None
-    for table in (members, constants):
-        if path in table:
-            chord = normalize(table[path])
-            if chord:
-                return chord
+    if path in members:
+        return members[path]
+    if path in constants:
+        return normalize(constants[path])
     parts = path.split(".")
-    last = parts[-1]
-    if last in constants:
-        chord = normalize(constants[last])
-        if chord:
-            return chord
-    if len(parts) > 1:
-        tail = ".".join(parts[1:])
-        hits = {chord for key, chord in members.items() if key.endswith(f".{tail}")}
-        if len(hits) == 1:
-            return hits.pop()
-    return None
+    if len(parts) < 3:
+        return None
+    tail = ".".join(parts[1:])
+    hits = {chord for key, chord in members.items() if key.endswith(f".{tail}")}
+    return hits.pop() if len(hits) == 1 else None
 
 
 def is_test_file(path: Path) -> bool:
