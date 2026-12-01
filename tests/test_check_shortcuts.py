@@ -618,6 +618,38 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertIn("menu offers Ctrl+Shift+T", problems[0])
         self.assertIn("sheet documents Ctrl+Y", problems[0])
 
+    def test_build_output_is_not_scanned(self) -> None:
+        # obj/ and bin/ hold copies of files that were already read, so they
+        # double-count announcements and grow with every build. A generated
+        # copy that announces a chord the sources dropped is not a failure.
+        repo = self.root / "CyberWords"
+        write(repo / "package.json", "{}")
+        write(
+            repo / "frontend" / "src" / "App.tsx",
+            "if (e.key === 'F1') openAbout();\n"
+            "if (e.altKey && e.key === 'm') toggleMenu();\n",
+        )
+        write(
+            repo / "frontend" / "src" / "components" / "TitleBar.tsx",
+            '<button data-tooltip-kbd="F1"></button>\n'
+            '<button data-tooltip-kbd="Alt+M"></button>\n',
+        )
+        write(
+            repo / "frontend" / "src" / "obj" / "Debug" / "Dead.g.tsx",
+            '<button data-tooltip-kbd="Ctrl+Shift+Q"></button>\n'
+            "if (e.altKey && e.key === 'q') dead();\n",
+        )
+        write(
+            repo / "frontend" / "src" / "components" / "bin" / "Echo.tsx",
+            '<button data-tooltip-kbd="Ctrl+Shift+Z"></button>\n',
+        )
+        problems, summary = check_shortcuts.check_repo(repo)
+        self.assertEqual(problems, [])
+        # App.tsx announces nothing but carries a handler, so it is read on
+        # both sides; the two generated .tsx files are not read at all.
+        self.assertIn("2 announcement file(s)", summary)
+        self.assertIn("2 handler file(s)", summary)
+
     def test_parity_is_skipped_without_a_sheet(self) -> None:
         write(
             self.root / "app.html",

@@ -43,6 +43,10 @@ import sys
 from pathlib import Path
 from typing import Callable
 
+# Build output, not sources: `dotnet build` and bundlers copy the same files
+# there, so scanning them double-counts announcements and grows with each build.
+GENERATED_DIRS = {"obj", "bin"}
+
 # Chords the platform owns. Apps announce them but never resolve them: the
 # shell or the window manager does, so they are not dead links.
 PLATFORM_CHORDS = {
@@ -1177,6 +1181,19 @@ def is_test_file(path: Path) -> bool:
     return ".test." in name or ".spec." in name or "/tests/" in path.as_posix()
 
 
+def is_generated(repo: Path, path: Path) -> bool:
+    """True for a path inside a build-output directory such as obj/ or bin/.
+
+    Those directories hold compiler copies of files that were already read, so
+    a chord would be counted twice at best: a generated file can also announce
+    a chord the real sources no longer have, and the tree grows with every
+    build. Only directories are skipped, never a file that happens to be named
+    `obj.cs`.
+    """
+    parts = path.relative_to(repo).parts if path.is_relative_to(repo) else path.parts
+    return any(part.lower() in GENERATED_DIRS for part in parts)
+
+
 def is_glob(source: str) -> bool:
     return any(character in source for character in "*?[")
 
@@ -1192,14 +1209,14 @@ def gather(
     claims: list[tuple[Path, str, str, str]] = []
     for source, _ in patterns:
         for path in sorted(repo.glob(source)):
-            if not path.is_file() or is_test_file(path):
+            if not path.is_file() or is_test_file(path) or is_generated(repo, path):
                 continue
             text = read(path)
             examined.add(path)
             constants.update(chord_constants(text))
     for source, regexes in patterns:
         for path in sorted(repo.glob(source)):
-            if not path.is_file() or is_test_file(path):
+            if not path.is_file() or is_test_file(path) or is_generated(repo, path):
                 continue
             labels: list[str] = []
             entries: list[tuple[str, str, str]] = []
@@ -1323,7 +1340,7 @@ def parity_problems(
         if MENU_SPAN not in regexes:
             continue
         for path in sorted(repo.glob(source)):
-            if not path.is_file() or is_test_file(path):
+            if not path.is_file() or is_test_file(path) or is_generated(repo, path):
                 continue
             for identity, chords in menu_rows(read(path), [MENU_SPAN], constants).items():
                 menu.setdefault(identity, set()).update(chords)
@@ -1367,7 +1384,7 @@ def handler_chords(
     sources: list[tuple[str, Path, str]] = []
 
     def add(kind: str, path: Path) -> None:
-        if path.is_file() and not is_test_file(path):
+        if path.is_file() and not is_test_file(path) and not is_generated(repo, path):
             sources.append((kind, path, read(path)))
             examined.add(path)
 
