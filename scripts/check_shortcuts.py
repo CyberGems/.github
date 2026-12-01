@@ -1118,17 +1118,14 @@ def parity_problems(
         return [f"{repo.name}: parity sources are gone; nothing was examined"]
     menu = menu_rows(read(menu_path), parity["menu"], constants)
     sheet = sheet_rows(read(sheet_path))
-    # One label may cover two contexts (an image and a video both say "full
-    # screen"), so a key is not always a unique action. When the menu chord is
-    # documented somewhere in the sheet, the two surfaces do not contradict
-    # each other; only a chord missing under its own key is a disagreement.
-    documented_anywhere: set[str] = set()
-    for chords in sheet.values():
-        documented_anywhere |= chords
+    # A key may cover two contexts (an image and a video both say "full
+    # screen"), so one key can hold several chords. The menu chord still has to
+    # be one of them: a chord documented under another row is not the chord the
+    # menu promises for this action.
     problems: list[str] = []
     for identity, chords in sorted(menu.items()):
         documented = sheet.get(identity)
-        if not documented or documented & chords or chords & documented_anywhere:
+        if not documented or documented & chords:
             continue
         problems.append(
             f"{repo.name}: menu offers {'/'.join(sorted(chords))} for \"{identity}\" "

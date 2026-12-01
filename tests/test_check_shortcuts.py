@@ -447,7 +447,32 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertIn("menu offers Ctrl+Shift+T", problems[0])
         self.assertIn("sheet documents Ctrl+Y", problems[0])
 
-    def test_key_reused_for_two_contexts_does_not_contradict_the_menu(self) -> None:
+    def test_key_reused_for_two_contexts_passes_when_the_menu_chord_is_listed(self) -> None:
+        menu = (
+            '<button class="menu-item" data-action="fullscreen">'
+            '<span class="menu-label" data-i18n="menu_fullscreen">Pantalla completa</span>'
+            '<span class="menu-shortcut">Enter</span></button>\n'
+        )
+        sheet = (
+            '<dl><div><dt><kbd>Enter</kbd></dt>'
+            '<dd data-i18n="menu_fullscreen">PANTALLA COMPLETA</dd></div>'
+            '<div><dt><kbd>Ctrl</kbd><kbd>F</kbd></dt>'
+            '<dd data-i18n="menu_fullscreen">PANTALLA COMPLETA</dd></div></dl>'
+        )
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+O"',
+            "if (e.altKey && e.key === 'o') openFolder();\n"
+            "if (e.ctrlKey && e.key === 'f') videoFullscreen();\n"
+            "if (e.key === 'Enter') toggleFullscreen();\n",
+            extra_html=menu + sheet,
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
+    def test_menu_chord_documented_only_under_another_row_fails(self) -> None:
+        # The menu promises Enter for this action. The sheet documents Enter,
+        # but under a different key, so the row for the action itself is wrong.
         menu = (
             '<button class="menu-item" data-action="fullscreen">'
             '<span class="menu-label" data-i18n="menu_fullscreen">Pantalla completa</span>'
@@ -468,7 +493,9 @@ class CheckShortcutsTest(unittest.TestCase):
             extra_html=menu + sheet,
         )
         problems, _ = repo.check()
-        self.assertEqual(problems, [])
+        self.assertEqual(len(problems), 1)
+        self.assertIn('menu offers Enter for "menu_fullscreen"', problems[0])
+        self.assertIn("sheet documents Ctrl+F", problems[0])
 
     def test_menu_and_sheet_agreeing_on_one_action_pass(self) -> None:
         menu = (
