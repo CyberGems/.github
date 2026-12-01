@@ -750,16 +750,26 @@ class CheckShortcutsTest(unittest.TestCase):
             )
         )
 
-    def test_dead_platform_exemption_is_reported_only_on_a_full_run(self) -> None:
+    def test_system_window_chords_are_exempt_without_a_handler(self) -> None:
+        # The shell owns these, so an app may announce them before it ever
+        # binds them; they must not go red, now or later.
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Win+Left" data-keyshortcuts="Shift+Tab"',
+            "<button class=\"menu-shortcut\">Ctrl+Shift+Tab</button>\n"
+            "if (e.altKey && e.key === 'o') openFolder();\n",
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
+
+    def test_unused_platform_exemption_is_not_reported_as_dead(self) -> None:
         repo = ViewerRepo(
             self.root,
             'data-tooltip-kbd="Alt+O"',
             "if (e.altKey && e.key === 'o') openFolder();\n",
         )
         report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
-        self.assertEqual(check_shortcuts.platform_warnings([report], complete=False), [])
-        warnings = check_shortcuts.platform_warnings([report], complete=True)
-        self.assertTrue(any("Alt+F4" in warning and "is dead" in warning for warning in warnings))
+        self.assertFalse(any("platform exemption" in warning for warning in report.warnings))
 
 
 if __name__ == "__main__":

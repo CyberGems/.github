@@ -42,6 +42,10 @@ PLATFORM_CHORDS = {
     "Alt+F4",
     "Win+Up",
     "Win+Down",
+    "Win+Left",
+    "Win+Right",
+    "Shift+Tab",
+    "Ctrl+Shift+Tab",
     # Windows and platform conventions kept by the suite on purpose.
     "Ctrl+Shift+N",
     "Ctrl+Shift+T",
@@ -1345,7 +1349,6 @@ class Report:
         announced: int = 0,
         resolved: int = 0,
         origins: dict[str, list[tuple[str, int, str]]] | None = None,
-        announced_chords: set[str] | None = None,
     ) -> None:
         self.name = name
         self.problems = [] if problems is None else problems
@@ -1354,7 +1357,6 @@ class Report:
         self.announced = announced
         self.resolved = resolved
         self.origins = {} if origins is None else origins
-        self.announced_chords = set() if announced_chords is None else announced_chords
 
 
 def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
@@ -1415,6 +1417,9 @@ def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
                 f"{repo.name}: exemption for {chord} ({reason}) is no longer needed: "
                 "a handler resolves it"
             )
+    # The platform set is a fixed list of chords the shell owns, not a set of
+    # exemptions that can go stale: an app may announce one tomorrow, so being
+    # unused today says nothing. Only the per-app `allow` entries are curated.
     for chord in sorted(announced - handled - PLATFORM_CHORDS - set(allowed)):
         problems.append(f"{repo.name}: announces {chord} but no handler resolves it")
 
@@ -1444,7 +1449,6 @@ def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
         len(announced),
         len(handled),
         origins,
-        announced,
     )
 
 
@@ -1501,23 +1505,6 @@ def baseline_problems(
                 f"{report.announced}; refresh the baseline if that was on purpose"
             )
     return problems, warnings
-
-
-def platform_warnings(reports: list[Report], complete: bool) -> list[str]:
-    """Call out platform exemptions that no app announces any more.
-
-    The set is shared by the whole suite, so it can only be judged when every
-    app was checked; a single app's run would call almost all of them dead.
-    """
-    if not complete:
-        return []
-    announced: set[str] = set()
-    for report in reports:
-        announced |= report.announced_chords
-    return [
-        f"platform exemption for {chord} is dead: no checked app announces it"
-        for chord in sorted(PLATFORM_CHORDS - announced)
-    ]
 
 
 def print_explanation(reports: list[Report], chord: str) -> None:
@@ -1579,9 +1566,7 @@ def main(argv: list[str]) -> int:
         print(f"Recorded {len(reports)} app(s) in {arguments.baseline}")
         return 0
 
-    coverage, coverage_warnings = baseline_problems(reports, load_baseline(arguments.baseline))
-    complete = {report.name for report in reports} >= set(APPS)
-    warnings = coverage_warnings + platform_warnings(reports, complete)
+    coverage, warnings = baseline_problems(reports, load_baseline(arguments.baseline))
     failures = [problem for report in reports for problem in report.problems] + coverage
 
     if arguments.json:
