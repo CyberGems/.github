@@ -42,18 +42,9 @@ PLATFORM_CHORDS = {
     "Alt+F4",
     "Win+Up",
     "Win+Down",
-    "Win+Left",
-    "Win+Right",
     # Windows and platform conventions kept by the suite on purpose.
-    "Ctrl+Shift+S",
-    "Ctrl+Shift+Z",
     "Ctrl+Shift+N",
     "Ctrl+Shift+T",
-    "Ctrl+Shift+Tab",
-    "Ctrl+Shift+I",
-    "Ctrl+Shift+Home",
-    "Ctrl+Shift+End",
-    "Shift+Tab",
 }
 
 # Surfaces that announce a chord. Every pattern keeps the chord in group 1.
