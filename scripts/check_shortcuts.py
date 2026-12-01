@@ -18,14 +18,23 @@ Usage:
     python3 scripts/check_shortcuts.py path/to/AppRepo [more repos...]
 
 With no arguments the current directory is checked.
+
+    --explain CHORD     print the file, line and rule behind each resolution
+    --json              print the report as JSON instead of text
+    --baseline PATH     coverage baseline to compare against (default: the
+                        shortcut-baseline.json next to this script)
+    --update-baseline   record the current coverage in the baseline file
 """
 
 from __future__ import annotations
 
+import argparse
 import html
+import json
 import re
 import sys
 from pathlib import Path
+from typing import Callable
 
 # Chords the platform owns. Apps announce them but never resolve them: the
 # shell or the window manager does, so they are not dead links.
@@ -562,10 +571,19 @@ def js_handler_chords(
     text: str,
     constants: dict[str, str] | None = None,
     members: dict[str, str] | None = None,
+    emit: Callable[[str, int, str], None] | None = None,
 ) -> set[str]:
     constants = constants or {}
     members = members or {}
     found: set[str] = set()
+
+    def add(chord: str | None, line: int, rule: str) -> None:
+        """Keep the chord and, when asked, where and why it was read."""
+        if not chord:
+            return
+        found.add(chord)
+        if emit is not None:
+            emit(chord, line, rule)
     # `const keyLower = e.key.toLowerCase()` is the same comparison as `e.key`;
     # fold the alias back so the patterns below can read it.
     aliases = set(
@@ -595,34 +613,24 @@ def js_handler_chords(
                 opening = line[max(0, literal.start() - 1):literal.start()]
                 if opening in {"'", '"', "`"} and value.endswith(opening):
                     value = value[:-1]
-                chord = normalize(value)
-                if chord:
-                    found.add(chord)
+                add(normalize(value), index + 1, "chord literal")
         # A menu item or a system-wide binding is a handler too, even when the
         # line never compares a key: accelerator: 'Alt+Shift+R' and
         # globalShortcut.register('Alt+G', …).
         for match in GLOBAL_SHORTCUT.finditer(line):
-            chord = normalize(match.group(1))
-            if chord:
-                found.add(chord)
+            add(normalize(match.group(1)), index + 1, "globalShortcut.register literal")
         # The registration may name a chord instead of spelling it:
         # globalShortcut.register(SHOW, …) with const SHOW = 'Alt+Shift+R', or
         # point at a nested property: shortcuts.showHide.accelerator.
         for match in GLOBAL_SHORTCUT_NAME.finditer(line):
-            chord = named_chord(match.group(1), constants, members)
-            if chord:
-                found.add(chord)
+            add(named_chord(match.group(1), constants, members), index + 1, "globalShortcut.register name")
         for match in ACCELERATOR_NAME.finditer(line):
-            chord = named_chord(match.group(1), constants, members)
-            if chord:
-                found.add(chord)
+            add(named_chord(match.group(1), constants, members), index + 1, "accelerator name")
         for match in SHORT_VAR_COMPARE.finditer(line):
             if match.group(1) in {"key", "code", "Key", "tag"}:
                 continue
             flags = modifier_flags(line) or preceding_modifiers(lines, index)
-            chord = make_chord(flags, match.group(2))
-            if chord:
-                found.add(chord)
+            add(make_chord(flags, match.group(2)), index + 1, "short variable comparison")
         for match in KEY_COMPARE.finditer(line):
             raw = match.group(1) or match.group(2) or match.group(3)
             if raw and raw.isdigit():
@@ -639,15 +647,11 @@ def js_handler_chords(
             if not any(candidates[0].values()) or len(KEY_COMPARE.findall(line)) > 1:
                 candidates.append(preceding_modifiers(lines, index))
             for flags in candidates:
-                chord = make_chord(flags, raw)
-                if chord:
-                    found.add(chord)
+                add(make_chord(flags, raw), index + 1, "key comparison")
             # A block that uses a modifier handles the chord with it too:
             #   if (e.key === 'Enter') { if (e.shiftKey) previous(); }
             for flags in block_modifier_flags(lines, index):
-                chord = make_chord(flags, raw)
-                if chord:
-                    found.add(chord)
+                add(make_chord(flags, raw), index + 1, "modifier in the key block")
         case = CASE_KEY.search(line)
         if case and not KEY_COMPARE.search(line):
             # A switch over e.key inherits the modifiers around it, and a case
@@ -660,44 +664,50 @@ def js_handler_chords(
                     following_modifiers(lines, index),
                 ])
             for flags in candidates:
-                chord = make_chord(flags, case.group(1))
-                if chord:
-                    found.add(chord)
+                add(make_chord(flags, case.group(1)), index + 1, "case key")
         keyed_action = re.match(r"\s*((?:Key[A-Z]|Digit\d|Numpad\d|F\d{1,2}))\s*:", line)
         if keyed_action:
             flags = guard_before(lines, index) or preceding_modifiers(lines, index)
-            chord = make_chord(flags, keyed_action.group(1))
-            if chord:
-                found.add(chord)
+            add(make_chord(flags, keyed_action.group(1)), index + 1, "keyed action")
         ternary = SHIFT_TERNARY.search(line)
         if ternary:
             for key in ternary.groups():
-                chord = make_chord({"Shift": True}, key)
-                if chord:
-                    found.add(chord)
-                plain = make_chord({}, key)
-                if plain:
-                    found.add(plain)
+                add(make_chord({"Shift": True}, key), index + 1, "shift ternary")
+                add(make_chord({}, key), index + 1, "shift ternary")
     # Range handlers: Alt+0..9 and the digit/numpad branches are real bindings
     # even though no single key comparison names them.
     if re.search(r"\baltKey\b", text) and re.search(
         r"startsWith\(['\"]Digit['\"]\)|key\s*>=\s*['\"]0['\"]\s*&&[^\n]*key\s*<=\s*['\"]9['\"]", text
     ):
-        found.update(f"Alt+{digit}" for digit in range(10))
+        start = re.search(r"\baltKey\b", text).start()
+        line = text.count("\n", 0, start) + 1
+        for digit in range(10):
+            add(f"Alt+{digit}", line, "alt digit range")
     return found
 
 
-def cs_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
+def cs_handler_chords(
+    text: str,
+    constants: dict[str, str] | None = None,
+    emit: Callable[[str, int, str], None] | None = None,
+) -> set[str]:
     found: set[str] = set()
-    for line in text.splitlines():
+
+    def add(chord: str | None, line: int, rule: str) -> None:
+        """Keep the chord and, when asked, where and why it was read."""
+        if not chord:
+            return
+        found.add(chord)
+        if emit is not None:
+            emit(chord, line, rule)
+
+    for index, line in enumerate(text.splitlines()):
         if ANNOUNCEMENT_LINE.search(line):
             # Constants announce, they do not handle. The resolver still names
             # the same key on its own line.
             continue
         for literal in CHORD_LITERAL.finditer(line):
-            chord = normalize(literal.group(0))
-            if chord:
-                found.add(chord)
+            add(normalize(literal.group(0)), index + 1, "chord literal")
 
         keys = [token for token in CS_KEY.findall(line) if token.lower() not in CS_MODIFIER_NAMES]
         if not keys:
@@ -720,19 +730,23 @@ def cs_handler_chords(text: str, constants: dict[str, str] | None = None) -> set
 
         for flags in unique_sets:
             for key in keys:
-                chord = make_chord({flag: True for flag in flags}, key)
-                if chord:
-                    found.add(chord)
+                add(make_chord({flag: True for flag in flags}, key), index + 1, "key with modifiers")
     return found
 
 
-def rust_handler_chords(text: str, constants: dict[str, str] | None = None) -> set[str]:
+def rust_handler_chords(
+    text: str,
+    constants: dict[str, str] | None = None,
+    emit: Callable[[str, int, str], None] | None = None,
+) -> set[str]:
     found: set[str] = set()
-    for line in text.splitlines():
+    for index, line in enumerate(text.splitlines()):
         for literal in CHORD_LITERAL.finditer(line):
             chord = normalize(literal.group(0))
             if chord:
                 found.add(chord)
+                if emit is not None:
+                    emit(chord, index + 1, "chord literal")
     return found
 
 
@@ -1273,7 +1287,11 @@ def parity_problems(
     return problems
 
 
-def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
+def handler_chords(
+    repo: Path,
+    rules: dict,
+    origins: dict[str, list[tuple[str, int, str]]] | None = None,
+) -> tuple[set[str], list[Path]]:
     found: set[str] = set()
     examined: set[Path] = set()
     extractors = {"js": js_handler_chords, "cs": cs_handler_chords, "rust": rust_handler_chords}
@@ -1304,24 +1322,61 @@ def handler_chords(repo: Path, rules: dict) -> tuple[set[str], list[Path]]:
     members: dict[str, str] = {}
     for _, _, text in sources:
         members.update(chord_members(text))
-    for kind, _, text in sources:
+    for kind, path, text in sources:
+        emit = None
+        if origins is not None:
+            where = path.relative_to(repo).as_posix()
+
+            def emit(chord: str, line: int, rule: str, where: str = where) -> None:
+                origins.setdefault(chord, []).append((where, line, rule))
+
         if kind == "js":
-            found.update(js_handler_chords(text, constants, members))
+            found.update(js_handler_chords(text, constants, members, emit))
         else:
-            found.update(extractors[kind](text, constants))
+            found.update(extractors[kind](text, constants, emit))
     return found, sorted(examined)
 
 
-def check_repo(repo: Path) -> tuple[list[str], str]:
+class Report:
+    """What one app's rules found, with the provenance behind each chord.
+
+    A plain class on purpose: the tests load this file through importlib
+    without registering it in sys.modules, and a dataclass cannot resolve its
+    own module there.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        problems: list[str] | None = None,
+        warnings: list[str] | None = None,
+        summary: str = "",
+        announced: int = 0,
+        resolved: int = 0,
+        origins: dict[str, list[tuple[str, int, str]]] | None = None,
+        announced_chords: set[str] | None = None,
+    ) -> None:
+        self.name = name
+        self.problems = [] if problems is None else problems
+        self.warnings = [] if warnings is None else warnings
+        self.summary = summary
+        self.announced = announced
+        self.resolved = resolved
+        self.origins = {} if origins is None else origins
+        self.announced_chords = set() if announced_chords is None else announced_chords
+
+
+def inspect_repo(repo: Path, with_origins: bool = True) -> Report:
     rules = APPS.get(repo.name)
     if rules is None:
         if any(repo.glob("*.sln")) or any(repo.glob("package.json")):
-            return [f"{repo.name}: no shortcut rules are registered for this app"], ""
-        return [], ""
+            return Report(repo.name, [f"{repo.name}: no shortcut rules are registered for this app"])
+        return Report(repo.name)
 
     announced, constants, announce_files, glyphed, claims = gather(repo, rules["announce"])
     examined_announcements = set(announce_files)
     problems: list[str] = []
+    warnings: list[str] = []
     for relative in rules.get("kbd_sheet", []):
         path = repo / relative
         if path.is_file():
@@ -1332,7 +1387,8 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
         else:
             problems.append(f"{repo.name}: shortcut sheet {relative} is gone")
 
-    handled, handler_files = handler_chords(repo, rules)
+    origins: dict[str, list[tuple[str, int, str]]] = {}
+    handled, handler_files = handler_chords(repo, rules, origins if with_origins else None)
     handled |= set(rules.get("handled_extra", []))
 
     # A rule only guards the app while its sources still exist. A renamed
@@ -1355,6 +1411,19 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
     problems.extend(parity_problems(repo, rules, constants))
 
     allowed = rules.get("allow", {})
+    # An exemption is a promise with a reason. Once the reason stops holding --
+    # the chord is handled, or nothing announces it -- the entry only hides the
+    # next problem, so it is called out even though it does not fail the run.
+    for chord, reason in sorted(allowed.items()):
+        if chord not in announced:
+            warnings.append(
+                f"{repo.name}: exemption for {chord} ({reason}) is dead: nothing announces it"
+            )
+        elif chord in handled:
+            warnings.append(
+                f"{repo.name}: exemption for {chord} ({reason}) is no longer needed: "
+                "a handler resolves it"
+            )
     for chord in sorted(announced - handled - PLATFORM_CHORDS - set(allowed)):
         problems.append(f"{repo.name}: announces {chord} but no handler resolves it")
 
@@ -1376,21 +1445,170 @@ def check_repo(repo: Path) -> tuple[list[str], str]:
         f"{len(examined_announcements)} announcement file(s), {len(handler_files)} handler file(s), "
         f"{len(announced)} announced, {len(handled)} resolved"
     )
-    return problems, summary
+    return Report(
+        repo.name,
+        problems,
+        warnings,
+        summary,
+        len(announced),
+        len(handled),
+        origins,
+        announced,
+    )
+
+
+def check_repo(repo: Path) -> tuple[list[str], str]:
+    """The plain report, without provenance, for callers that only need it."""
+    report = inspect_repo(repo, with_origins=False)
+    return report.problems, report.summary
+
+
+BASELINE_PATH = Path(__file__).resolve().parent / "shortcut-baseline.json"
+
+
+def load_baseline(path: Path) -> dict[str, dict[str, int]]:
+    """Recorded coverage per app, or nothing when the file is not there yet."""
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_baseline(path: Path, reports: list[Report]) -> None:
+    """Record the coverage of the checked apps, keeping the other entries."""
+    recorded = load_baseline(path)
+    for report in reports:
+        recorded[report.name] = {"announced": report.announced, "resolved": report.resolved}
+    path.write_text(json.dumps(recorded, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def baseline_problems(
+    reports: list[Report], baseline: dict[str, dict[str, int]]
+) -> tuple[list[str], list[str]]:
+    """Compare coverage with the baseline and report a silent loss.
+
+    Losing a resolution is a regression only while the app still announces the
+    same shortcuts: when the announcement went away too, the shortcut was
+    removed on purpose and the resolved count is allowed to follow.
+    """
+    problems: list[str] = []
+    warnings: list[str] = []
+    for report in reports:
+        recorded = baseline.get(report.name)
+        if recorded is None:
+            warnings.append(
+                f"{report.name}: no baseline entry; record one with --update-baseline"
+            )
+            continue
+        if report.resolved < recorded["resolved"] and report.announced >= recorded["announced"]:
+            problems.append(
+                f"{report.name}: resolved shortcuts dropped from {recorded['resolved']} to "
+                f"{report.resolved} while announcements held at {report.announced}"
+            )
+        if report.announced < recorded["announced"]:
+            warnings.append(
+                f"{report.name}: announcements dropped from {recorded['announced']} to "
+                f"{report.announced}; refresh the baseline if that was on purpose"
+            )
+    return problems, warnings
+
+
+def platform_warnings(reports: list[Report], complete: bool) -> list[str]:
+    """Call out platform exemptions that no app announces any more.
+
+    The set is shared by the whole suite, so it can only be judged when every
+    app was checked; a single app's run would call almost all of them dead.
+    """
+    if not complete:
+        return []
+    announced: set[str] = set()
+    for report in reports:
+        announced |= report.announced_chords
+    return [
+        f"platform exemption for {chord} is dead: no checked app announces it"
+        for chord in sorted(PLATFORM_CHORDS - announced)
+    ]
+
+
+def print_explanation(reports: list[Report], chord: str) -> None:
+    """Print the file, line and rule behind every resolution of one chord."""
+    normalized = normalize(chord) or chord
+    for report in reports:
+        print(f"EXPLAIN {report.name}: {normalized}")
+        origins = report.origins.get(normalized, [])
+        for where, line, rule in origins:
+            print(f"  {where}:{line}  {rule}")
+        if not origins:
+            print("  no handler resolves it")
+
+
+def report_json(
+    reports: list[Report], failures: list[str], warnings: list[str], explain: str | None
+) -> dict:
+    apps: list[dict] = []
+    for report in reports:
+        entry: dict = {
+            "name": report.name,
+            "announced": report.announced,
+            "resolved": report.resolved,
+            "summary": report.summary,
+            "problems": report.problems,
+            "warnings": report.warnings,
+        }
+        if explain:
+            normalized = normalize(explain) or explain
+            entry["explain"] = [
+                {"where": f"{where}:{line}", "rule": rule}
+                for where, line, rule in report.origins.get(normalized, [])
+            ]
+        apps.append(entry)
+    return {"apps": apps, "failures": failures, "warnings": warnings}
 
 
 def main(argv: list[str]) -> int:
-    targets = [Path(argument) for argument in argv[1:]] or [Path.cwd()]
-    failures: list[str] = []
-    for target in targets:
-        repo = target.resolve()
-        problems, summary = check_repo(repo)
-        if problems:
-            failures.extend(problems)
-            for problem in problems:
-                print(f"FAIL {problem}")
-        else:
-            print(f"OK   {repo.name}: announced shortcuts have handlers ({summary})")
+    parser = argparse.ArgumentParser(
+        description="Validate that every announced keyboard shortcut has a handler."
+    )
+    parser.add_argument("repos", nargs="*", help="app repositories to check")
+    parser.add_argument("--explain", metavar="CHORD", help="show where a chord is handled")
+    parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    parser.add_argument("--baseline", type=Path, default=BASELINE_PATH, help="coverage baseline")
+    parser.add_argument(
+        "--update-baseline", action="store_true", help="record the current coverage"
+    )
+    arguments = parser.parse_args(argv[1:])
+
+    targets = [Path(argument) for argument in arguments.repos] or [Path.cwd()]
+    reports = [
+        inspect_repo(target.resolve(), with_origins=bool(arguments.explain))
+        for target in targets
+    ]
+
+    if arguments.update_baseline:
+        write_baseline(arguments.baseline, reports)
+        print(f"Recorded {len(reports)} app(s) in {arguments.baseline}")
+        return 0
+
+    coverage, coverage_warnings = baseline_problems(reports, load_baseline(arguments.baseline))
+    complete = {report.name for report in reports} >= set(APPS)
+    warnings = coverage_warnings + platform_warnings(reports, complete)
+    failures = [problem for report in reports for problem in report.problems] + coverage
+
+    if arguments.json:
+        print(json.dumps(report_json(reports, failures, warnings, arguments.explain), indent=2))
+        return 1 if failures else 0
+
+    for report in reports:
+        for problem in report.problems:
+            print(f"FAIL {problem}")
+    for problem in coverage:
+        print(f"FAIL {problem}")
+    for warning in [*[w for report in reports for w in report.warnings], *warnings]:
+        print(f"WARN {warning}")
+    if arguments.explain:
+        print_explanation(reports, arguments.explain)
+    for report in reports:
+        if not report.problems:
+            print(f"OK   {report.name}: announced shortcuts have handlers ({report.summary})")
     if failures:
         print(f"\n{len(failures)} shortcut problem(s) found.")
         return 1
