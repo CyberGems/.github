@@ -625,6 +625,22 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertEqual(line, 2)
         self.assertEqual(rule, "key comparison")
 
+    def test_csharp_and_rust_origins_name_the_line(self) -> None:
+        seen: list[tuple[str, int, str]] = []
+        check_shortcuts.cs_handler_chords(
+            "if (e.KeyCode == Keys.Delete) {\n    Remove();\n}\n",
+            {},
+            lambda chord, line, rule: seen.append((chord, line, rule)),
+        )
+        self.assertIn(("Delete", 1, "key with modifiers"), seen)
+        seen.clear()
+        check_shortcuts.rust_handler_chords(
+            "// Ctrl+K\nif ctrl && key == 'k' { }\n",
+            {},
+            lambda chord, line, rule: seen.append((chord, line, rule)),
+        )
+        self.assertIn(("Ctrl+K", 1, "chord literal"), seen)
+
     def test_explain_prints_the_line_behind_a_resolution(self) -> None:
         repo = ViewerRepo(
             self.root,
