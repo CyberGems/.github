@@ -1,0 +1,78 @@
+name: Translation correction or new language
+description: Correct a translated string or propose a language CyberGems does not ship yet
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Corrections to an existing language can also go straight to a pull request.
+        Guide: https://cybergems.org/translations/
+        Your pull request is checked in CI against the other language catalogs.
+
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      description: Which app does the string belong to?
+      options:
+        - CyberPaste
+        - CyberViewer
+        - CyberSnap
+        - CyberFeeds
+        - CyberNotes
+        - CyberClock
+        - CyberFiles
+        - CyberLauncher
+        - CyberTray
+        - CyberGo
+        - CyberWords
+        - CyberManager
+        - CyberWall
+        - CyberPDF
+        - Another repository
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of request
+      options:
+        - Correction to an existing translation
+        - Proposal for a new language
+    validations:
+      required: true
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Use the plain language name or code, for example German or de.
+      placeholder: German
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text and where you saw it
+      description: Include the catalog key if you know it, or the screen and context.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text and why
+      description: A native speaker's reasoning helps more than a literal translation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, links or related strings in the same screen.
+    validations:
+      required: false

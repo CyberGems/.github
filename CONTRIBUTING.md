@@ -56,6 +56,8 @@ Content that only makes sense for one app is welcome, but it never becomes a new
 
 If a subsection would make sense in another app's README, it belongs in a core section or in the wiki instead. Do not rename a core section to match it, do not list `###` subsections in the table of contents, and do not insert stray `---` rules between subsections — those belong between level-2 sections only. Existing `###` headings inside `Installation` and `Key Features` are already exempt from the TOC rule.
 
+Every app that ships a language catalog also carries `### 🌍 Help translate` under `🛠️ Tech Stack & Architecture`. It uses the same style as the other subsections and points to the shared translation guide.
+
 ### Keeping both READMEs in sync
 
 - Change `README.md` and `README.es.md` together, including their tables of contents and links. A Spanish wiki link points at the `-es` page only when that translation exists; otherwise say so in the link text.
@@ -81,6 +83,21 @@ Every repository keeps an `artifacts/` folder for private local scratch: screens
 - Update user-facing documentation (README, wiki) when behaviour changes.
 - Every user-facing string needs both English and Spanish.
 - Do not commit local agent files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`), build output or anything from a personal scratch folder. See [Local scratch and protected files](#local-scratch-and-protected-files).
+
+## Translations
+
+Every app with a language catalog ships English, Spanish, German, French, Italian and Portuguese (Brazil). English is the reference locale. A correction to an existing language can go straight to a pull request: edit the catalog of one language in the app repository and keep the change small. Propose a new language in an issue first, because it also touches the language registry, the installer and the localization guards.
+
+The catalog path and the check command are listed on each app wiki's **Languages and localization** page. These rules apply to every repository:
+
+- Change only translated values. Never rename, reorder or remove a key.
+- Keep placeholders exactly as they appear, for example `{{hotkey}}` or `{0}`.
+- Do not translate product names, shortcut chips, file paths or code identifiers.
+- Send one pull request per language and explain which string changed and why.
+- Run the app's localization check before opening the pull request. CI runs the same guard.
+- Some apps name Brazilian Portuguese `pt.json` and others `pt-BR.json`. Follow the file already present in that repository.
+
+If the text you want to fix is not in a catalog, for example installer text, open an issue in the app repository instead of guessing where it lives. The full guide is at [cybergems.org/translations](https://cybergems.org/translations/).
 
 ## Commits
 
