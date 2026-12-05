@@ -99,6 +99,15 @@ The catalog path and the check command are listed on each app wiki's **Languages
 
 If the text you want to fix is not in a catalog, for example installer text, open an issue in the app repository instead of guessing where it lives. The full guide is at [cybergems.org/translations](https://cybergems.org/translations/).
 
+For a side-by-side review, download the generator from inside a cloned app repository and open the result locally:
+
+```bash
+curl -O https://raw.githubusercontent.com/CyberGems/.github/main/scripts/phrasebook.py
+python phrasebook.py --locale de
+```
+
+It reads that repository's catalogs, writes `phrasebook-de.html` in the current folder and needs no dependencies. Use `pt` for Brazilian Portuguese and the script picks the right file name for that stack. The HTML is a local review aid, so do not commit it.
+
 ## Commits
 
 - Write commit messages in English.
