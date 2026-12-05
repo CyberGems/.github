@@ -81,6 +81,7 @@ Every repository keeps an `artifacts/` folder for private local scratch: screens
 - Explain **why** in the description, not only what changed. Link the issue it closes.
 - Make the app's own build, lint or test command pass before you open the PR. That command is documented in the app's README; if it is missing or wrong, say so in the PR.
 - Update user-facing documentation (README, wiki) when behaviour changes.
+- Release history belongs in the app's `CHANGELOG.md` and in GitHub releases. Wiki Home pages link to that history; they do not embed a version-by-version changelog.
 - Every user-facing string needs both English and Spanish.
 - Do not commit local agent files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`), build output or anything from a personal scratch folder. See [Local scratch and protected files](#local-scratch-and-protected-files).
 
