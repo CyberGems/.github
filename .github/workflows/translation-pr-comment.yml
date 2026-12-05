@@ -1,0 +1,59 @@
+name: Translation PR guidance
+
+on:
+  workflow_call:
+    inputs:
+      check-command:
+        description: Localization check command for this app
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post or update the translation checklist
+        uses: actions/github-script@v7
+        env:
+          CHECK_COMMAND: ${{ inputs.check-command }}
+        with:
+          script: |
+            const marker = '<!-- cybergems-translation-guide -->';
+            const { owner, repo, number } = context.issue;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: number, per_page: 100
+            });
+            const catalogChanged = files.some(file =>
+              /(locales?|localization)/i.test(file.filename) && file.filename.toLowerCase().endsWith('.json')
+            );
+            if (!catalogChanged) return;
+
+            const check = process.env.CHECK_COMMAND;
+            const body = [
+              marker,
+              '### Translation checklist / Lista de traducción',
+              '',
+              '- One language per pull request / Un idioma por pull request.',
+              '- Change only translated values. Keep keys and placeholders / Cambia solo valores traducidos. Mantén claves y marcadores de posición.',
+              '- Product names, shortcut chips and code identifiers stay as they are / Nombres de producto, teclas de atajo e identificadores de código no se traducen.',
+              `- Run \`${check}\` before pushing / Ejecuta \`${check}\` antes de subir el cambio.`,
+              '- Proposing a new language? Open an issue first / ¿Propones un idioma nuevo? Abre un issue primero.',
+              '',
+              'Guide / Guía: https://cybergems.org/translations/'
+            ].join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100
+            });
+            const existing = comments.find(comment => comment.body && comment.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            }
