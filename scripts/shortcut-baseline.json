@@ -1,6 +1,6 @@
 {
   "CyberClock": {
-    "announced": 6,
+    "announced": 8,
     "duplicated": [
       "Ctrl+Space",
       "Down",
@@ -10,7 +10,7 @@
       "Space",
       "Up"
     ],
-    "resolved": 31,
+    "resolved": 32,
     "unannounced": [
       "Backspace",
       "C",
@@ -20,7 +20,6 @@
       "Down",
       "End",
       "Enter",
-      "Esc",
       "Home",
       "Left",
       "M",
@@ -373,7 +372,7 @@
     ]
   },
   "CyberNotes": {
-    "announced": 43,
+    "announced": 45,
     "duplicated": [
       "Alt+A",
       "Alt+C",
@@ -392,7 +391,6 @@
       "Left",
       "P",
       "Right",
-      "Shift+F3",
       "Space",
       "Tab",
       "Up"
@@ -403,13 +401,11 @@
       "Alt+B",
       "Alt+Enter",
       "Alt+Esc",
-      "Alt+F",
       "Alt+F1",
       "Alt+I",
       "Alt+Shift+Down",
       "Alt+Shift+Up",
       "Alt+Space",
-      "Alt+T",
       "Alt+U",
       "B",
       "Backspace",

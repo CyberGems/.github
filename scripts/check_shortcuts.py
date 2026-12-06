@@ -866,7 +866,11 @@ APPS: dict[str, dict] = {
             (
                 "src/**/*.tsx",
                 [JS_SHORTCUT, JS_KEYSHORTCUTS, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD],
-            )
+            ),
+            # The menu labels moved into the catalogs and the chord is part of
+            # the visible text there, so the catalogs announce it now. Without
+            # this source the check read 14 announcements against 43 before.
+            ("src/locales/*.json", [JS_PAREN_CHORD]),
         ],
         # The editor engine owns these: TipTap binds Mod-b/i/u and Mod-z/y, and
         # the clipboard chords are native inside the contenteditable.
