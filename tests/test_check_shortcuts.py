@@ -42,6 +42,7 @@ class ViewerRepo:
         # missing, so the fixture mirrors the real layout.
         write(self.path / "js" / "workspace.js", "")
         write(self.path / "js" / "video-player.js", "")
+        write(self.path / "js" / "tray-menu.js", "")
         write(self.path / "main.js", "")
 
     def check(self) -> tuple[list[str], str]:
@@ -66,7 +67,9 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         problems, summary = repo.check()
         self.assertEqual(problems, [])
-        self.assertIn("1 announcement file(s)", summary)
+        # The HTML sheet and the tray-menu script both count as announcement
+        # sources, even when the script holds no chord.
+        self.assertIn("2 announcement file(s)", summary)
         self.assertIn("4 handler file(s)", summary)
 
     def test_announced_chord_without_handler_fails(self) -> None:
@@ -166,7 +169,9 @@ class CheckShortcutsTest(unittest.TestCase):
         (repo.path / "CyberViewer.html").unlink()
         problems, _ = repo.check()
         self.assertTrue(any("announcement source CyberViewer.html is gone" in p for p in problems))
-        self.assertTrue(any("no announcement source matched" in p for p in problems))
+        # The tray-menu script still matched, so the run is not empty; only the
+        # sheet it lost is reported.
+        self.assertFalse(any("no announcement source matched" in p for p in problems))
 
     def test_missing_handler_source_fails(self) -> None:
         repo = ViewerRepo(
@@ -347,6 +352,46 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
         self.assertIn("Alt+Shift+V", chords)
+
+    def test_local_from_a_helper_resolves_registration(self) -> None:
+        """`const acc = resolveHotkey(x)` reaches the chord through the helper."""
+        script = (
+            "const DEFAULT_TOGGLE_HOTKEY = 'Alt+Shift+V';\n"
+            "function resolveHotkey(value) {\n"
+            "  if (isDisabled(value)) return '';\n"
+            "  const s = value == null ? '' : String(value).trim();\n"
+            "  return s || DEFAULT_TOGGLE_HOTKEY;\n"
+            "}\n"
+            "const acc = resolveHotkey(settings.hotkey);\n"
+            "globalShortcut.register(acc, () => toggle())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
+        self.assertIn("Alt+Shift+V", chords)
+
+    def test_a_helper_returning_a_plain_constant_resolves(self) -> None:
+        script = (
+            "const HOTKEY = 'Ctrl+Shift+K';\n"
+            "function pick() {\n"
+            "  return HOTKEY;\n"
+            "}\n"
+            "const acc = pick();\n"
+            "globalShortcut.register(acc, () => run())\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script, check_shortcuts.chord_constants(script))
+        self.assertIn("Ctrl+Shift+K", chords)
+
+    def test_a_helper_without_a_known_constant_resolves_nothing(self) -> None:
+        """A helper that builds the chord at runtime stays opaque, not guessed."""
+        script = (
+            "const MOD = 'Ctrl';\n"
+            "function pick(user) {\n"
+            "  return user;\n"
+            "}\n"
+            "const acc = pick(settings.hotkey);\n"
+            "globalShortcut.register(acc, () => run())\n"
+        )
+        constants = check_shortcuts.chord_constants(script)
+        self.assertNotIn("acc", constants)
 
     def test_member_registration_resolves_its_nested_literal(self) -> None:
         # The property is not called accelerator on purpose: nothing else in

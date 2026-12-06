@@ -718,7 +718,7 @@
     ]
   },
   "CyberViewer": {
-    "announced": 43,
+    "announced": 44,
     "duplicated": [
       "Alt+Enter",
       "Alt+F4",
@@ -749,7 +749,7 @@
       "V",
       "W"
     ],
-    "resolved": 84,
+    "resolved": 85,
     "unannounced": [
       "Alt+?",
       "Alt+Enter",

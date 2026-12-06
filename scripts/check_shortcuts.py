@@ -118,6 +118,18 @@ CHORD_CONSTANT_ALIAS = re.compile(
 NAMED_EXPR = r"[A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*"
 GLOBAL_SHORTCUT_NAME = re.compile(rf"globalShortcut\.register\(\s*({NAMED_EXPR})\b")
 ACCELERATOR_NAME = re.compile(rf"\baccelerator\s*:\s*({NAMED_EXPR})\b")
+# const acc = resolveHotkey(value): the registration names a local that a
+# helper returns. The helper body is read separately, so this pattern only has
+# to remember which constant the call may produce.
+CHORD_CONSTANT_CALL = re.compile(
+    r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*"
+    r"([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*[;,]?\s*$",
+    re.MULTILINE,
+)
+# function resolveHotkey(...) { ... } with the constant it may return.
+FUNCTION_DECLARATION = re.compile(
+    r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{([\s\S]*?)\n\}"
+)
 # A chord nested in an object literal: const SHORTCUTS = { showHide: {…} }.
 MEMBER_OBJECT = re.compile(
     r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*[^=\n;{]+)?=\s*\{"
@@ -948,6 +960,9 @@ APPS: dict[str, dict] = {
         "handlers": ["js/app.js", "js/workspace.js", "js/video-player.js", "main.js"],
         "announce": [
             ("CyberViewer.html", [TOOLTIP_ATTR, MENU_SPAN, ARIA_KEYS, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD]),
+            # The tray menu prints the toggle chord beside its row, and the row
+            # is built by the script rather than written in the HTML.
+            ("js/tray-menu.js", [JS_SHORTCUT]),
         ],
         # The sheet is the reference for the actions the menu prints next to
         # their label, so the two are compared; no extra rule is needed.
@@ -1119,7 +1134,42 @@ def chord_constants(text: str) -> dict[str, str]:
                 found.setdefault(alias, found[target])
         if found == before:
             break
+    # `const acc = resolveHotkey(value)` reaches the chord through a helper.
+    # The helper is folded into the constants under the local name so the
+    # registration that reads it resolves like any other named chord.
+    for _ in range(4):
+        before = dict(found)
+        for local, helper in CHORD_CONSTANT_CALL.findall(text):
+            chord = returned_chord(text, helper, found)
+            if chord is not None:
+                found.setdefault(local, chord)
+        if found == before:
+            break
     return found
+
+
+def returned_chord(text: str, helper: str, constants: dict[str, str]) -> str | None:
+    """The chord a small helper may return, or None when it is not obvious.
+
+    The registration `globalShortcut.register(acc, …)` is only as resolvable
+    as the function behind `acc`. Reading the whole body would mean guessing
+    at branches, so this looks for the two shapes that actually ship: a
+    `return NAME` of a known constant, and a fallback `s || NAME` where NAME
+    is the default the app registers when the setting is empty.
+    """
+    for name, body in FUNCTION_DECLARATION.findall(text):
+        if name != helper:
+            continue
+        # `return s || DEFAULT_HOTKEY;` -- the default the app falls back to.
+        for fallback in re.findall(r"\breturn\b[^;\n]*\|\|\s*([A-Za-z_$][\w$]*)", body):
+            if fallback in constants:
+                return constants[fallback]
+        # `return DEFAULT_HOTKEY;`
+        for direct in re.findall(r"\breturn\s+([A-Za-z_$][\w$]*)\s*;", body):
+            if direct in constants:
+                return constants[direct]
+        return None
+    return None
 
 
 def _skip_string(text: str, index: int) -> int:
