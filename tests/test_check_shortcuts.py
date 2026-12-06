@@ -460,6 +460,46 @@ class CheckShortcutsTest(unittest.TestCase):
         chords = check_shortcuts.js_handler_chords(blanked)
         self.assertIn("Shift+Delete", chords)
 
+    def test_a_regex_holding_a_quote_does_not_swallow_later_comments(self) -> None:
+        """An apostrophe inside a regex must not open a string.
+
+        `.replace(/'/g, "&#39;")` put the scanner inside "a string" for the
+        rest of the file, so a chord written in a later comment counted as a
+        handler. The literal is skipped with its own rule now.
+        """
+        text = (
+            "const safe = value.replace(/'/g, \"&#39;\");\n"
+            "// if (e.ctrlKey && e.key === 'f') search();\n"
+            "if (e.key === 'k') next();\n"
+        )
+        blanked = check_shortcuts.blank_comments(text)
+        chords = check_shortcuts.js_handler_chords(blanked)
+        self.assertNotIn("Ctrl+F", chords)
+        self.assertIn("K", chords)
+
+    def test_a_regex_with_a_quote_class_does_not_swallow_comments(self) -> None:
+        text = "const clean = raw.replace(/[/']/g, '');\n// if (e.key === 'q') quit();\n"
+        chords = check_shortcuts.js_handler_chords(check_shortcuts.blank_comments(text))
+        self.assertEqual(chords, set())
+
+    def test_division_is_not_read_as_a_regex(self) -> None:
+        """A slash between values divides; reading it as a regex ate the line."""
+        text = (
+            "const ratio = (a + b) / c;\n"
+            "if (e.key === 'g') go();\n"
+        )
+        blanked = check_shortcuts.blank_comments(text)
+        self.assertIn("/ c", blanked)
+        self.assertIn("G", check_shortcuts.js_handler_chords(blanked))
+
+    def test_multiple_quoted_regexes_on_one_line_stay_code(self) -> None:
+        text = (
+            "const s = a.replace(/'/g, '1').replace(/'/g, '2');\n"
+            "if (e.key === 'r') run();\n"
+        )
+        chords = check_shortcuts.js_handler_chords(check_shortcuts.blank_comments(text))
+        self.assertIn("R", chords)
+
     def test_two_menu_items_sharing_a_chord_fail(self) -> None:
         menu = (
             '<button class="menu-item" data-action="open"><span class="menu-label">Abrir</span>'
@@ -1043,6 +1083,73 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
         self.assertFalse(any("platform exemption" in warning for warning in report.warnings))
+
+
+class NotesRepo:
+    """A CyberNotes-shaped repository: chords live in the catalogs.
+
+    The menu labels moved into src/locales/*.json and the chord is part of the
+    visible text there, so the .tsx sources no longer spell it.
+    """
+
+    HANDLERS = (
+        "src/components/MainApp.tsx",
+        "src/components/NoteEditor.tsx",
+        "src/components/NoteList.tsx",
+        "src/components/TitleBar.tsx",
+        "src/App.tsx",
+        "electron/main.ts",
+    )
+
+    def __init__(self, root: Path, handler: str, catalog: str) -> None:
+        self.path = root / "CyberNotes"
+        self.path.mkdir()
+        write(self.path / "package.json", "{}")
+        for relative in self.HANDLERS:
+            # The rule requires every declared source to exist.
+            write(self.path / relative, "export const x = 1;\n")
+        write(self.path / "src" / "components" / "TitleBar.tsx", handler)
+        write(self.path / "src" / "locales" / "en.json", catalog)
+
+    def check(self) -> tuple[list[str], str]:
+        return check_shortcuts.check_repo(self.path)
+
+
+class CyberNotesCatalogTest(unittest.TestCase):
+    """The catalogs are an announcement source for CyberNotes."""
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self._temporary.name)
+
+    def tearDown(self) -> None:
+        self._temporary.cleanup()
+
+    def test_a_chord_in_the_catalog_announces_the_handler(self) -> None:
+        repo = NotesRepo(
+            self.root,
+            "if (event.altKey && event.key === 'c') collapse();\n",
+            '{\n  "sidebar": { "collapse": "Collapse all (Alt+C)" }\n}\n',
+        )
+        problems, _ = repo.check()
+        # The .tsx sources never spell the chord: only the catalog announces it,
+        # so a green run proves the catalog is an announcement source.
+        self.assertEqual(problems, [])
+        report = check_shortcuts.inspect_repo(repo.path, with_origins=False)
+        self.assertEqual(report.announced, 1)
+        self.assertNotIn("Alt+C", report.unannounced)
+
+    def test_a_catalog_chord_without_a_handler_still_fails(self) -> None:
+        repo = NotesRepo(
+            self.root,
+            "if (event.key === 'k') next();\n",
+            '{\n  "sidebar": { "collapse": "Collapse all (Alt+C)" }\n}\n',
+        )
+        problems, _ = repo.check()
+        self.assertTrue(
+            any("announces Alt+C but no handler resolves it" in p for p in problems),
+            problems,
+        )
 
 
 if __name__ == "__main__":

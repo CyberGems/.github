@@ -1013,6 +1013,16 @@ def blank_comments(text: str) -> str:
             quote = char
             index += 1
             continue
+        # A regex literal is not a string, but it can hold a quote:
+        # `.replace(/'/g, "&#39;")` carries a lone apostrophe. Read as a string
+        # open, it leaves the scanner inside "a string" for the rest of the
+        # file, so every later comment is read as code and a chord written
+        # there counts as a handler. Skip the literal with its own rule.
+        if char == "/" and not text.startswith(("//", "/*"), index):
+            end = skip_regex_literal(text, index)
+            if end is not None:
+                index = end
+                continue
         for opening, closing in (("//", "\n"), ("/*", "*/"), ("<!--", "-->")):
             if not text.startswith(opening, index):
                 continue
@@ -1026,6 +1036,64 @@ def blank_comments(text: str) -> str:
         else:
             index += 1
     return "".join(chars)
+
+
+def regex_can_start(text: str, index: int) -> bool:
+    """True when the `/` at index opens a regex literal instead of dividing.
+
+    JavaScript decides by the token before it: a value (identifier, number,
+    closing bracket) makes `/` a division; an operator, a comma, a colon, an
+    opening bracket, a keyword or the start of a line makes it a regex.
+    """
+    position = index - 1
+    while position >= 0 and text[position] in " \t\r\n":
+        position -= 1
+    if position < 0:
+        return True
+    previous = text[position]
+    if previous in ")]}":
+        return False
+    if previous.isalnum() or previous in "_$":
+        word = text[: position + 1].split()
+        return (word[-1] if word else "") in {
+            "return", "typeof", "case", "do", "else", "in", "of", "new",
+            "delete", "void", "throw", "instanceof", "yield", "await",
+        }
+    return True
+
+
+def skip_regex_literal(text: str, index: int) -> int | None:
+    """Return the index past the regex literal at index, or None for a `/`.
+
+    A literal ends at the first unescaped `/` outside a character class. When
+    the scan reaches a line break or the end of the file first, this was a
+    division after all, so the caller leaves the slash alone instead of
+    swallowing the rest of the file. A `/` that starts a comment never gets
+    here: the caller checks those prefixes first.
+    """
+    if not regex_can_start(text, index):
+        return None
+    position = index + 1
+    length = len(text)
+    in_class = False
+    while position < length:
+        char = text[position]
+        if char == "\\":
+            position += 2
+            continue
+        if char == "[":
+            in_class = True
+        elif char == "]":
+            in_class = False
+        elif char == "/" and not in_class:
+            position += 1
+            while position < length and text[position].isalpha():
+                position += 1
+            return position
+        elif char == "\n":
+            return None
+        position += 1
+    return None
 
 
 def read(path: Path) -> str:
