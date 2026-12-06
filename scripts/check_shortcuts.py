@@ -769,7 +769,10 @@ APPS: dict[str, dict] = {
         "kind": "js",
         "handlers": ["src/main/app.js", "src/float/float.js", "src/float/cal.js", "src/tray/tray.js"],
         "announce": [
-            ("src/main/index.html", [TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD]),
+            # aria-keyshortcuts is how the settings search field announces
+            # Ctrl+F to assistive technology; without it the chord was handled
+            # but reported as undiscoverable.
+            ("src/main/index.html", [TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD, ARIA_KEYS]),
             ("src/main/app.js", [JS_SHORTCUT, JS_PAREN_CHORD]),
         ],
     },
