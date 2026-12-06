@@ -760,13 +760,51 @@ def cs_handler_chords(
     return found
 
 
+def strip_rust_tests(text: str) -> str:
+    """Blank `#[cfg(test)]` modules, keeping the line count.
+
+    A test module asserts on the same chord the code registers, so reading it
+    as a handler site reports one chord claimed twice by the same file. The
+    body is blanked rather than removed so line numbers stay comparable.
+    """
+    lines = text.splitlines(keepends=True)
+    out: list[str] = []
+    index = 0
+    while index < len(lines):
+        if "#[cfg(test)]" not in lines[index]:
+            out.append(lines[index])
+            index += 1
+            continue
+        # Keep the attribute line, then blank from the opening brace of the
+        # module that follows until the brace depth returns to zero.
+        out.append(lines[index])
+        index += 1
+        depth = 0
+        started = False
+        while index < len(lines):
+            line = lines[index]
+            opened = line.count("{")
+            closed = line.count("}")
+            depth += opened - closed
+            if opened and not started:
+                started = True
+            blanked = "" if not line.strip() else " " * (len(line.rstrip("\r\n")))
+            ending = line[len(line.rstrip("\r\n")):]
+            out.append(blanked + ending)
+            index += 1
+            if started and depth <= 0:
+                break
+        continue
+    return "".join(out)
+
+
 def rust_handler_chords(
     text: str,
     constants: dict[str, str] | None = None,
     emit: Callable[[str, int, str], None] | None = None,
 ) -> set[str]:
     found: set[str] = set()
-    for index, line in enumerate(text.splitlines()):
+    for index, line in enumerate(strip_rust_tests(text).splitlines()):
         for literal in CHORD_LITERAL.finditer(line):
             chord = normalize(literal.group(0))
             if chord:
@@ -782,6 +820,13 @@ APPS: dict[str, dict] = {
     "CyberClock": {
         "kind": "js",
         "handlers": ["src/main/app.js", "src/float/float.js", "src/float/cal.js", "src/tray/tray.js"],
+        # The global show/hide chord is registered by the Rust backend: the
+        # default value lives in settings.rs and lib.rs normalizes and
+        # registers it, so neither is visible to the JS pass.
+        "extra_handlers": [
+            ("rust", "src-tauri/src/settings.rs"),
+            ("rust", "src-tauri/src/lib.rs"),
+        ],
         "announce": [
             # aria-keyshortcuts is how the settings search field announces
             # Ctrl+F to assistive technology; without it the chord was handled

@@ -821,6 +821,41 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         self.assertIn(("Ctrl+K", 1, "chord literal"), seen)
 
+    def test_rust_chords_inside_a_test_module_are_not_handlers(self) -> None:
+        """A unit test asserting on a chord does not register it.
+
+        CyberClock's tray tooltip test compares against the default chord, and
+        reading that as a handler made one chord look claimed twice by the same
+        file.
+        """
+        text = (
+            "fn register() {\n"
+            "    // Alt+Shift+C\n"
+            "}\n"
+            "\n"
+            "#[cfg(test)]\n"
+            "mod tests {\n"
+            "    #[test]\n"
+            "    fn tooltip() {\n"
+            "        assert_eq!(format(Some(\"Alt+Shift+C\")), \"Alt+Shift+C\");\n"
+            "    }\n"
+            "}\n"
+        )
+        seen: list[tuple[str, int, str]] = []
+        check_shortcuts.rust_handler_chords(
+            text, {}, lambda chord, line, rule: seen.append((chord, line, rule))
+        )
+        lines = [line for _, line, _ in seen]
+        self.assertIn(2, lines, "the comment above the test module still counts as a line")
+        self.assertNotIn(9, lines, "the assertion inside #[cfg(test)] must not count")
+        stripped = check_shortcuts.strip_rust_tests(text)
+        self.assertEqual(
+            len(stripped.splitlines()),
+            len(text.splitlines()),
+            "blanking must keep the line numbering",
+        )
+        self.assertNotIn("format(Some", stripped)
+
     def test_explain_prints_the_line_behind_a_resolution(self) -> None:
         repo = ViewerRepo(
             self.root,

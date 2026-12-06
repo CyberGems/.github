@@ -1,7 +1,8 @@
 {
   "CyberClock": {
-    "announced": 8,
+    "announced": 9,
     "duplicated": [
+      "Alt+F4",
       "Ctrl+Space",
       "Down",
       "Enter",
@@ -10,7 +11,7 @@
       "Space",
       "Up"
     ],
-    "resolved": 32,
+    "resolved": 33,
     "unannounced": [
       "Backspace",
       "C",
@@ -122,7 +123,6 @@
   "CyberFiles": {
     "announced": 44,
     "duplicated": [
-      "Alt+Shift+F",
       "Ctrl+Alt+Down",
       "Ctrl+Alt+End",
       "Ctrl+Alt+Home",
@@ -724,6 +724,7 @@
       "Alt+F4",
       "C",
       "Ctrl+O",
+      "Ctrl+S",
       "Ctrl+W",
       "Delete",
       "Down",
