@@ -128,7 +128,9 @@ CHORD_CONSTANT_CALL = re.compile(
 )
 # function resolveHotkey(...) { ... } with the constant it may return.
 FUNCTION_DECLARATION = re.compile(
-    r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{([\s\S]*?)\n\}"
+    # The closing brace may be indented: a module that wraps its body in an
+    # IIFE keeps every function one level in, and an anchored `\n}` missed them.
+    r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{([\s\S]*?)\n[ \t]*\}"
 )
 # A chord nested in an object literal: const SHORTCUTS = { showHide: {…} }.
 MEMBER_OBJECT = re.compile(
@@ -957,7 +959,10 @@ APPS: dict[str, dict] = {
     },
     "CyberViewer": {
         "kind": "js",
-        "handlers": ["js/app.js", "js/workspace.js", "js/video-player.js", "main.js"],
+        # lib/hotkey.js holds the default chord, and the helper that resolves a
+        # setting to the chord it registers. The main process imports it, so the
+        # registration is only resolvable while this file is read too.
+        "handlers": ["js/app.js", "js/workspace.js", "js/video-player.js", "main.js", "lib/hotkey.js"],
         "announce": [
             ("CyberViewer.html", [TOOLTIP_ATTR, MENU_SPAN, ARIA_KEYS, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD]),
             # The tray menu prints the toggle chord beside its row, and the row
@@ -1116,9 +1121,18 @@ def read(path: Path) -> str:
     return blank_comments(text)
 
 
-def chord_constants(text: str) -> dict[str, str]:
-    """Named chord constants, including one-hop aliases of another constant."""
-    found: dict[str, str] = {}
+def chord_constants(
+    text: str,
+    helpers: dict[str, str] | None = None,
+    known: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Named chord constants, including one-hop aliases of another constant.
+
+    `helpers` carries function bodies gathered across the app and `known` the
+    chords already resolved in other files, so a local that calls an imported
+    helper can reach a constant declared outside this file.
+    """
+    found: dict[str, str] = dict(known or {})
     for name, value in DOTNET_CHORD_CONSTANT.findall(text):
         found[name] = value
     for match in CHORD_CONSTANT.finditer(text):
@@ -1140,7 +1154,7 @@ def chord_constants(text: str) -> dict[str, str]:
     for _ in range(4):
         before = dict(found)
         for local, helper in CHORD_CONSTANT_CALL.findall(text):
-            chord = returned_chord(text, helper, found)
+            chord = returned_chord(text, helper, found, helpers)
             if chord is not None:
                 found.setdefault(local, chord)
         if found == before:
@@ -1148,7 +1162,12 @@ def chord_constants(text: str) -> dict[str, str]:
     return found
 
 
-def returned_chord(text: str, helper: str, constants: dict[str, str]) -> str | None:
+def returned_chord(
+    text: str,
+    helper: str,
+    constants: dict[str, str],
+    helpers: dict[str, str] | None = None,
+) -> str | None:
     """The chord a small helper may return, or None when it is not obvious.
 
     The registration `globalShortcut.register(acc, …)` is only as resolvable
@@ -1156,10 +1175,20 @@ def returned_chord(text: str, helper: str, constants: dict[str, str]) -> str | N
     at branches, so this looks for the two shapes that actually ship: a
     `return NAME` of a known constant, and a fallback `s || NAME` where NAME
     is the default the app registers when the setting is empty.
+
+    `helpers` carries the function bodies gathered across the app, because the
+    helper may be imported from another file: `const acc = resolveHotkey(x)`
+    in the main process can name a function that lives in a shared module.
     """
+    bodies = []
     for name, body in FUNCTION_DECLARATION.findall(text):
-        if name != helper:
-            continue
+        if name == helper:
+            bodies.append(body)
+    if not bodies and helpers:
+        shared = helpers.get(helper)
+        if shared is not None:
+            bodies.append(shared)
+    for body in bodies:
         # `return s || DEFAULT_HOTKEY;` -- the default the app falls back to.
         for fallback in re.findall(r"\breturn\b[^;\n]*\|\|\s*([A-Za-z_$][\w$]*)", body):
             if fallback in constants:
@@ -1170,6 +1199,11 @@ def returned_chord(text: str, helper: str, constants: dict[str, str]) -> str | N
                 return constants[direct]
         return None
     return None
+
+
+def helper_bodies(text: str) -> dict[str, str]:
+    """Every top-level function body in one file, keyed by function name."""
+    return {name: body for name, body in FUNCTION_DECLARATION.findall(text)}
 
 
 def _skip_string(text: str, index: int) -> int:
@@ -1524,10 +1558,22 @@ def handler_chords(
     for kind, relative in rules.get("extra_handlers", []):
         add(kind, repo / relative)
     # A constant chord may be declared in one handler file and registered in
-    # another, so collect the names across the app first.
-    constants: dict[str, str] = {}
+    # another, so collect the names across the app first. A helper a
+    # registration calls may live in a shared module, so its body is gathered
+    # here too and handed to every file's constant pass.
+    helpers: dict[str, str] = {}
     for _, _, text in sources:
-        constants.update(chord_constants(text))
+        helpers.update(helper_bodies(text))
+    # A file may resolve its local through a constant declared in a file read
+    # later, as `main.js` does with the shared hotkey module. Repeat the pass
+    # until the set stops growing so file order cannot decide the outcome.
+    constants: dict[str, str] = {}
+    for _ in range(4):
+        before = dict(constants)
+        for _, _, text in sources:
+            constants.update(chord_constants(text, helpers, constants))
+        if constants == before:
+            break
     # A hotkey table and the registration that reads it may live in different
     # files, so the nested literals are collected across the app too.
     members: dict[str, str] = {}

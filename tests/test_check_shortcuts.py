@@ -43,6 +43,7 @@ class ViewerRepo:
         write(self.path / "js" / "workspace.js", "")
         write(self.path / "js" / "video-player.js", "")
         write(self.path / "js" / "tray-menu.js", "")
+        write(self.path / "lib" / "hotkey.js", "")
         write(self.path / "main.js", "")
 
     def check(self) -> tuple[list[str], str]:
@@ -70,7 +71,9 @@ class CheckShortcutsTest(unittest.TestCase):
         # The HTML sheet and the tray-menu script both count as announcement
         # sources, even when the script holds no chord.
         self.assertIn("2 announcement file(s)", summary)
-        self.assertIn("4 handler file(s)", summary)
+        # The tray-menu script and the shared hotkey module are declared too,
+        # so five handler files take part.
+        self.assertIn("5 handler file(s)", summary)
 
     def test_announced_chord_without_handler_fails(self) -> None:
         repo = ViewerRepo(
@@ -182,6 +185,7 @@ class CheckShortcutsTest(unittest.TestCase):
         for name in ("app.js", "workspace.js", "video-player.js"):
             (repo.path / "js" / name).unlink()
         (repo.path / "main.js").unlink()
+        (repo.path / "lib" / "hotkey.js").unlink()
         problems, _ = repo.check()
         self.assertTrue(any("handler source js/app.js is gone" in p for p in problems))
         self.assertTrue(any("no handler source matched" in p for p in problems))
@@ -392,6 +396,37 @@ class CheckShortcutsTest(unittest.TestCase):
         )
         constants = check_shortcuts.chord_constants(script)
         self.assertNotIn("acc", constants)
+
+    def test_a_helper_in_another_file_still_resolves(self) -> None:
+        """The default may live in a module the registration imports.
+
+        `main.js` calls resolveToggleHotkey from lib/hotkey.js, so reading that
+        file is what makes the registration resolvable; a pass that stops at the
+        importing file reports the chord as unhandled.
+        """
+        repo = ViewerRepo(
+            self.root,
+            'data-tooltip-kbd="Alt+Shift+V"',
+            "function apply() {\n"
+            "  const acc = resolveToggleHotkey(setting);\n"
+            "  globalShortcut.register(acc, () => toggle())\n"
+            "}\n",
+        )
+        write(
+            repo.path / "lib" / "hotkey.js",
+            "(function (root, factory) {\n"
+            "  module.exports = factory();\n"
+            "})(this, function () {\n"
+            "  const DEFAULT_HOTKEY = 'Alt+Shift+V';\n"
+            "  function resolveToggleHotkey(value) {\n"
+            "    if (value === 'disabled') return '';\n"
+            "    return value || DEFAULT_HOTKEY;\n"
+            "  }\n"
+            "  return { DEFAULT_HOTKEY, resolveToggleHotkey };\n"
+            "});\n",
+        )
+        problems, _ = repo.check()
+        self.assertEqual(problems, [])
 
     def test_member_registration_resolves_its_nested_literal(self) -> None:
         # The property is not called accelerator on purpose: nothing else in
