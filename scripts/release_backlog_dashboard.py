@@ -145,7 +145,11 @@ def render_html(report: dict | None = None, web: bool = False) -> str:
         payload = "null"
     else:
         payload = json.dumps(report, ensure_ascii=False, indent=2).replace("</", "<\\/")
-    return HTML_TEMPLATE.replace("__REPORT_JSON__", payload)
+    robots = '<meta name="robots" content="noindex, nofollow">' if web else ""
+    return (
+        HTML_TEMPLATE.replace("__REPORT_JSON__", payload)
+        .replace("__ROBOTS_META__", robots)
+    )
 
 
 def write_snapshot(report: dict, out: Path) -> None:
@@ -267,6 +271,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+__ROBOTS_META__
 <title>CyberGems · Release backlog</title>
 <style>
   :root {
