@@ -11,6 +11,8 @@ GitHub treats a public repository named `.github` as the default source of commu
 | File | Used for |
 |---|---|
 | `CONTRIBUTING.md` | How to report a bug, open a pull request and write commits |
+| `GIT-WORKFLOW.md` | Public counterpart of the private `AGENTS.md` Git rules: branches, PRs, checks and merges |
+| `RELEASE_PROCESS.md` | How to prepare, tag and publish a release |
 | `SECURITY.md` | How to report a vulnerability privately, and what is in scope |
 | `CODE_OF_CONDUCT.md` | Expected behaviour and the enforcement ladder (Contributor Covenant 2.1) |
 | `PULL_REQUEST_TEMPLATE.md` | The body preloaded when a pull request is opened |
@@ -30,6 +32,10 @@ The location matters, and two of them differ from what intuition suggests:
 - Issue forms do **not**. They must be in **`.github/ISSUE_TEMPLATE/`** inside this repository. Templates placed at the root are ignored and simply never appear in the issue chooser, with no error anywhere.
 
 If a repository defines any of its own issue templates, GitHub ignores the whole default `ISSUE_TEMPLATE` folder for that repository, so overrides are all-or-nothing.
+
+## Git workflow
+
+`GIT-WORKFLOW.md` is the public counterpart of the private `AGENTS.md` Git rules. It records the branch, PR, required-check and merge flow used across the suite. Agents and maintainers must not push directly to the default branch, even where no branch protection is configured.
 
 ## AI disclosure template
 
@@ -51,7 +57,7 @@ The master text is MIT-licensed like the rest of this repository. It refers to "
 
 ## Changing these files
 
-Edit the file, push to `main`, and the change applies to every repository that does not override it. Nothing is copied into the individual repositories, so a fix here fixes it everywhere at once.
+Edit the file on a scoped branch, open a PR and merge it after the checks pass. The change then applies to every repository that does not override it. Nothing is copied into the individual repositories, so a fix here fixes it everywhere at once.
 
 Issue forms are validated by `.github/workflows/validate-issue-forms.yml`. GitHub silently drops a form whose YAML is invalid or breaks the form schema, so a template can be broken and still look fine in the repository. Run the same check locally with:
 
