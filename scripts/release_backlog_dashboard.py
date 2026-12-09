@@ -69,12 +69,14 @@ def default_branch(repo: Path) -> str:
     return git(repo, "rev-parse", "--abbrev-ref", "HEAD")
 
 
-def app_repos(root: Path) -> list[Path]:
+def app_repos(root: Path, excluded: tuple[str, ...] = ()) -> list[Path]:
     repos = []
     for entry in sorted(root.iterdir()):
         if not (entry / ".git").is_dir():
             continue
         if entry.name in EXCLUDED_DIRS or entry.name.endswith(WIKI_SUFFIX):
+            continue
+        if entry.name in excluded:
             continue
         repos.append(entry)
     return repos
@@ -120,10 +122,10 @@ def collect_app(repo: Path, fetch: bool) -> dict:
     }
 
 
-def build_report(root: Path, fetch: bool = True) -> dict:
+def build_report(root: Path, fetch: bool = True, excluded: tuple[str, ...] = ()) -> dict:
     apps = []
     errors = []
-    for repo in app_repos(root):
+    for repo in app_repos(root, excluded):
         try:
             apps.append(collect_app(repo, fetch))
         except Exception as exc:  # keep the rest of the dashboard usable
@@ -221,6 +223,9 @@ def parse_args() -> argparse.Namespace:
         help="HTML snapshot path (default: private workspace data)",
     )
     parser.add_argument("--no-fetch", action="store_true", help="skip git fetch")
+    parser.add_argument(
+        "--exclude", action="append", default=[], help="skip a repository by name (repeatable)"
+    )
     parser.add_argument("--json-out", type=Path, help="write the report as JSON")
     parser.add_argument("--web-html-out", type=Path, help="write a page that loads data.json")
     parser.add_argument("--serve", action="store_true", help="run a local live dashboard")
@@ -236,7 +241,7 @@ def main() -> int:
         serve(root, args.port, args.open)
         return 0
 
-    report = build_report(root, fetch=not args.no_fetch)
+    report = build_report(root, fetch=not args.no_fetch, excluded=tuple(args.exclude))
     if args.json_out or args.web_html_out:
         if args.json_out:
             json_out = args.json_out.resolve()

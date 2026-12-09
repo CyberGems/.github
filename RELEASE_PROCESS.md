@@ -74,7 +74,9 @@ finds its latest reachable tag, and reuses the impact values from
   from the `main` branch. `.github/workflows/release-dashboard.yml` clones the
   app repositories, writes `docs/data.json`, and commits it every six hours or
   on `workflow_dispatch`. The page only fetches that JSON, so Pages never runs
-  git. To refresh it immediately, use the workflow dispatch in the Actions tab.
+  git. CyberTrade is private, so the workflow skips it and the web data does
+  not contain it. To refresh it immediately, use the workflow dispatch in the
+  Actions tab.
 - For build output only:
   `python scripts/release_backlog_dashboard.py --root <repos-dir> --no-fetch --json-out docs/data.json --web-html-out docs/index.html`
 

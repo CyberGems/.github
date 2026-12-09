@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T09:34:47-06:00",
+  "generated_at": "2026-12-09T09:38:33-06:00",
   "root": "C:\\CyberGems",
   "fetched": true,
   "apps": [
@@ -13,17 +13,6 @@
       "internal": 4,
       "noise": 22,
       "range": "2026-11-27 - 2026-12-09"
-    },
-    {
-      "app": "CyberTrade",
-      "branch": "main",
-      "since": "(sin tag)",
-      "has_tag": false,
-      "total": 48,
-      "user": 23,
-      "internal": 2,
-      "noise": 23,
-      "range": "2026-07-10 - 2026-12-06"
     },
     {
       "app": "CyberSnap",

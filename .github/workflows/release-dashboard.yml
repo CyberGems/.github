@@ -32,12 +32,14 @@ jobs:
           python-version: '3.12'
 
       - name: Clone the app repositories
+        # CyberTrade is private and the default token here cannot clone it.
+        # The dashboard already hides it by default, so the web data omits it.
         run: |
           mkdir -p repos
           for app in \
             CyberClock CyberFeeds CyberFiles CyberGo CyberLauncher \
             CyberManager CyberNotes CyberPDF CyberPaste CyberSnap \
-            CyberTrade CyberTray CyberViewer CyberWall CyberWords
+            CyberTray CyberViewer CyberWall CyberWords
           do
             git clone --quiet --filter=blob:none --tags --no-checkout \
               "https://github.com/CyberGems/$app.git" "repos/$app"
@@ -48,6 +50,7 @@ jobs:
           python scripts/release_backlog_dashboard.py \
             --root repos \
             --no-fetch \
+            --exclude CyberTrade \
             --json-out docs/data.json \
             --web-html-out docs/index.html
 
