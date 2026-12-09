@@ -70,6 +70,13 @@ finds its latest reachable tag, and reuses the impact values from
 - CyberTrade has no tags yet, so it shows the whole history. The dashboard
   hides it and anything under 10 commits by default; both filters are
   adjustable in the page.
+- A static web version lives in `docs/` and is published with GitHub Pages
+  from the `main` branch. `.github/workflows/release-dashboard.yml` clones the
+  app repositories, writes `docs/data.json`, and commits it every six hours or
+  on `workflow_dispatch`. The page only fetches that JSON, so Pages never runs
+  git. To refresh it immediately, use the workflow dispatch in the Actions tab.
+- For build output only:
+  `python scripts/release_backlog_dashboard.py --root <repos-dir> --no-fetch --json-out docs/data.json --web-html-out docs/index.html`
 
 ## First-paint reveal guard
 

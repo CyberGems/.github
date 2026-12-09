@@ -1,0 +1,64 @@
+name: Release dashboard
+
+# Rebuilds the static release backlog published through GitHub Pages.
+# The page itself only reads docs/data.json, so Pages never needs to run git.
+# Data is recomputed on a schedule and can be refreshed from the Actions tab.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-dashboard
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    name: Refresh release backlog data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the shared repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Clone the app repositories
+        run: |
+          mkdir -p repos
+          for app in \
+            CyberClock CyberFeeds CyberFiles CyberGo CyberLauncher \
+            CyberManager CyberNotes CyberPDF CyberPaste CyberSnap \
+            CyberTrade CyberTray CyberViewer CyberWall CyberWords
+          do
+            git clone --quiet --filter=blob:none --tags --no-checkout \
+              "https://github.com/CyberGems/$app.git" "repos/$app"
+          done
+
+      - name: Build the dashboard files
+        run: |
+          python scripts/release_backlog_dashboard.py \
+            --root repos \
+            --no-fetch \
+            --json-out docs/data.json \
+            --web-html-out docs/index.html
+
+      - name: Commit refreshed data
+        run: |
+          if git diff --quiet -- docs/data.json docs/index.html; then
+            echo "Release backlog data is unchanged."
+            exit 0
+          fi
+          git config user.name "CyberGems"
+          git config user.email "282432203+CyberGems@users.noreply.github.com"
+          git add docs/data.json docs/index.html
+          git commit -m "Refresh release backlog data"
+          git push

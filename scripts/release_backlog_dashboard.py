@@ -138,8 +138,11 @@ def build_report(root: Path, fetch: bool = True) -> dict:
     }
 
 
-def render_html(report: dict) -> str:
-    payload = json.dumps(report, ensure_ascii=False, indent=2).replace("</", "<\\/")
+def render_html(report: dict | None = None, web: bool = False) -> str:
+    if web or report is None:
+        payload = "null"
+    else:
+        payload = json.dumps(report, ensure_ascii=False, indent=2).replace("</", "<\\/")
     return HTML_TEMPLATE.replace("__REPORT_JSON__", payload)
 
 
@@ -218,6 +221,8 @@ def parse_args() -> argparse.Namespace:
         help="HTML snapshot path (default: private workspace data)",
     )
     parser.add_argument("--no-fetch", action="store_true", help="skip git fetch")
+    parser.add_argument("--json-out", type=Path, help="write the report as JSON")
+    parser.add_argument("--web-html-out", type=Path, help="write a page that loads data.json")
     parser.add_argument("--serve", action="store_true", help="run a local live dashboard")
     parser.add_argument("--port", type=int, default=8765, help="local port for --serve")
     parser.add_argument("--open", action="store_true", help="open the browser with --serve")
@@ -230,7 +235,24 @@ def main() -> int:
     if args.serve:
         serve(root, args.port, args.open)
         return 0
+
     report = build_report(root, fetch=not args.no_fetch)
+    if args.json_out or args.web_html_out:
+        if args.json_out:
+            json_out = args.json_out.resolve()
+            json_out.parent.mkdir(parents=True, exist_ok=True)
+            json_out.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            print(f"JSON written to {json_out}")
+        if args.web_html_out:
+            html_out = args.web_html_out.resolve()
+            html_out.parent.mkdir(parents=True, exist_ok=True)
+            html_out.write_text(render_html(web=True), encoding="utf-8")
+            print(f"Web page written to {html_out}")
+        print(f"Apps: {len(report['apps'])} | errors: {len(report['errors'])}")
+        return 0
+
     write_snapshot(report, args.out.resolve())
     return 0
 
@@ -352,7 +374,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   <footer>
     <div id="errors"></div>
     <div>Clasificación sugerida por <code>check_release_notes.py</code> según el asunto del commit. Revisarla antes de redactar notas.</div>
-    <div>El botón Actualizar solo recalcula en modo servidor (<code>--serve</code>). En un archivo guardado, vuelve a ejecutar el script.</div>
+    <div id="refresh-note">El botón Actualizar solo recalcula en modo servidor (<code>--serve</code>). En un archivo guardado, vuelve a ejecutar el script.</div>
   </footer>
 </div>
 
@@ -360,8 +382,10 @@ HTML_TEMPLATE = r"""<!doctype html>
 <script>
 (function () {
   const dataEl = document.getElementById('report-data');
-  let report = JSON.parse(dataEl.textContent);
-  let rows = report.apps.slice();
+  const embedded = JSON.parse(dataEl.textContent || 'null');
+  const webMode = embedded === null;
+  let report = embedded;
+  let rows = embedded ? embedded.apps.slice() : [];
   let sortKey = 'total';
   let sortDir = -1;
 
@@ -431,29 +455,46 @@ HTML_TEMPLATE = r"""<!doctype html>
     });
   });
 
+  if (webMode) {
+    $('refresh').textContent = 'Recargar datos';
+    $('refresh-note').innerHTML = 'Los datos los genera <a href="https://github.com/CyberGems/.github/actions/workflows/release-dashboard.yml">el workflow de Actions</a>. Recarga para traer la última versión publicada.';
+  }
+
+  async function loadWebData() {
+    const res = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!res.ok) throw new Error('No se pudo leer data.json');
+    report = await res.json();
+    rows = report.apps.slice();
+    render();
+  }
+
   $('refresh').addEventListener('click', async () => {
-    if (location.protocol === 'file:') {
-      alert('Esta es una instantánea. Para recalcular en vivo, ejecuta el script con --serve.');
-      return;
-    }
     const btn = $('refresh');
+    const original = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Actualizando…';
     try {
-      const res = await fetch('/api/report?fetch=1', {cache: 'no-store'});
-      if (!res.ok) throw new Error(await res.text());
-      report = await res.json();
-      dataEl.textContent = JSON.stringify(report);
-      render();
+      if (webMode) {
+        await loadWebData();
+      } else if (location.protocol === 'file:') {
+        alert('Esta es una instantánea. Para recalcular en vivo, ejecuta el script con --serve.');
+      } else {
+        const res = await fetch('/api/report?fetch=1', {cache: 'no-store'});
+        if (!res.ok) throw new Error(await res.text());
+        report = await res.json();
+        dataEl.textContent = JSON.stringify(report);
+        render();
+      }
     } catch (err) {
       alert('No se pudo actualizar: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Actualizar datos';
+      btn.textContent = original;
     }
   });
 
   $('json').addEventListener('click', () => {
+    if (!report) return;
     const blob = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -463,7 +504,13 @@ HTML_TEMPLATE = r"""<!doctype html>
     URL.revokeObjectURL(url);
   });
 
-  render();
+  if (webMode) {
+    loadWebData().catch((err) => {
+      $('errors').textContent = 'No se pudo cargar data.json: ' + err.message;
+    });
+  } else {
+    render();
+  }
 })();
 </script>
 </body>

@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-12-09T09:34:47-06:00",
+  "root": "C:\\CyberGems",
+  "fetched": true,
+  "apps": [
+    {
+      "app": "CyberPDF",
+      "branch": "main",
+      "since": "v0.3.1",
+      "has_tag": true,
+      "total": 110,
+      "user": 84,
+      "internal": 4,
+      "noise": 22,
+      "range": "2026-11-27 - 2026-12-09"
+    },
+    {
+      "app": "CyberTrade",
+      "branch": "main",
+      "since": "(sin tag)",
+      "has_tag": false,
+      "total": 48,
+      "user": 23,
+      "internal": 2,
+      "noise": 23,
+      "range": "2026-07-10 - 2026-12-06"
+    },
+    {
+      "app": "CyberSnap",
+      "branch": "main",
+      "since": "v1.28.0",
+      "has_tag": true,
+      "total": 30,
+      "user": 19,
+      "internal": 0,
+      "noise": 11,
+      "range": "2026-12-03 - 2026-12-08"
+    },
+    {
+      "app": "CyberClock",
+      "branch": "master",
+      "since": "v1.18.1",
+      "has_tag": true,
+      "total": 14,
+      "user": 9,
+      "internal": 0,
+      "noise": 5,
+      "range": "2026-12-07 - 2026-12-08"
+    },
+    {
+      "app": "CyberFeeds",
+      "branch": "main",
+      "since": "v1.34.0",
+      "has_tag": true,
+      "total": 11,
+      "user": 5,
+      "internal": 4,
+      "noise": 2,
+      "range": "2026-12-06 - 2026-12-08"
+    },
+    {
+      "app": "CyberGo",
+      "branch": "main",
+      "since": "v0.1.0-alpha.10",
+      "has_tag": true,
+      "total": 10,
+      "user": 4,
+      "internal": 2,
+      "noise": 4,
+      "range": "2026-12-05 - 2026-12-08"
+    },
+    {
+      "app": "CyberLauncher",
+      "branch": "main",
+      "since": "v1.18.0",
+      "has_tag": true,
+      "total": 10,
+      "user": 7,
+      "internal": 0,
+      "noise": 3,
+      "range": "2026-12-07 - 2026-12-08"
+    },
+    {
+      "app": "CyberNotes",
+      "branch": "main",
+      "since": "v1.20.0",
+      "has_tag": true,
+      "total": 6,
+      "user": 5,
+      "internal": 0,
+      "noise": 1,
+      "range": "2026-12-06 - 2026-12-08"
+    },
+    {
+      "app": "CyberManager",
+      "branch": "main",
+      "since": "v1.10.0",
+      "has_tag": true,
+      "total": 5,
+      "user": 2,
+      "internal": 0,
+      "noise": 3,
+      "range": "2026-12-09 - 2026-12-09"
+    },
+    {
+      "app": "CyberFiles",
+      "branch": "main",
+      "since": "v0.13.0",
+      "has_tag": true,
+      "total": 4,
+      "user": 2,
+      "internal": 0,
+      "noise": 2,
+      "range": "2026-12-06 - 2026-12-08"
+    },
+    {
+      "app": "CyberTray",
+      "branch": "main",
+      "since": "v1.10.0",
+      "has_tag": true,
+      "total": 3,
+      "user": 2,
+      "internal": 0,
+      "noise": 1,
+      "range": "2026-12-07 - 2026-12-08"
+    },
+    {
+      "app": "CyberViewer",
+      "branch": "main",
+      "since": "v1.27.0",
+      "has_tag": true,
+      "total": 1,
+      "user": 1,
+      "internal": 0,
+      "noise": 0,
+      "range": "2026-12-09 - 2026-12-09"
+    },
+    {
+      "app": "CyberWall",
+      "branch": "master",
+      "since": "v2.6.0",
+      "has_tag": true,
+      "total": 1,
+      "user": 1,
+      "internal": 0,
+      "noise": 0,
+      "range": "2026-12-09 - 2026-12-09"
+    },
+    {
+      "app": "CyberPaste",
+      "branch": "main",
+      "since": "v1.35.0",
+      "has_tag": true,
+      "total": 0,
+      "user": 0,
+      "internal": 0,
+      "noise": 0,
+      "range": "-"
+    },
+    {
+      "app": "CyberWords",
+      "branch": "master",
+      "since": "v0.2.2",
+      "has_tag": true,
+      "total": 0,
+      "user": 0,
+      "internal": 0,
+      "noise": 0,
+      "range": "-"
+    }
+  ],
+  "errors": []
+}
