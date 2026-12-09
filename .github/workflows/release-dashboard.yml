@@ -46,13 +46,40 @@ jobs:
           done
 
       - name: Build the dashboard files
+        # generated_at changes on every run. Compare the payload without it so
+        # a quiet six hours does not leave a timestamp-only commit behind.
         run: |
           python scripts/release_backlog_dashboard.py \
             --root repos \
             --no-fetch \
             --exclude CyberTrade \
-            --json-out docs/data.json \
+            --json-out /tmp/release-backlog.json \
             --web-html-out docs/index.html
+          python - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          fresh_path = pathlib.Path('/tmp/release-backlog.json')
+          fresh_text = fresh_path.read_text(encoding='utf-8')
+          fresh = json.loads(fresh_text)
+          fresh.pop('generated_at', None)
+
+          try:
+              previous = json.loads(
+                  subprocess.check_output(
+                      ['git', 'show', 'HEAD:docs/data.json'], text=True
+                  )
+              )
+              previous.pop('generated_at', None)
+          except subprocess.CalledProcessError:
+              previous = None
+
+          if fresh == previous:
+              print('Backlog data is unchanged; keeping the committed timestamp.')
+          else:
+              pathlib.Path('docs/data.json').write_text(fresh_text, encoding='utf-8')
+          PY
 
       - name: Commit refreshed data
         run: |
