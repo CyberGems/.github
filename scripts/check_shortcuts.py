@@ -904,6 +904,9 @@ APPS: dict[str, dict] = {
         "kind": "cs",
         "handlers": [
             "src/CyberManager.UI/MainWindow.xaml.cs",
+            # The window's key handlers moved out of MainWindow.xaml.cs into the
+            # responsibility partials; only this one resolves chords.
+            "src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs",
             "src/CyberManager.UI/Controls/KeyboardShortcuts.cs",
             "src/CyberManager.UI/Controls/CompactProcessView.xaml.cs",
             "src/CyberManager.UI/Dialogs/ProcessPropertiesWindow.xaml.cs",
