@@ -11,6 +11,8 @@ GitHub trata un repositorio público llamado `.github` como la fuente por defect
 | Archivo | Para qué sirve |
 |---|---|
 | `CONTRIBUTING.md` | Cómo reportar un bug, abrir un pull request y escribir commits |
+| `GIT-WORKFLOW.md` | Equivalente público de las reglas Git privadas de `AGENTS.md`: ramas, PR, checks y merges |
+| `RELEASE_PROCESS.md` | Cómo preparar, etiquetar y publicar un release |
 | `SECURITY.md` | Cómo reportar una vulnerabilidad en privado, y qué está en alcance |
 | `CODE_OF_CONDUCT.md` | Comportamiento esperado y la escala de sanciones (Contributor Covenant 2.1) |
 | `PULL_REQUEST_TEMPLATE.md` | El cuerpo que se precarga al abrir un pull request |
@@ -30,6 +32,10 @@ La ubicación importa, y dos de ellas no son lo que la intuición sugiere:
 - Los formularios de issue **no**. Deben estar en **`.github/ISSUE_TEMPLATE/`** dentro de este repositorio. Las plantillas colocadas en la raíz se ignoran y nunca aparecen en el selector de issues, sin ningún error en ningún sitio.
 
 Si un repositorio define alguna de sus propias plantillas de issue, GitHub ignora la carpeta `ISSUE_TEMPLATE` por defecto para ese repositorio, así que las sobrescrituras son todo o nada.
+
+## Flujo de Git
+
+`GIT-WORKFLOW.md` es el equivalente público de las reglas Git privadas de `AGENTS.md`. Recoge el flujo de ramas, PR, checks requeridos y merges usado en toda la suite. Los agentes y mantenedores no deben hacer push directo a la rama por defecto, aunque no haya protección configurada.
 
 ## Plantilla de declaración de IA
 
@@ -51,7 +57,7 @@ El texto maestro está bajo la licencia MIT, como el resto de este repositorio. 
 
 ## Cómo cambiar estos archivos
 
-Edita el archivo, haz push a `main` y el cambio aplica a todos los repositorios que no lo sobrescriban. Nada se copia a los repositorios individuales, así que un arreglo aquí lo arregla en todos a la vez.
+Edita el archivo en una rama propia, abre una PR y mergerízala cuando pasen los checks. El cambio aplica entonces a todos los repositorios que no lo sobrescriban. Nada se copia a los repositorios individuales, así que un arreglo aquí lo arregla en todos a la vez.
 
 Los formularios de issue se validan con `.github/workflows/validate-issue-forms.yml`. GitHub descarta en silencio un formulario cuyo YAML es inválido o rompe el esquema del formulario, así que una plantilla puede estar rota y aun así verse bien en el repositorio. Ejecuta la misma comprobación en local con:
 
