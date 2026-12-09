@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-09T09:38:33-06:00",
-  "root": "C:\\CyberGems",
-  "fetched": true,
+  "generated_at": "2026-12-09T15:39:04+00:00",
+  "root": "/home/runner/work/.github/.github/repos",
+  "fetched": false,
   "apps": [
     {
       "app": "CyberPDF",
@@ -118,8 +118,8 @@
       "branch": "main",
       "since": "v1.27.0",
       "has_tag": true,
-      "total": 1,
-      "user": 1,
+      "total": 2,
+      "user": 2,
       "internal": 0,
       "noise": 0,
       "range": "2026-12-09 - 2026-12-09"
