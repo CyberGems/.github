@@ -78,6 +78,7 @@ Every repository keeps an `artifacts/` folder for private local scratch: screens
 ## Pull requests
 
 - One logical change per pull request. Keep the diff reviewable.
+- Follow the shared [Git workflow](GIT-WORKFLOW.md): branch, PR, required checks and merge. Never push directly to the default branch, even as an admin.
 - Explain **why** in the description, not only what changed. Link the issue it closes.
 - Make the app's own build, lint or test command pass before you open the PR. That command is documented in the app's README; if it is missing or wrong, say so in the PR.
 - Update user-facing documentation (README, wiki) when behaviour changes.
