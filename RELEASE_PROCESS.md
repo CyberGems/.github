@@ -52,6 +52,25 @@ was seen and that the draft is structurally ready.
   commits with fewer than 8. A patch with no user-facing changes may use a
   maintenance-only note with no highlights.
 
+## Release backlog dashboard
+
+`scripts/release_backlog_dashboard.py` gives an on-demand view of the pending
+commit range across every app. It reads the default branch of each repository,
+finds its latest reachable tag, and reuses the impact values from
+`check_release_notes.py`, so the counts follow the same coverage rules.
+
+- Write a self-contained HTML snapshot:
+  `python scripts/release_backlog_dashboard.py`
+  The default path is `../.workbuddy-ai/release-backlog.html`, outside version
+  control. Use `--out` to choose another path and `--no-fetch` to reuse the
+  current remote refs.
+- Run a localhost-only live dashboard with a Refresh button:
+  `python scripts/release_backlog_dashboard.py --serve --port 8765 --open`
+  Refresh fetches tags and refs again and recomputes the report.
+- CyberTrade has no tags yet, so it shows the whole history. The dashboard
+  hides it and anything under 10 commits by default; both filters are
+  adjustable in the page.
+
 ## First-paint reveal guard
 
 Every Electron app of the suite creates its main window hidden and reveals
