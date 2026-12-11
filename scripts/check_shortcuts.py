@@ -554,9 +554,14 @@ def preceding_modifiers(lines: list[str], index: int) -> dict[str, bool]:
     for line in reversed(lines[max(0, index - 60):index]):
         if KEY_COMPARE.search(line) or CASE_KEY.search(line):
             continue
-        guard = guard_flags(line)
-        if guard:
-            return guard
+        if re.search(r"\)\s*(?:return|continue|break)\b", line):
+            # An early-return guard requires only its negated modifiers:
+            # `if (!e.altKey) return` gates Alt chords, while
+            # `if (e.ctrlKey) return` excludes Ctrl ones.
+            guard = guard_flags(line)
+            if guard:
+                return guard
+            continue
         flags = modifier_flags(line)
         if flags:
             for modifier, value in flags.items():
