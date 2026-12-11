@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T07:39:06+00:00",
+  "generated_at": "2026-12-11T05:54:23+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -8,33 +8,55 @@
       "branch": "main",
       "since": "v1.34.0",
       "has_tag": true,
-      "total": 49,
-      "user": 36,
+      "total": 61,
+      "user": 43,
       "internal": 4,
-      "noise": 9,
+      "noise": 14,
       "range": "2026-12-06 - 2026-12-10"
     },
     {
-      "app": "CyberTray",
+      "app": "CyberFiles",
       "branch": "main",
-      "since": "v1.10.0",
+      "since": "v0.13.0",
       "has_tag": true,
-      "total": 41,
-      "user": 35,
+      "total": 35,
+      "user": 13,
+      "internal": 4,
+      "noise": 18,
+      "range": "2026-12-06 - 2026-12-10"
+    },
+    {
+      "app": "CyberLauncher",
+      "branch": "main",
+      "since": "v1.18.0",
+      "has_tag": true,
+      "total": 25,
+      "user": 10,
       "internal": 0,
-      "noise": 6,
+      "noise": 15,
       "range": "2026-12-07 - 2026-12-10"
     },
     {
-      "app": "CyberSnap",
+      "app": "CyberManager",
       "branch": "main",
-      "since": "v1.28.0",
+      "since": "v1.10.0",
       "has_tag": true,
-      "total": 30,
-      "user": 19,
-      "internal": 0,
-      "noise": 11,
-      "range": "2026-12-03 - 2026-12-08"
+      "total": 23,
+      "user": 17,
+      "internal": 1,
+      "noise": 5,
+      "range": "2026-12-09 - 2026-12-10"
+    },
+    {
+      "app": "CyberNotes",
+      "branch": "main",
+      "since": "v1.20.0",
+      "has_tag": true,
+      "total": 23,
+      "user": 10,
+      "internal": 1,
+      "noise": 12,
+      "range": "2026-12-06 - 2026-12-10"
     },
     {
       "app": "CyberClock",
@@ -52,76 +74,43 @@
       "branch": "main",
       "since": "v0.1.0-alpha.10",
       "has_tag": true,
-      "total": 11,
+      "total": 14,
       "user": 5,
       "internal": 2,
-      "noise": 4,
-      "range": "2026-12-05 - 2026-12-09"
-    },
-    {
-      "app": "CyberLauncher",
-      "branch": "main",
-      "since": "v1.18.0",
-      "has_tag": true,
-      "total": 11,
-      "user": 8,
-      "internal": 0,
-      "noise": 3,
-      "range": "2026-12-07 - 2026-12-09"
-    },
-    {
-      "app": "CyberNotes",
-      "branch": "main",
-      "since": "v1.20.0",
-      "has_tag": true,
-      "total": 10,
-      "user": 9,
-      "internal": 0,
-      "noise": 1,
-      "range": "2026-12-06 - 2026-12-09"
-    },
-    {
-      "app": "CyberFiles",
-      "branch": "main",
-      "since": "v0.13.0",
-      "has_tag": true,
-      "total": 9,
-      "user": 4,
-      "internal": 3,
-      "noise": 2,
-      "range": "2026-12-06 - 2026-12-10"
-    },
-    {
-      "app": "CyberManager",
-      "branch": "main",
-      "since": "v1.10.0",
-      "has_tag": true,
-      "total": 6,
-      "user": 3,
-      "internal": 0,
-      "noise": 3,
-      "range": "2026-12-09 - 2026-12-09"
+      "noise": 7,
+      "range": "2026-12-05 - 2026-12-10"
     },
     {
       "app": "CyberViewer",
       "branch": "main",
       "since": "v1.27.0",
       "has_tag": true,
-      "total": 6,
+      "total": 11,
+      "user": 7,
+      "internal": 0,
+      "noise": 4,
+      "range": "2026-12-09 - 2026-12-10"
+    },
+    {
+      "app": "CyberTray",
+      "branch": "main",
+      "since": "v1.11.0",
+      "has_tag": true,
+      "total": 10,
       "user": 4,
       "internal": 0,
-      "noise": 2,
-      "range": "2026-12-09 - 2026-12-09"
+      "noise": 6,
+      "range": "2026-12-10 - 2026-12-10"
     },
     {
       "app": "CyberPaste",
       "branch": "main",
       "since": "v1.35.0",
       "has_tag": true,
-      "total": 2,
+      "total": 7,
       "user": 1,
       "internal": 0,
-      "noise": 1,
+      "noise": 6,
       "range": "2026-12-09 - 2026-12-10"
     },
     {
@@ -129,22 +118,33 @@
       "branch": "master",
       "since": "v2.6.0",
       "has_tag": true,
-      "total": 2,
+      "total": 3,
       "user": 2,
       "internal": 0,
+      "noise": 1,
+      "range": "2026-12-09 - 2026-12-10"
+    },
+    {
+      "app": "CyberSnap",
+      "branch": "main",
+      "since": "v1.28.1",
+      "has_tag": true,
+      "total": 2,
+      "user": 1,
+      "internal": 1,
       "noise": 0,
-      "range": "2026-12-09 - 2026-12-09"
+      "range": "2026-12-10 - 2026-12-10"
     },
     {
       "app": "CyberWords",
       "branch": "master",
       "since": "v0.2.2",
       "has_tag": true,
-      "total": 1,
+      "total": 2,
       "user": 1,
       "internal": 0,
-      "noise": 0,
-      "range": "2026-12-09 - 2026-12-09"
+      "noise": 1,
+      "range": "2026-12-09 - 2026-12-10"
     },
     {
       "app": "CyberPDF",
