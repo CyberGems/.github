@@ -313,6 +313,27 @@ class CheckShortcutsTest(unittest.TestCase):
         self.assertIn("Enter", chords)
         self.assertNotIn("Shift+Enter", chords)
 
+    def test_positive_return_guard_does_not_resolve_chord(self) -> None:
+        script = (
+            "const onKey = (e) => {\n"
+            "  if (e.ctrlKey || e.altKey) return\n"
+            "  if (e.key === 'm') { openMenu() }\n"
+            "};\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script)
+        self.assertIn("M", chords)
+        self.assertNotIn("Ctrl+Alt+M", chords)
+
+    def test_negated_return_guard_still_resolves_chord(self) -> None:
+        script = (
+            "const onKey = (e) => {\n"
+            "  if (!e.altKey) return\n"
+            "  if (e.key === 'm') { openMenu() }\n"
+            "};\n"
+        )
+        chords = check_shortcuts.js_handler_chords(script)
+        self.assertIn("Alt+M", chords)
+
     def test_plus_and_minus_keys_normalize(self) -> None:
         self.assertEqual(check_shortcuts.normalize("Ctrl++"), "Ctrl+Plus")
         self.assertEqual(check_shortcuts.normalize("Ctrl+Plus"), "Ctrl+Plus")

@@ -54,7 +54,7 @@
       "Space",
       "Up"
     ],
-    "resolved": 79,
+    "resolved": 73,
     "unannounced": [
       "Alt+0",
       "Alt+1",
@@ -66,14 +66,8 @@
       "Alt+7",
       "Alt+8",
       "Alt+9",
-      "Alt+Shift+Down",
       "Alt+Shift+R",
-      "Alt+Shift+Up",
       "Backspace",
-      "Ctrl+Alt+Delete",
-      "Ctrl+Alt+Down",
-      "Ctrl+Alt+Enter",
-      "Ctrl+Alt+M",
       "Ctrl+Alt+Shift+,",
       "Ctrl+Alt+Shift+.",
       "Ctrl+Alt+Shift+/",
@@ -123,11 +117,6 @@
   "CyberFiles": {
     "announced": 44,
     "duplicated": [
-      "Ctrl+Alt+Down",
-      "Ctrl+Alt+End",
-      "Ctrl+Alt+Home",
-      "Ctrl+Alt+Left",
-      "Ctrl+Alt+Up",
       "Ctrl+C",
       "Ctrl+Z",
       "Down",
@@ -152,7 +141,7 @@
       "Up",
       "V"
     ],
-    "resolved": 111,
+    "resolved": 107,
     "unannounced": [
       "Alt+0",
       "Alt+Down",
@@ -161,16 +150,12 @@
       "Ctrl+=",
       "Ctrl+Alt+Down",
       "Ctrl+Alt+End",
-      "Ctrl+Alt+Enter",
-      "Ctrl+Alt+Esc",
       "Ctrl+Alt+F",
       "Ctrl+Alt+Home",
       "Ctrl+Alt+Left",
       "Ctrl+Alt+PageDown",
       "Ctrl+Alt+PageUp",
       "Ctrl+Alt+Right",
-      "Ctrl+Alt+Space",
-      "Ctrl+Alt+Tab",
       "Ctrl+Alt+Up",
       "Ctrl+Down",
       "Ctrl+Esc",
@@ -228,11 +213,9 @@
       "Esc",
       "Up"
     ],
-    "resolved": 14,
+    "resolved": 12,
     "unannounced": [
       "Alt+G",
-      "Alt+Shift+Down",
-      "Alt+Shift+Up",
       "Ctrl+K",
       "Down",
       "Esc",
@@ -271,7 +254,7 @@
       "Space",
       "Up"
     ],
-    "resolved": 82,
+    "resolved": 80,
     "unannounced": [
       "Alt+1",
       "Alt+2",
@@ -284,10 +267,8 @@
       "Alt+9",
       "Alt+Down",
       "Alt+Esc",
-      "Alt+Shift+Down",
       "Alt+Shift+L",
       "Alt+Shift+Plus",
-      "Alt+Shift+Up",
       "Alt+Tab",
       "B",
       "Backspace",
@@ -332,7 +313,7 @@
     ]
   },
   "CyberManager": {
-    "announced": 21,
+    "announced": 20,
     "duplicated": [
       "A",
       "Ctrl+C",
@@ -344,7 +325,7 @@
       "Space",
       "Z"
     ],
-    "resolved": 44,
+    "resolved": 42,
     "unannounced": [
       "?",
       "A",
@@ -363,7 +344,6 @@
       "PageDown",
       "PageUp",
       "Right",
-      "Shift+C",
       "Shift+F10",
       "Space",
       "Tab",
@@ -395,7 +375,7 @@
       "Tab",
       "Up"
     ],
-    "resolved": 86,
+    "resolved": 84,
     "unannounced": [
       "A",
       "Alt+B",
@@ -403,8 +383,6 @@
       "Alt+Esc",
       "Alt+F1",
       "Alt+I",
-      "Alt+Shift+Down",
-      "Alt+Shift+Up",
       "Alt+Space",
       "Alt+U",
       "B",
@@ -751,19 +729,13 @@
       "V",
       "W"
     ],
-    "resolved": 85,
+    "resolved": 79,
     "unannounced": [
       "Alt+?",
       "Alt+Enter",
       "Alt+F1",
-      "Alt+Shift+Down",
-      "Alt+Shift+Up",
       "Alt+Space",
       "Alt+U",
-      "Ctrl+Alt+Delete",
-      "Ctrl+Alt+End",
-      "Ctrl+Alt+Home",
-      "Ctrl+Alt+Left",
       "Ctrl+I",
       "Ctrl+T",
       "Down",
