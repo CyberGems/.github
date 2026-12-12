@@ -1,6 +1,6 @@
 # Contributing to CyberGems
 
-Thanks for taking the time to help. CyberGems builds free, privacy-first Windows apps under GPLv3: no ads, no telemetry, no accounts, no cloud lock-in.
+Thanks for taking the time to help. CyberGems builds free, privacy-first Windows apps under the GPL-3.0-only license: no ads, no telemetry, no accounts, no cloud lock-in.
 
 This guide applies to every repository in this account. A repository that ships its own `CONTRIBUTING.md` takes precedence over this one.
 
@@ -119,7 +119,7 @@ It reads that repository's catalogs, writes `phrasebook-de.html` in the current 
 
 ## Licensing
 
-All projects are GPLv3. By opening a pull request you agree that your contribution is licensed under the same terms as the repository you are contributing to.
+All projects use the GPL-3.0-only license. By opening a pull request you agree that your contribution is licensed under the same terms as the repository you are contributing to.
 
 ## Conduct and security
 
