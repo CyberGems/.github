@@ -53,7 +53,7 @@ This project uses AI coding assistants. See [AI disclosure](AI-DISCLOSURE.md).
 Este proyecto usa asistentes de programación con IA. Consulta la [declaración de uso de IA](AI-DISCLOSURE.es.md).
 ```
 
-The master text is MIT-licensed like the rest of this repository. It refers to "the repository LICENSE" so that it stays accurate when copied into a GPL-licensed app repository.
+The master text is GPL-3.0-only, like the rest of this repository. It refers to "the repository LICENSE" so that it stays accurate when copied into another repository.
 
 ## Changing these files
 
@@ -68,4 +68,4 @@ python3 scripts/validate_issue_forms.py
 
 ## Licence
 
-The texts and templates in this repository are available under the MIT licence. See [LICENSE](LICENSE).
+The texts and templates in this repository are available under the terms of the GNU General Public License v3.0 only (GPL-3.0-only). See [LICENSE](LICENSE) for the full license text.
