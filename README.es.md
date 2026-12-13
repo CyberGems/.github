@@ -19,6 +19,8 @@ GitHub trata un repositorio público llamado `.github` como la fuente por defect
 | `.github/ISSUE_TEMPLATE/config.yml` | Ajustes del selector de plantillas y enlaces de contacto |
 | `scripts/validate_issue_forms.py` | Comprueba los formularios contra las reglas de GitHub |
 | `.github/workflows/validate-issue-forms.yml` | Ejecuta esa comprobación en cada push y pull request |
+| `scripts/check_license.py` | Comprueba que los README, las insignias y los metadatos mantienen la licencia GPL-3.0-only |
+| `.github/workflows/license-check.yml` | Flujo de trabajo reutilizable que ejecuta esa comprobación en un repositorio de app |
 | `AI-DISCLOSURE.md` | Plantilla EN de la declaración de uso de IA |
 | `AI-DISCLOSURE.es.md` | Plantilla ES de la misma declaración |
 
@@ -58,6 +60,12 @@ Los formularios de issue se validan con `.github/workflows/validate-issue-forms.
 ```bash
 python3 -m pip install pyyaml
 python3 scripts/validate_issue_forms.py
+```
+
+La redacción de la licencia la comprueba `scripts/check_license.py`. Falla cuando un README, una insignia o un archivo de metadatos dice `GPLv3` o pierde `GPL-3.0-only`. Los repositorios de app lo ejecutan con `.github/workflows/license-check.yml`; este repositorio lo ejecuta con `--expect=MIT`. Ejecútalo en local con: <!-- license-check: allow -->
+
+```bash
+python3 scripts/check_license.py .
 ```
 
 ## Licencia

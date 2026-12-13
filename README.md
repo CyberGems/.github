@@ -19,6 +19,8 @@ GitHub treats a public repository named `.github` as the default source of commu
 | `.github/ISSUE_TEMPLATE/config.yml` | Template chooser settings and contact links |
 | `scripts/validate_issue_forms.py` | Checks the forms against GitHub's rules |
 | `.github/workflows/validate-issue-forms.yml` | Runs that check on every push and pull request |
+| `scripts/check_license.py` | Checks that READMEs, badges and metadata keep the GPL-3.0-only wording |
+| `.github/workflows/license-check.yml` | Reusable workflow that runs that check in an app repository |
 | `AI-DISCLOSURE.md` | English source of the reusable AI-use disclosure |
 | `AI-DISCLOSURE.es.md` | Spanish source of the same disclosure |
 
@@ -58,6 +60,12 @@ Issue forms are validated by `.github/workflows/validate-issue-forms.yml`. GitHu
 ```bash
 python3 -m pip install pyyaml
 python3 scripts/validate_issue_forms.py
+```
+
+The licence wording is checked by `scripts/check_license.py`. It fails when a README, a badge or a metadata file says `GPLv3` or drops `GPL-3.0-only`. App repositories run it through `.github/workflows/license-check.yml`; this repository runs it with `--expect=MIT`. Run it locally with: <!-- license-check: allow -->
+
+```bash
+python3 scripts/check_license.py .
 ```
 
 ## Licence
