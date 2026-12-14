@@ -59,6 +59,18 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
     return result.stdout.strip()
 
 
+def git_ok(repo: Path, *args: str) -> bool:
+    """Run a git command and return whether it exited successfully."""
+    result = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return result.returncode == 0
+
+
 def default_branch(repo: Path) -> str:
     symbolic = git(repo, "symbolic-ref", "--short", "refs/remotes/origin/HEAD", check=False)
     if symbolic.startswith("origin/"):
@@ -92,6 +104,21 @@ def collect_app(repo: Path, fetch: bool) -> dict:
     has_tag = bool(tag)
     range_ref = f"{tag}..{ref}" if has_tag else ref
 
+    # `git describe` silently falls back to the previous reachable tag. When the
+    # newest release tag is not an ancestor of the branch (for example a tag left
+    # on a release-branch commit that was re-created before the merge), the
+    # backlog would span an already published release. Flag that explicitly.
+    tags = [
+        name
+        for name in git(repo, "tag", "--sort=-v:refname", check=False).splitlines()
+        if name[:1] == "v" and name[1:2].isdigit()
+    ]
+    latest_tag = tags[0] if tags else ""
+    latest_tag_reachable = bool(latest_tag) and git_ok(
+        repo, "merge-base", "--is-ancestor", latest_tag, ref
+    )
+    stale_tag = bool(latest_tag) and not latest_tag_reachable
+
     entries = [
         line.split("\t", 1)
         for line in git(
@@ -111,9 +138,13 @@ def collect_app(repo: Path, fetch: bool) -> dict:
 
     return {
         "app": repo.name,
+        "url": f"https://github.com/CyberGems/{repo.name}",
         "branch": branch,
         "since": tag or "(sin tag)",
         "has_tag": has_tag,
+        "latest_tag": latest_tag,
+        "latest_tag_reachable": latest_tag_reachable,
+        "stale_tag": stale_tag,
         "total": len(subjects),
         "user": counts["user"],
         "internal": counts["internal"],
@@ -322,9 +353,28 @@ __ROBOTS_META__
   th:hover { color: var(--accent); }
   tr:last-child td { border-bottom: 0; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
+  td a:hover, td a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
   .tag { color: var(--accent-2); }
   .branch { color: var(--muted); font-size: .85rem; }
-  .bar { display: flex; height: 4px; border-radius: 4px; overflow: hidden; margin-top: 5px; background: var(--panel-2); }
+  .bar-wrap { position: relative; margin-top: 5px; }
+  .bar-wrap[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    bottom: 9px;
+    z-index: 5;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: .75rem;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+    pointer-events: none;
+  }
+  .bar { display: flex; height: 4px; border-radius: 4px; overflow: hidden; background: var(--panel-2); }
   .bar i { display: block; height: 100%; }
   .bar .u { background: var(--user); }
   .bar .i { background: var(--internal); }
@@ -370,18 +420,19 @@ __ROBOTS_META__
       <tr>
         <th data-sort="app">App</th>
         <th data-sort="branch">Rama</th>
-        <th data-sort="tag">Desde</th>
+        <th data-sort="since">Desde</th>
         <th data-sort="total" class="num">Commits</th>
         <th data-sort="user" class="num">Usuario</th>
         <th data-sort="internal" class="num">Interno</th>
         <th data-sort="noise" class="num">Ruido</th>
-        <th data-sort="span">Rango</th>
+        <th data-sort="range">Rango</th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
   </table>
 
   <footer>
+    <div id="warnings"></div>
     <div id="errors"></div>
     <div>Clasificación sugerida por <code>check_release_notes.py</code> según el asunto del commit. Revisarla antes de redactar notas.</div>
     <div id="refresh-note">El botón Actualizar solo recalcula en modo servidor (<code>--serve</code>). En un archivo guardado, vuelve a ejecutar el script.</div>
@@ -411,7 +462,7 @@ __ROBOTS_META__
     return report.apps.filter((a) => {
       if (hideTrade && a.app === 'CyberTrade') return false;
       if (a.total < min) return false;
-      if (q && !`${a.app} ${a.tag} ${a.branch}`.toLowerCase().includes(q)) return false;
+      if (q && !`${a.app} ${a.since} ${a.branch}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }
@@ -429,16 +480,22 @@ __ROBOTS_META__
       const uw = (a.user / total) * 100;
       const iw = (a.internal / total) * 100;
       const nw = (a.noise / total) * 100;
+      const url = a.url || `https://github.com/CyberGems/${a.app}`;
+      const name = `<a href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(a.app)}</strong></a>`;
       const tag = a.has_tag ? `<span class="tag">${esc(a.since)}</span>` : '<span class="warn">sin tag</span>';
+      const stale = a.stale_tag
+        ? `<span class="warn" title="${esc(`El último tag ${a.latest_tag} no está en ${a.branch}; se cuenta desde ${a.since}.`)}"> ⚠</span>`
+        : '';
+      const tip = `Usuario: ${a.user} · Interno: ${a.internal} · Ruido: ${a.noise}`;
       return `<tr>
-        <td><strong>${esc(a.app)}</strong></td>
+        <td>${name}</td>
         <td class="branch">${esc(a.branch)}</td>
-        <td>${tag}</td>
-        <td class="num"><strong>${a.total}</strong><div class="bar"><i class="u" style="width:${uw}%"></i><i class="i" style="width:${iw}%"></i><i class="n" style="width:${nw}%"></i></div></td>
+        <td>${tag}${stale}</td>
+        <td class="num"><strong>${a.total}</strong><div class="bar-wrap" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><div class="bar"><i class="u" style="width:${uw}%"></i><i class="i" style="width:${iw}%"></i><i class="n" style="width:${nw}%"></i></div></div></td>
         <td class="num">${a.user}</td>
         <td class="num">${a.internal}</td>
         <td class="num">${a.noise}</td>
-        <td class="branch">${esc(a.span || '—')}</td>
+        <td class="branch">${esc(a.range || '—')}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="8">Sin resultados con estos filtros.</td></tr>';
 
@@ -452,6 +509,10 @@ __ROBOTS_META__
     $('errors').innerHTML = report.errors.length
       ? `<span class="warn">Errores: ${report.errors.map(esc).join(' · ')}</span>`
       : '';
+    const stale = report.apps.filter((a) => a.stale_tag);
+    $('warnings').innerHTML = stale.length
+      ? `<span class="warn">Tag fuera de la rama: ${stale.map((a) => `${esc(a.app)} (${esc(a.latest_tag)} no está en ${esc(a.branch)}; se cuenta desde ${esc(a.since)})`).join(' · ')}</span>`
+      : '';
   }
 
   ['f-trade', 'f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
@@ -459,7 +520,7 @@ __ROBOTS_META__
   document.querySelectorAll('th[data-sort]').forEach((th) => {
     th.addEventListener('click', () => {
       const key = th.dataset.sort;
-      sortDir = key === sortKey ? -sortDir : (key === 'app' || key === 'branch' || key === 'tag' || key === 'span' ? 1 : -1);
+      sortDir = key === sortKey ? -sortDir : (key === 'app' || key === 'branch' || key === 'since' || key === 'range' ? 1 : -1);
       sortKey = key;
       render();
     });
