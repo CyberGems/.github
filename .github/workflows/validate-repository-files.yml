@@ -13,6 +13,7 @@ on:
       - 'tests/**.py'
       - 'README.md'
       - 'README.es.md'
+      - 'LICENSE'
       - '.github/workflows/validate-repository-files.yml'
   pull_request:
     paths:
@@ -21,6 +22,7 @@ on:
       - 'tests/**.py'
       - 'README.md'
       - 'README.es.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:
@@ -44,3 +46,6 @@ jobs:
 
       - name: Check that README.md and README.es.md stay in sync
         run: python3 scripts/check_readmes.py
+
+      - name: Check licence wording and metadata
+        run: python3 scripts/check_license.py --expect=MIT

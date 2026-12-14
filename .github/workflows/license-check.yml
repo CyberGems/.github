@@ -1,0 +1,39 @@
+name: License check
+
+# Reusable workflow. An app repository calls it with:
+#
+#   jobs:
+#     license-check:
+#       uses: CyberGems/.github/.github/workflows/license-check.yml@main
+#
+# The checker lives in this repository so the rule is maintained in one place.
+
+on:
+  workflow_call:
+    inputs:
+      expect:
+        description: SPDX identifier every README, badge and metadata field must use
+        required: false
+        default: GPL-3.0-only
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: License wording and metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the calling repository
+        uses: actions/checkout@v5
+
+      - name: Check out the shared checker
+        uses: actions/checkout@v5
+        with:
+          repository: CyberGems/.github
+          path: .suite-check
+          sparse-checkout: scripts
+
+      - name: Check licence wording and metadata
+        run: python3 .suite-check/scripts/check_license.py . --expect="${{ inputs.expect }}"
