@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T01:22:11+00:00",
+  "generated_at": "2026-12-14T03:47:41+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,10 @@
       "latest_tag": "v0.13.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 58,
+      "total": 59,
       "user": 17,
       "internal": 5,
-      "noise": 36,
+      "noise": 37,
       "range": "2026-12-06 - 2026-12-13"
     },
     {
@@ -27,10 +27,10 @@
       "latest_tag": "v1.18.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 55,
+      "total": 56,
       "user": 31,
       "internal": 2,
-      "noise": 22,
+      "noise": 23,
       "range": "2026-12-07 - 2026-12-13"
     },
     {
@@ -42,10 +42,10 @@
       "latest_tag": "v1.11.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 46,
-      "user": 36,
+      "total": 51,
+      "user": 40,
       "internal": 1,
-      "noise": 9,
+      "noise": 10,
       "range": "2026-12-11 - 2026-12-13"
     },
     {
@@ -57,11 +57,26 @@
       "latest_tag": "v1.35.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 46,
+      "total": 47,
       "user": 21,
       "internal": 2,
-      "noise": 23,
+      "noise": 24,
       "range": "2026-12-09 - 2026-12-13"
+    },
+    {
+      "app": "CyberTray",
+      "url": "https://github.com/CyberGems/CyberTray",
+      "branch": "main",
+      "since": "v1.11.0",
+      "has_tag": true,
+      "latest_tag": "v1.11.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 41,
+      "user": 25,
+      "internal": 1,
+      "noise": 15,
+      "range": "2026-12-10 - 2026-12-13"
     },
     {
       "app": "CyberGo",
@@ -72,10 +87,10 @@
       "latest_tag": "v0.1.0-alpha.10",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 39,
+      "total": 40,
       "user": 21,
       "internal": 3,
-      "noise": 15,
+      "noise": 16,
       "range": "2026-12-05 - 2026-12-13"
     },
     {
@@ -87,26 +102,11 @@
       "latest_tag": "v1.20.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 38,
+      "total": 39,
       "user": 18,
       "internal": 3,
-      "noise": 17,
+      "noise": 18,
       "range": "2026-12-06 - 2026-12-13"
-    },
-    {
-      "app": "CyberTray",
-      "url": "https://github.com/CyberGems/CyberTray",
-      "branch": "main",
-      "since": "v1.11.0",
-      "has_tag": true,
-      "latest_tag": "v1.11.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 32,
-      "user": 18,
-      "internal": 1,
-      "noise": 13,
-      "range": "2026-12-10 - 2026-12-13"
     },
     {
       "app": "CyberViewer",
@@ -132,10 +132,10 @@
       "latest_tag": "v1.28.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 25,
+      "total": 26,
       "user": 10,
       "internal": 5,
-      "noise": 10,
+      "noise": 11,
       "range": "2026-12-10 - 2026-12-13"
     },
     {
@@ -147,10 +147,10 @@
       "latest_tag": "v2.6.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 23,
+      "total": 24,
       "user": 15,
       "internal": 1,
-      "noise": 7,
+      "noise": 8,
       "range": "2026-12-09 - 2026-12-13"
     },
     {
@@ -162,25 +162,10 @@
       "latest_tag": "v1.18.3",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 8,
+      "total": 9,
       "user": 2,
       "internal": 2,
-      "noise": 4,
-      "range": "2026-12-13 - 2026-12-13"
-    },
-    {
-      "app": "CyberWords",
-      "url": "https://github.com/CyberGems/CyberWords",
-      "branch": "master",
-      "since": "v0.2.3",
-      "has_tag": true,
-      "latest_tag": "v0.2.3",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 4,
-      "user": 0,
-      "internal": 0,
-      "noise": 4,
+      "noise": 5,
       "range": "2026-12-13 - 2026-12-13"
     },
     {
@@ -192,11 +177,26 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 3,
+      "total": 5,
       "user": 1,
       "internal": 0,
-      "noise": 2,
+      "noise": 4,
       "range": "2026-12-11 - 2026-12-13"
+    },
+    {
+      "app": "CyberWords",
+      "url": "https://github.com/CyberGems/CyberWords",
+      "branch": "master",
+      "since": "v0.2.3",
+      "has_tag": true,
+      "latest_tag": "v0.2.3",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 5,
+      "user": 0,
+      "internal": 0,
+      "noise": 5,
+      "range": "2026-12-13 - 2026-12-13"
     },
     {
       "app": "CyberFeeds",
@@ -207,11 +207,11 @@
       "latest_tag": "v1.35.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 0,
+      "total": 1,
       "user": 0,
       "internal": 0,
-      "noise": 0,
-      "range": "-"
+      "noise": 1,
+      "range": "2026-12-13 - 2026-12-13"
     }
   ],
   "errors": []
