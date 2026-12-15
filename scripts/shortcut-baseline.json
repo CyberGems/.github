@@ -141,7 +141,7 @@
       "Up",
       "V"
     ],
-    "resolved": 107,
+    "resolved": 105,
     "unannounced": [
       "Alt+0",
       "Alt+Down",
@@ -160,7 +160,6 @@
       "Ctrl+Down",
       "Ctrl+Esc",
       "Ctrl+Minus",
-      "Ctrl+O",
       "Ctrl+Plus",
       "Ctrl+Tab",
       "Ctrl+Up",
@@ -192,7 +191,6 @@
       "Shift+H",
       "Shift+Home",
       "Shift+Left",
-      "Shift+O",
       "Shift+Right",
       "Shift+T",
       "Shift+Up",
