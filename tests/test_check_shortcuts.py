@@ -1288,5 +1288,32 @@ class CyberNotesCatalogTest(unittest.TestCase):
         )
 
 
+class CyberTraySettingsSearchTest(unittest.TestCase):
+    """SettingsPanel resolves the Ctrl+F chord it announces."""
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self._temporary.name)
+
+    def tearDown(self) -> None:
+        self._temporary.cleanup()
+
+    def test_settings_panel_search_shortcut_resolves(self) -> None:
+        repo = self.root / "CyberTray"
+        write(repo / "package.json", "{}")
+        for relative in ("src/App.tsx", "electron/main.ts", "electron/shelfWindow.ts"):
+            write(repo / relative, "")
+        write(
+            repo / "src" / "components" / "SettingsPanel.tsx",
+            'const input = <input aria-keyshortcuts="Control+F" />;\n'
+            "const onKeyDown = (event: KeyboardEvent) => {\n"
+            "  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') focus();\n"
+            "};\n",
+        )
+        problems, summary = check_shortcuts.check_repo(repo)
+        self.assertEqual(problems, [])
+        self.assertIn("4 handler file(s)", summary)
+
+
 if __name__ == "__main__":
     unittest.main()

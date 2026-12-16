@@ -996,8 +996,14 @@ APPS: dict[str, dict] = {
         "kind": "js",
         # The shelf window's key handlers (Alt+F4 quit gesture, Alt-held flag)
         # moved out of main.ts into the window factory; only this file and
-        # main.ts resolve chords on the main-process side.
-        "handlers": ["src/App.tsx", "electron/main.ts", "electron/shelfWindow.ts"],
+        # main.ts resolve chords on the main-process side. SettingsPanel owns
+        # the settings search Ctrl+F chord in the renderer.
+        "handlers": [
+            "src/App.tsx",
+            "electron/main.ts",
+            "electron/shelfWindow.ts",
+            "src/components/SettingsPanel.tsx",
+        ],
         "announce": [
             (
                 "src/**/*.tsx",
