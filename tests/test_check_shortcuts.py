@@ -1315,5 +1315,32 @@ class CyberTraySettingsSearchTest(unittest.TestCase):
         self.assertIn("4 handler file(s)", summary)
 
 
+class CyberGoSettingsSearchTest(unittest.TestCase):
+    """SettingsModal resolves the Ctrl+F chord it announces."""
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self._temporary.name)
+
+    def tearDown(self) -> None:
+        self._temporary.cleanup()
+
+    def test_settings_modal_search_shortcut_resolves(self) -> None:
+        repo = self.root / "CyberGo"
+        write(repo / "package.json", "{}")
+        for relative in ("src/App.tsx", "src/components/TitleBar.tsx", "electron/main.ts"):
+            write(repo / relative, "")
+        write(
+            repo / "src" / "components" / "SettingsModal.tsx",
+            'const input = <input aria-keyshortcuts="Control+F" />;\n'
+            "const onKeyDown = (event: KeyboardEvent) => {\n"
+            "  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') focus();\n"
+            "};\n",
+        )
+        problems, summary = check_shortcuts.check_repo(repo)
+        self.assertEqual(problems, [])
+        self.assertIn("4 handler file(s)", summary)
+
+
 if __name__ == "__main__":
     unittest.main()

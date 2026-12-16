@@ -880,9 +880,17 @@ APPS: dict[str, dict] = {
     },
     "CyberGo": {
         "kind": "js",
-        "handlers": ["src/App.tsx", "src/components/TitleBar.tsx", "electron/main.ts"],
+        "handlers": [
+            "src/App.tsx",
+            "src/components/TitleBar.tsx",
+            "src/components/SettingsModal.tsx",
+            "electron/main.ts",
+        ],
         "announce": [
-            ("src/**/*.tsx", [JS_SHORTCUT, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD])
+            (
+                "src/**/*.tsx",
+                [JS_SHORTCUT, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD, ARIA_KEYS],
+            )
         ],
     },
     "CyberLauncher": {
