@@ -1342,5 +1342,31 @@ class CyberGoSettingsSearchTest(unittest.TestCase):
         self.assertIn("4 handler file(s)", summary)
 
 
+class CyberWordsSettingsSearchTest(unittest.TestCase):
+    """SettingsView resolves the Ctrl+F chord it announces."""
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self._temporary.name)
+
+    def tearDown(self) -> None:
+        self._temporary.cleanup()
+
+    def test_settings_view_search_shortcut_resolves(self) -> None:
+        repo = self.root / "CyberWords"
+        write(repo / "package.json", "{}")
+        write(repo / "frontend" / "src" / "App.tsx", "")
+        write(
+            repo / "frontend" / "src" / "components" / "SettingsView.tsx",
+            'const input = <TextField aria-keyshortcuts="Control+F" />;\n'
+            "const onSearchKeyDown = (event: KeyboardEvent) => {\n"
+            "  if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') focus();\n"
+            "};\n",
+        )
+        problems, summary = check_shortcuts.check_repo(repo)
+        self.assertEqual(problems, [])
+        self.assertIn("2 handler file(s)", summary)
+
+
 if __name__ == "__main__":
     unittest.main()
