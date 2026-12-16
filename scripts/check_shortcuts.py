@@ -1049,7 +1049,7 @@ APPS: dict[str, dict] = {
         "announce": [
             (
                 "frontend/src/**/*.tsx",
-                [JS_SHORTCUT, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD],
+                [JS_SHORTCUT, TOOLTIP_ATTR, JS_PAREN_CHORD, JS_SHORT_ATTR_CHORD, ARIA_KEYS],
             )
         ],
         # The context-menu rows name the editing commands the text field
