@@ -57,7 +57,10 @@ was seen and that the draft is structurally ready.
 `scripts/release_backlog_dashboard.py` gives an on-demand view of the pending
 commit range across every app. It reads the default branch of each repository,
 finds its latest reachable tag, and reuses the impact values from
-`check_release_notes.py`, so the counts follow the same coverage rules.
+`check_release_notes.py`, so the counts follow the same coverage rules. Each
+app also carries `tag_days` (days since its latest tag) and `oldest_days`
+(days since the oldest pending commit). The page shows both as an Age column
+and a global `user / internal / noise` bar, all driven by the same JSON.
 
 - Write a self-contained HTML snapshot:
   `python scripts/release_backlog_dashboard.py`

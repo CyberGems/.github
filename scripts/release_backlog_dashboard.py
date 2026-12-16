@@ -22,7 +22,7 @@ import json
 import subprocess
 import sys
 import webbrowser
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -136,6 +136,15 @@ def collect_app(repo: Path, fetch: bool) -> dict:
     impacts = [guess_impact(subject) for subject in subjects]
     counts = {key: impacts.count(key) for key in ("user", "internal", "noise")}
 
+    today = datetime.now().astimezone().date()
+    tag_date = (
+        git(repo, "log", "-1", "--format=%ad", "--date=short", tag, check=False)
+        if has_tag
+        else ""
+    )
+    tag_days = (today - date.fromisoformat(tag_date)).days if tag_date else None
+    oldest_days = (today - date.fromisoformat(dates[-1])).days if dates else None
+
     return {
         "app": repo.name,
         "url": f"https://github.com/CyberGems/{repo.name}",
@@ -149,6 +158,9 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "user": counts["user"],
         "internal": counts["internal"],
         "noise": counts["noise"],
+        "tag_date": tag_date,
+        "tag_days": tag_days,
+        "oldest_days": oldest_days,
         "range": f"{dates[-1]} - {dates[0]}" if dates else "-",
     }
 
@@ -337,6 +349,19 @@ __ROBOTS_META__
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   .card b { display: block; font-size: 1.5rem; color: var(--accent); }
   .card small { color: var(--muted); }
+  .impact { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+            padding: 12px 14px; margin: -8px 0 16px; }
+  .impact-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+  .impact-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden;
+                background: var(--panel-2); margin: 8px 0 6px; }
+  .impact-bar i { display: block; height: 100%; }
+  .impact-bar .u { background: var(--user); }
+  .impact-bar .i { background: var(--internal); }
+  .impact-bar .n { background: var(--noise); }
+  .impact-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); }
+  .impact-legend b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .age { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .age b { color: var(--text); font-variant-numeric: tabular-nums; }
   .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--panel);
               border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
   .controls label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
@@ -386,7 +411,7 @@ __ROBOTS_META__
   footer code { color: var(--accent); }
   @media (max-width: 700px) {
     body { padding: 14px; }
-    th:nth-child(2), td:nth-child(2), th:nth-child(8), td:nth-child(8) { display: none; }
+    th:nth-child(2), td:nth-child(2), th:nth-child(9), td:nth-child(9) { display: none; }
   }
 </style>
 </head>
@@ -407,6 +432,18 @@ __ROBOTS_META__
     <div class="card"><b id="k-top">-</b><small>mayor backlog</small></div>
   </section>
 
+  <section class="impact">
+    <div class="impact-head"><span>Distribución global del backlog</span><span id="impact-total">0 commits</span></div>
+    <div class="impact-bar" role="img" aria-label="Distribución global del backlog">
+      <i class="u" id="impact-u"></i><i class="i" id="impact-i"></i><i class="n" id="impact-n"></i>
+    </div>
+    <div class="impact-legend">
+      <span>Usuario <b id="impact-u-label">0</b></span>
+      <span>Interno <b id="impact-i-label">0</b></span>
+      <span>Ruido <b id="impact-n-label">0</b></span>
+    </div>
+  </section>
+
   <div class="controls">
     <label><input type="checkbox" id="f-trade" checked> Ocultar CyberTrade</label>
     <label>Mínimo de commits <input type="number" id="f-min" min="0" max="999" value="10" style="width:72px"></label>
@@ -421,6 +458,7 @@ __ROBOTS_META__
         <th data-sort="app">App</th>
         <th data-sort="branch">Rama</th>
         <th data-sort="since">Desde</th>
+        <th data-sort="tag_days">Edad</th>
         <th data-sort="total" class="num">Commits</th>
         <th data-sort="user" class="num">Usuario</th>
         <th data-sort="internal" class="num">Interno</th>
@@ -470,8 +508,8 @@ __ROBOTS_META__
   function render() {
     rows = filtered();
     rows.sort((a, b) => {
-      const x = a[sortKey], y = b[sortKey];
-      if (typeof x === 'number') return (x - y) * sortDir;
+      const x = a[sortKey] ?? -1, y = b[sortKey] ?? -1;
+      if (typeof x === 'number' && typeof y === 'number') return (x - y) * sortDir;
       return String(x).localeCompare(String(y), 'es') * sortDir;
     });
 
@@ -487,19 +525,33 @@ __ROBOTS_META__
         ? `<span class="warn" title="${esc(`El último tag ${a.latest_tag} no está en ${a.branch}; se cuenta desde ${a.since}.`)}"> ⚠</span>`
         : '';
       const tip = `Usuario: ${a.user} · Interno: ${a.internal} · Ruido: ${a.noise}`;
+      const tagDays = Number.isInteger(a.tag_days) ? `${a.tag_days} d` : '—';
+      const oldestDays = Number.isInteger(a.oldest_days) ? `${a.oldest_days} d` : '—';
+      const age = `<span title="Días desde el último tag"><b>${tagDays}</b> tag</span><br><span title="Días desde el commit más antiguo">${oldestDays} antiguo</span>`;
       return `<tr>
         <td>${name}</td>
         <td class="branch">${esc(a.branch)}</td>
         <td>${tag}${stale}</td>
+        <td class="age">${age}</td>
         <td class="num"><strong>${a.total}</strong><div class="bar-wrap" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><div class="bar"><i class="u" style="width:${uw}%"></i><i class="i" style="width:${iw}%"></i><i class="n" style="width:${nw}%"></i></div></div></td>
         <td class="num">${a.user}</td>
         <td class="num">${a.internal}</td>
         <td class="num">${a.noise}</td>
         <td class="branch">${esc(a.range || '—')}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="8">Sin resultados con estos filtros.</td></tr>';
+    }).join('') || '<tr><td colspan="9">Sin resultados con estos filtros.</td></tr>';
 
     const sum = (key) => rows.reduce((acc, a) => acc + a[key], 0);
+    const su = sum('user'), si = sum('internal'), sn = sum('noise');
+    const st = Math.max(su + si + sn, 1);
+    const pct = (n) => Math.round((n / st) * 100);
+    $('impact-u').style.width = `${(su / st) * 100}%`;
+    $('impact-i').style.width = `${(si / st) * 100}%`;
+    $('impact-n').style.width = `${(sn / st) * 100}%`;
+    $('impact-total').textContent = `${su + si + sn} commits`;
+    $('impact-u-label').textContent = `${su} (${pct(su)}%)`;
+    $('impact-i-label').textContent = `${si} (${pct(si)}%)`;
+    $('impact-n-label').textContent = `${sn} (${pct(sn)}%)`;
     $('k-apps').textContent = rows.length;
     $('k-total').textContent = sum('total');
     $('k-user').textContent = sum('user');
@@ -520,7 +572,7 @@ __ROBOTS_META__
   document.querySelectorAll('th[data-sort]').forEach((th) => {
     th.addEventListener('click', () => {
       const key = th.dataset.sort;
-      sortDir = key === sortKey ? -sortDir : (key === 'app' || key === 'branch' || key === 'since' || key === 'range' ? 1 : -1);
+      sortDir = key === sortKey ? -sortDir : (key === 'app' || key === 'branch' || key === 'since' || key === 'range' || key === 'tag_days' || key === 'oldest_days' ? 1 : -1);
       sortKey = key;
       render();
     });
