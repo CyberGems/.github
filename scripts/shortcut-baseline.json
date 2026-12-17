@@ -770,14 +770,13 @@
   "CyberWall": {
     "announced": 18,
     "duplicated": [
-      "Ctrl+C",
       "Down",
       "Enter",
       "Esc",
       "Space",
       "Tab"
     ],
-    "resolved": 33,
+    "resolved": 32,
     "unannounced": [
       "Ctrl+5",
       "Ctrl+F",
@@ -789,7 +788,6 @@
       "P",
       "PageDown",
       "PageUp",
-      "Shift+C",
       "Space",
       "Tab",
       "Up"
