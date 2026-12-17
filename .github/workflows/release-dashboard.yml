@@ -32,8 +32,6 @@ jobs:
           python-version: '3.12'
 
       - name: Clone the app repositories
-        # CyberTrade is private and the default token here cannot clone it.
-        # The dashboard already hides it by default, so the web data omits it.
         run: |
           mkdir -p repos
           for app in \
@@ -52,7 +50,6 @@ jobs:
           python scripts/release_backlog_dashboard.py \
             --root repos \
             --no-fetch \
-            --exclude CyberTrade \
             --json-out /tmp/release-backlog.json \
             --web-html-out docs/index.html
           python - <<'PY'
