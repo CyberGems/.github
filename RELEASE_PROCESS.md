@@ -52,6 +52,34 @@ was seen and that the draft is structurally ready.
   commits with fewer than 8. A patch with no user-facing changes may use a
   maintenance-only note with no highlights.
 
+## Social announcement
+
+Every app release also produces one ready-to-publish announcement in English,
+in addition to the bilingual release notes. It is an explicit exception to the
+suite's bilingual documentation rule and is never translated.
+
+Use exactly this shape, on a single paragraph with no heading, bullets, emoji,
+hashtags or Markdown link syntax:
+
+```
+<App> <version> is out: <highlights>. Download: https://github.com/CyberGems/<Repo>/releases/tag/v<version>
+```
+
+- Build `<highlights>` from the same audited commit range as the release notes.
+  Condense the user-facing changes into four to eight short noun phrases
+  separated by commas, with `and` before the last one.
+- Lead with the most visible changes and keep the whole announcement to roughly
+  40-70 words including the URL. Skip internal work, file paths, repeated
+  version numbers and filler. A maintenance-only patch says plainly what
+  changed instead of padding the list.
+- Write the version without `v` in the prose and with `v` in the download URL.
+  The URL points to the exact tag being published; verify it after the tag is
+  pushed.
+- Deliver the text verbatim in the final response of the release task under
+  `Anuncio listo para publicar`. Do not post it anywhere and do not add it to
+  `release-template.md`, `CHANGELOG.md`, the wiki, the website or any repository
+  file. Carlos copies it from the reply into social posts.
+
 ## Release backlog dashboard
 
 `scripts/release_backlog_dashboard.py` gives an on-demand view of the pending
