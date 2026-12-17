@@ -41,6 +41,7 @@ EXCLUDED_DIRS = {
     ".github",
     "CyberFactory",
     "CyberGems-profile",
+    "CyberTrade",
 }
 WIKI_SUFFIX = ".wiki"
 
@@ -198,7 +199,7 @@ def render_html(report: dict | None = None, web: bool = False) -> str:
 def write_snapshot(report: dict, out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_html(report), encoding="utf-8")
-    visible = [app for app in report["apps"] if app["app"] != "CyberTrade" and app["total"] >= 10]
+    visible = [app for app in report["apps"] if app["total"] >= 10]
     total = sum(app["total"] for app in visible)
     print(f"Apps shown with current filters: {len(visible)}")
     print(f"Pending commits in shown apps: {total}")
@@ -445,7 +446,6 @@ __ROBOTS_META__
   </section>
 
   <div class="controls">
-    <label><input type="checkbox" id="f-trade" checked> Ocultar CyberTrade</label>
     <label>Mínimo de commits <input type="number" id="f-min" min="0" max="999" value="10" style="width:72px"></label>
     <label>Buscar <input type="search" id="f-q" placeholder="app, tag, rama…"></label>
     <button id="refresh">Actualizar datos</button>
@@ -494,11 +494,9 @@ __ROBOTS_META__
   ));
 
   function filtered() {
-    const hideTrade = $('f-trade').checked;
     const min = Number($('f-min').value || 0);
     const q = $('f-q').value.trim().toLowerCase();
     return report.apps.filter((a) => {
-      if (hideTrade && a.app === 'CyberTrade') return false;
       if (a.total < min) return false;
       if (q && !`${a.app} ${a.since} ${a.branch}`.toLowerCase().includes(q)) return false;
       return true;
@@ -567,7 +565,7 @@ __ROBOTS_META__
       : '';
   }
 
-  ['f-trade', 'f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
+  ['f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
 
   document.querySelectorAll('th[data-sort]').forEach((th) => {
     th.addEventListener('click', () => {

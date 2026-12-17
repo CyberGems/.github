@@ -98,15 +98,13 @@ and a global `user / internal / noise` bar, all driven by the same JSON.
 - Run a localhost-only live dashboard with a Refresh button:
   `python scripts/release_backlog_dashboard.py --serve --port 8765 --open`
   Refresh fetches tags and refs again and recomputes the report.
-- CyberTrade has no tags yet, so it shows the whole history. The dashboard
-  hides it and anything under 10 commits by default; both filters are
-  adjustable in the page.
+- The dashboard hides any app with fewer than 10 commits by default; the
+  minimum is adjustable in the page.
 - A static web version lives in `docs/` and is published with GitHub Pages
   from the `main` branch. `.github/workflows/release-dashboard.yml` clones the
   app repositories, writes `docs/data.json`, and commits it every six hours or
   on `workflow_dispatch`. The page only fetches that JSON, so Pages never runs
-  git. CyberTrade is private, so the workflow skips it and the web data does
-  not contain it. To refresh it immediately, use the workflow dispatch in the
+  git. To refresh it immediately, use the workflow dispatch in the
   Actions tab.
 - For build output only:
   `python scripts/release_backlog_dashboard.py --root <repos-dir> --no-fetch --json-out docs/data.json --web-html-out docs/index.html`

@@ -59,7 +59,7 @@ merge: CyberPaste, CyberSnap, CyberTray, CyberFeeds, CyberLauncher, CyberNotes,
 CyberClock (`master`), CyberFiles, CyberManager, CyberWall (`master`) and
 CyberViewer.
 
-CyberGo, CyberTrade and `_Website` follow the same branch and PR workflow by
+CyberGo and `_Website` follow the same branch and PR workflow by
 convention even though their default branch is not configured the same way.
 
 ## Website CMS exception

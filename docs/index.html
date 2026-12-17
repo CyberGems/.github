@@ -134,7 +134,6 @@
   </section>
 
   <div class="controls">
-    <label><input type="checkbox" id="f-trade" checked> Ocultar CyberTrade</label>
     <label>Mínimo de commits <input type="number" id="f-min" min="0" max="999" value="10" style="width:72px"></label>
     <label>Buscar <input type="search" id="f-q" placeholder="app, tag, rama…"></label>
     <button id="refresh">Actualizar datos</button>
@@ -183,11 +182,9 @@
   ));
 
   function filtered() {
-    const hideTrade = $('f-trade').checked;
     const min = Number($('f-min').value || 0);
     const q = $('f-q').value.trim().toLowerCase();
     return report.apps.filter((a) => {
-      if (hideTrade && a.app === 'CyberTrade') return false;
       if (a.total < min) return false;
       if (q && !`${a.app} ${a.since} ${a.branch}`.toLowerCase().includes(q)) return false;
       return true;
@@ -256,7 +253,7 @@
       : '';
   }
 
-  ['f-trade', 'f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
+  ['f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
 
   document.querySelectorAll('th[data-sort]').forEach((th) => {
     th.addEventListener('click', () => {
