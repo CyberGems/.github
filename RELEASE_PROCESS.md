@@ -69,7 +69,7 @@ hashtags or Markdown link syntax:
   Condense the user-facing changes into four to eight short noun phrases
   separated by commas, with `and` before the last one.
 - Lead with the most visible changes and keep the whole announcement to roughly
-  40-70 words including the URL. Skip internal work, file paths, repeated
+  35-70 words including the URL. Skip internal work, file paths, repeated
   version numbers and filler. A maintenance-only patch says plainly what
   changed instead of padding the list.
 - Write the version without `v` in the prose and with `v` in the download URL.
