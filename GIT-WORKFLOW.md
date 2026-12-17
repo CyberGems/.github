@@ -7,7 +7,7 @@ whose default branch is not yet protected. For release steps, see
 
 ## Short version
 
-- Never push directly to `main` or `master`, even when the identity has admin rights.
+- Never push directly to `main` or `master`, even when the identity has admin rights. The single exception is a GitHub wiki repository (see below).
 - Make one atomic commit per completed task, scoped to that task only.
 - Push a scoped branch and open a pull request.
 - Wait for every required status check to pass before merging.
@@ -78,6 +78,29 @@ publishing, but it is a reason to be precise:
 - Read and show any difference before overwriting a file another agent touched.
 - Stop and ask if a foreign file appears in the staged set or local and origin have diverged.
 - Do not stash, reset, clean or switch worktrees to make room for another agent.
+
+## GitHub wiki repositories
+
+A GitHub wiki is a separate git repository (`<App>.wiki`) that does not accept
+pull requests. `gh pr create` fails there, there are no status checks to watch
+and no PR to merge, so the branch/PR/merge rules above do not apply. Do not try
+to open a wiki PR or wait for wiki checks.
+
+Publish from the local wiki checkout with a linear fast-forward on `master`:
+
+1. Confirm `git status -sb` is clean and run `git fetch origin`.
+2. Make one atomic commit on a local scoped branch, for example
+   `docs/sync-<topic>`, with an English message. Keep the English and Spanish
+   pages in sync in the same commit.
+3. Fast-forward and push: `git checkout master && git fetch origin -q && git merge --ff-only docs/sync-<topic> && git push origin master`.
+   Use `--ff-only` so a moved remote stops the publish instead of rebasing or force-pushing.
+4. Delete the local branch after the push. Do not push the scoped branch to the
+   wiki remote; wiki history stays linear on `master`.
+5. Verify with `git status -sb` and `git log origin/master -1`, then report the
+   commit and the pages changed, not a PR number.
+
+This is the only case where pushing `master` directly is correct. App repos,
+`_Website` and support repos keep the normal PR flow.
 
 ## Release work
 
