@@ -4,6 +4,8 @@
 
 This repository holds the contribution guide, the security policy, the code of conduct and the issue and pull request templates that apply to every CyberGems repository.
 
+The suite standards below describe the 14 public apps. Private and prototype projects are excluded from these documents and from every other shared suite document.
+
 GitHub treats a public repository named `.github` as the default source of community health files for the whole account. A repository that ships its own copy of a file takes precedence; everything else falls back to this one.
 
 ## What is here
@@ -13,6 +15,8 @@ GitHub treats a public repository named `.github` as the default source of commu
 | `CONTRIBUTING.md` | How to report a bug, open a pull request and write commits |
 | `GIT-WORKFLOW.md` | Public counterpart of the private `AGENTS.md` Git rules: branches, PRs, checks and merges |
 | `RELEASE_PROCESS.md` | How to prepare, tag and publish a release |
+| `SUITE-CLOSE.md` | First-close tray or quit dialog standard, per-app inventory and migration checklist |
+| `SUITE-TEXT-MENU.md` | Shared themed text-field menu standard, per-app components and guards |
 | `SECURITY.md` | How to report a vulnerability privately, and what is in scope |
 | `CODE_OF_CONDUCT.md` | Expected behaviour and the enforcement ladder (Contributor Covenant 2.1) |
 | `PULL_REQUEST_TEMPLATE.md` | The body preloaded when a pull request is opened |
