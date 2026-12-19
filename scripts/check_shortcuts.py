@@ -225,7 +225,7 @@ ENTITY_KEYS = {
 KEY_ALIASES = {
     "oemcomma": ",",
     "oemperiod": ".",
-    "oemquestion": "?",
+    "oemquestion": "/",
     "oemplus": "+",
     "oemminus": "-",
     "oempipe": "|",
