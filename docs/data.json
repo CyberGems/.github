@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T12:10:53+00:00",
+  "generated_at": "2026-12-19T17:07:12+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,8 +12,8 @@
       "latest_tag": "v1.28.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 61,
-      "user": 41,
+      "total": 65,
+      "user": 45,
       "internal": 3,
       "noise": 17,
       "tag_date": "2026-12-16",
@@ -202,6 +202,24 @@
       "range": "2026-12-17 - 2026-12-19"
     },
     {
+      "app": "CyberSnap",
+      "url": "https://github.com/CyberGems/CyberSnap",
+      "branch": "main",
+      "since": "v1.29.0",
+      "has_tag": true,
+      "latest_tag": "v1.29.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 5,
+      "user": 1,
+      "internal": 2,
+      "noise": 2,
+      "tag_date": "2026-12-17",
+      "tag_days": 2,
+      "oldest_days": 2,
+      "range": "2026-12-17 - 2026-12-19"
+    },
+    {
       "app": "CyberPaste",
       "url": "https://github.com/CyberGems/CyberPaste",
       "branch": "main",
@@ -218,24 +236,6 @@
       "tag_days": 0,
       "oldest_days": 0,
       "range": "2026-12-19 - 2026-12-19"
-    },
-    {
-      "app": "CyberSnap",
-      "url": "https://github.com/CyberGems/CyberSnap",
-      "branch": "main",
-      "since": "v1.29.0",
-      "has_tag": true,
-      "latest_tag": "v1.29.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 4,
-      "user": 0,
-      "internal": 2,
-      "noise": 2,
-      "tag_date": "2026-12-17",
-      "tag_days": 2,
-      "oldest_days": 2,
-      "range": "2026-12-17 - 2026-12-19"
     },
     {
       "app": "CyberTray",
