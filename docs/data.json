@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T17:07:12+00:00",
+  "generated_at": "2026-12-19T21:20:36+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -210,8 +210,8 @@
       "latest_tag": "v1.29.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 5,
-      "user": 1,
+      "total": 7,
+      "user": 3,
       "internal": 2,
       "noise": 2,
       "tag_date": "2026-12-17",
