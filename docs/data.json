@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T21:20:36+00:00",
+  "generated_at": "2026-12-20T05:02:58+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,13 +12,13 @@
       "latest_tag": "v1.28.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 65,
-      "user": 45,
+      "total": 74,
+      "user": 50,
       "internal": 3,
-      "noise": 17,
+      "noise": 21,
       "tag_date": "2026-12-16",
-      "tag_days": 3,
-      "oldest_days": 3,
+      "tag_days": 4,
+      "oldest_days": 4,
       "range": "2026-12-16 - 2026-12-19"
     },
     {
@@ -30,13 +30,13 @@
       "latest_tag": "v1.18.3",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 39,
-      "user": 25,
+      "total": 41,
+      "user": 27,
       "internal": 2,
       "noise": 12,
       "tag_date": "2026-12-13",
-      "tag_days": 6,
-      "oldest_days": 6,
+      "tag_days": 7,
+      "oldest_days": 7,
       "range": "2026-12-13 - 2026-12-19"
     },
     {
@@ -53,8 +53,8 @@
       "internal": 2,
       "noise": 7,
       "tag_date": "2026-12-15",
-      "tag_days": 4,
-      "oldest_days": 4,
+      "tag_days": 5,
+      "oldest_days": 5,
       "range": "2026-12-15 - 2026-12-19"
     },
     {
@@ -71,8 +71,8 @@
       "internal": 2,
       "noise": 5,
       "tag_date": "2026-12-16",
-      "tag_days": 3,
-      "oldest_days": 3,
+      "tag_days": 4,
+      "oldest_days": 4,
       "range": "2026-12-16 - 2026-12-19"
     },
     {
@@ -89,8 +89,8 @@
       "internal": 4,
       "noise": 4,
       "tag_date": "2026-12-14",
-      "tag_days": 5,
-      "oldest_days": 5,
+      "tag_days": 6,
+      "oldest_days": 6,
       "range": "2026-12-14 - 2026-12-19"
     },
     {
@@ -107,8 +107,8 @@
       "internal": 1,
       "noise": 6,
       "tag_date": "2026-12-09",
-      "tag_days": 10,
-      "oldest_days": 8,
+      "tag_days": 11,
+      "oldest_days": 9,
       "range": "2026-12-11 - 2026-12-18"
     },
     {
@@ -125,8 +125,8 @@
       "internal": 1,
       "noise": 8,
       "tag_date": "2026-12-13",
-      "tag_days": 6,
-      "oldest_days": 6,
+      "tag_days": 7,
+      "oldest_days": 7,
       "range": "2026-12-13 - 2026-12-19"
     },
     {
@@ -143,8 +143,8 @@
       "internal": 1,
       "noise": 1,
       "tag_date": "2026-12-16",
-      "tag_days": 3,
-      "oldest_days": 3,
+      "tag_days": 4,
+      "oldest_days": 4,
       "range": "2026-12-16 - 2026-12-19"
     },
     {
@@ -161,8 +161,8 @@
       "internal": 1,
       "noise": 3,
       "tag_date": "2026-12-13",
-      "tag_days": 6,
-      "oldest_days": 6,
+      "tag_days": 7,
+      "oldest_days": 7,
       "range": "2026-12-13 - 2026-12-19"
     },
     {
@@ -174,14 +174,32 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 12,
-      "user": 7,
+      "total": 13,
+      "user": 8,
       "internal": 0,
       "noise": 5,
       "tag_date": "2026-12-16",
+      "tag_days": 4,
+      "oldest_days": 4,
+      "range": "2026-12-16 - 2026-12-19"
+    },
+    {
+      "app": "CyberSnap",
+      "url": "https://github.com/CyberGems/CyberSnap",
+      "branch": "main",
+      "since": "v1.29.0",
+      "has_tag": true,
+      "latest_tag": "v1.29.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 11,
+      "user": 6,
+      "internal": 2,
+      "noise": 3,
+      "tag_date": "2026-12-17",
       "tag_days": 3,
       "oldest_days": 3,
-      "range": "2026-12-16 - 2026-12-19"
+      "range": "2026-12-17 - 2026-12-19"
     },
     {
       "app": "CyberNotes",
@@ -197,26 +215,8 @@
       "internal": 0,
       "noise": 2,
       "tag_date": "2026-12-17",
-      "tag_days": 2,
-      "oldest_days": 2,
-      "range": "2026-12-17 - 2026-12-19"
-    },
-    {
-      "app": "CyberSnap",
-      "url": "https://github.com/CyberGems/CyberSnap",
-      "branch": "main",
-      "since": "v1.29.0",
-      "has_tag": true,
-      "latest_tag": "v1.29.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 7,
-      "user": 3,
-      "internal": 2,
-      "noise": 2,
-      "tag_date": "2026-12-17",
-      "tag_days": 2,
-      "oldest_days": 2,
+      "tag_days": 3,
+      "oldest_days": 3,
       "range": "2026-12-17 - 2026-12-19"
     },
     {
@@ -233,8 +233,8 @@
       "internal": 1,
       "noise": 1,
       "tag_date": "2026-12-19",
-      "tag_days": 0,
-      "oldest_days": 0,
+      "tag_days": 1,
+      "oldest_days": 1,
       "range": "2026-12-19 - 2026-12-19"
     },
     {
@@ -251,8 +251,8 @@
       "internal": 0,
       "noise": 0,
       "tag_date": "2026-12-19",
-      "tag_days": 0,
-      "oldest_days": 0,
+      "tag_days": 1,
+      "oldest_days": 1,
       "range": "2026-12-19 - 2026-12-19"
     }
   ],
