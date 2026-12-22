@@ -92,6 +92,18 @@ APPS: dict[str, dict] = {
         ],
         "forbid": ["getVersion", "GetCurrentVersionLabel"],
     },
+    "CyberPDF": {
+        "blocks": [
+            (
+                "src/CyberPDF.Common/Shell/TrayTooltipFormatter.cs",
+                ["static string Format(string? segment = null)"],
+            ),
+        ],
+        "limit_constants": {
+            "MaxLength": "src/CyberPDF.Common/Shell/TrayTooltipFormatter.cs"
+        },
+        "forbid": ["GetCurrentVersionLabel"],
+    },
     "CyberSnap": {
         "blocks": [
             (
