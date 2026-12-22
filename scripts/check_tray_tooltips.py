@@ -104,6 +104,12 @@ APPS: dict[str, dict] = {
         },
         "forbid": ["GetCurrentVersionLabel"],
     },
+    "CyberWords": {
+        "blocks": [
+            ("src-tauri/src/lib.rs", ["fn format_tray_tooltip", "fn clamp_tray_tooltip"]),
+        ],
+        "forbid": ["getVersion", "GetCurrentVersionLabel"],
+    },
     "CyberSnap": {
         "blocks": [
             (
