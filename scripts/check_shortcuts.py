@@ -988,9 +988,9 @@ APPS: dict[str, dict] = {
     "CyberSnap": {
         "kind": "cs",
         "handlers": [
-            "src/CyberSnap/UI/Editor/EditorForm.cs",
-            "src/CyberSnap/UI/Editor/EditorForm.Toolbar.cs",
-            "src/CyberSnap/UI/Editor/EditorToolHotkeyHelper.cs",
+            # Whole editor directory: the editor window, its partials and the
+            # toolbar/menu controls live there, so new files are scanned too.
+            "src/CyberSnap/UI/Editor",
             # The Trimmer window resolves its own chords in PreviewKeyDown, and the
             # title-bar More menu announces them with InputGestureText.
             "src/CyberSnap/UI/VideoTrimmerWindow.xaml.cs",
