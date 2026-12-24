@@ -1368,5 +1368,43 @@ class CyberWordsSettingsSearchTest(unittest.TestCase):
         self.assertIn("2 handler file(s)", summary)
 
 
+class CyberSnapEditorDirectoryTest(unittest.TestCase):
+    """A new partial inside the editor directory is scanned as a handler source."""
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self._temporary.name)
+
+    def tearDown(self) -> None:
+        self._temporary.cleanup()
+
+    def test_a_new_editor_partial_resolves_its_chord(self) -> None:
+        repo = self.root / "CyberSnap"
+        write(
+            repo / "src" / "CyberSnap" / "UI" / "Editor" / "EditorForm.cs",
+            'private void Build() {\n'
+            '    var item = new MenuItem { InputGestureText = "Ctrl+K" };\n'
+            '}\n',
+        )
+        write(
+            repo / "src" / "CyberSnap" / "UI" / "Editor" / "EditorForm.NewToolbar.cs",
+            'private void OnKeyDown(object sender, KeyEventArgs e) {\n'
+            '    if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) DoThing();\n'
+            '}\n',
+        )
+        for relative in (
+            "src/CyberSnap/UI/VideoTrimmerWindow.xaml.cs",
+            "src/CyberSnap/UI/Controls/Placeholder.cs",
+            "src/CyberSnap/Capture/Placeholder.cs",
+            "src/CyberSnap/App/Placeholder.cs",
+        ):
+            write(repo / relative, "")
+        report = check_shortcuts.inspect_repo(repo, with_origins=False)
+        self.assertEqual(report.problems, [])
+        self.assertEqual(report.announced, 1)
+        self.assertEqual(report.resolved, 1)
+        self.assertNotIn("Ctrl+K", report.unannounced)
+
+
 if __name__ == "__main__":
     unittest.main()
