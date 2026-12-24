@@ -8,6 +8,8 @@
       "Enter",
       "Esc",
       "Home",
+      "Left",
+      "Right",
       "Space",
       "Up"
     ],
@@ -32,7 +34,6 @@
       "Shift+Enter",
       "Shift+F1",
       "Shift+F4",
-      "Shift+M",
       "Shift+Space",
       "Space",
       "Tab",
