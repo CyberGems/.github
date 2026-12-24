@@ -991,6 +991,9 @@ APPS: dict[str, dict] = {
             "src/CyberSnap/UI/Editor/EditorForm.cs",
             "src/CyberSnap/UI/Editor/EditorForm.Toolbar.cs",
             "src/CyberSnap/UI/Editor/EditorToolHotkeyHelper.cs",
+            # The Trimmer window resolves its own chords in PreviewKeyDown, and the
+            # title-bar More menu announces them with InputGestureText.
+            "src/CyberSnap/UI/VideoTrimmerWindow.xaml.cs",
             "src/CyberSnap/UI/Controls",
             "src/CyberSnap/Capture",
             "src/CyberSnap/App",
