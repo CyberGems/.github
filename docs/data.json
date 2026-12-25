@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T13:48:46+00:00",
+  "generated_at": "2026-12-25T22:57:05+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -40,6 +40,24 @@
       "range": "2026-12-11 - 2026-12-25"
     },
     {
+      "app": "CyberManager",
+      "url": "https://github.com/CyberGems/CyberManager",
+      "branch": "main",
+      "since": "v1.13.0",
+      "has_tag": true,
+      "latest_tag": "v1.13.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 39,
+      "user": 31,
+      "internal": 4,
+      "noise": 4,
+      "tag_date": "2026-12-20",
+      "tag_days": 5,
+      "oldest_days": 5,
+      "range": "2026-12-20 - 2026-12-25"
+    },
+    {
       "app": "CyberGo",
       "url": "https://github.com/CyberGems/CyberGo",
       "branch": "main",
@@ -56,24 +74,6 @@
       "tag_days": 9,
       "oldest_days": 9,
       "range": "2026-12-16 - 2026-12-25"
-    },
-    {
-      "app": "CyberManager",
-      "url": "https://github.com/CyberGems/CyberManager",
-      "branch": "main",
-      "since": "v1.13.0",
-      "has_tag": true,
-      "latest_tag": "v1.13.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 38,
-      "user": 30,
-      "internal": 4,
-      "noise": 4,
-      "tag_date": "2026-12-20",
-      "tag_days": 5,
-      "oldest_days": 5,
-      "range": "2026-12-20 - 2026-12-25"
     },
     {
       "app": "CyberFeeds",
