@@ -52,6 +52,36 @@ was seen and that the draft is structurally ready.
   commits with fewer than 8. A patch with no user-facing changes may use a
   maintenance-only note with no highlights.
 
+### Grouped release highlights
+
+When drafting `.github/release-template.md`, audit the tag range and group related commits by their effect on the user. Use the dashboard Markdown as a draft. Review ambiguous changes, security checks and compatibility before writing. Keep a new capability separate from a refinement to an existing one.
+
+Inside the existing English and Spanish highlight sections, use these labels in order, skipping empty groups. Write each label on its own line in bold, with a blank line above and below. Keep every highlight on one top-level `- ` line. Match categories, order and bullets one to one across languages. Count only bullets for the H1, H2, … audit.
+
+- **New features** / **Funciones nuevas**
+- **Improvements** / **Mejoras**
+- **Fixes** / **Correcciones**
+- **Security** / **Seguridad**
+- **Maintenance** / **Mantenimiento**
+- **Documentation** / **Documentación**
+
+Use maintenance and documentation only when useful to readers. Preserve summary markers, the Spanish details block, installation guidance, links and placeholders. Avoid hash headings, nested lists and category bullets inside highlights. Older update notices can stop at the first heading or count a label as a change. Check both languages in the notice parser against the complete list, including its last item. Run the shared coverage validator on the rendered draft before release.
+
+### Novedades agrupadas por categoría
+
+Al redactar `.github/release-template.md`, revisa los commits desde la etiqueta anterior y agrúpalos por su efecto para el usuario. Usa el Markdown del panel como borrador. Revisa los cambios ambiguos, las comprobaciones de seguridad y la compatibilidad antes de redactar. Distingue las funciones nuevas de las mejoras de funciones existentes.
+
+Dentro de las secciones de destacados en inglés y español, usa estos títulos en orden y omite los grupos vacíos. Escribe cada título en negrita en su propia línea, con una línea en blanco antes y después. Cada novedad ocupa una línea de lista que empieza por `- ` sin sangría. Mantén las mismas categorías, el mismo orden y una viñeta por idioma para cada cambio. Solo las viñetas cuentan para la auditoría H1, H2, …
+
+- **New features** / **Funciones nuevas**
+- **Improvements** / **Mejoras**
+- **Fixes** / **Correcciones**
+- **Security** / **Seguridad**
+- **Maintenance** / **Mantenimiento**
+- **Documentation** / **Documentación**
+
+Incluye mantenimiento y documentación cuando aporten algo al lector. Conserva los marcadores de resumen, el bloque desplegable en español, las instrucciones de instalación, los enlaces y las variables. Evita encabezados con almohadillas, listas anidadas y viñetas de categoría dentro de los destacados. Algunos avisos de actualización antiguos detienen la lectura al encontrar un encabezado o cuentan el título como un cambio. Comprueba que el lector del aviso extraiga la lista completa en ambos idiomas, incluida la última viñeta. Ejecuta el validador de cobertura compartido sobre el borrador renderizado antes de publicar.
+
 ## Social announcement
 
 Every app release also produces one ready-to-publish announcement in English,
