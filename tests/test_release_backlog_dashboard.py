@@ -77,14 +77,24 @@ class InsightsTest(unittest.TestCase):
         self.assertIsNone(dashboard.suggest_version("v1.2.3", [{"kind": "other"}], False))
         self.assertEqual(dashboard.change_kind("fix: change API", True), "breaking")
 
+    def test_mixed_subjects_respect_explicit_types(self) -> None:
+        classify = release_backlog_dashboard.change_kind
+        self.assertEqual(classify("Sync modal backdrop, fix maximize flicker"), "fix")
+        self.assertEqual(classify("Upgrade toolbar icons and add dynamic plus"), "feature")
+        self.assertEqual(classify("docs: describe usage and fix examples"), "other")
+        self.assertEqual(classify("fix: repair export and add tests"), "fix")
+
     def test_commit_details_exclude_bodies_and_detect_breaking_changes(self) -> None:
         log = ("abc\t2026-12-02\tfix: adjust format\t\tfix: adjust format\n\nBREAKING CHANGE: private body\x00"
                "def\t2026-12-01\tfeat: add export\t\tfeat: add export\x00")
         dashboard = release_backlog_dashboard
         with mock.patch.object(dashboard, "default_branch", return_value="main"), mock.patch.object(
-            dashboard, "git", side_effect=["v1.0.0", "", log, "2026-11-30"]
+            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "2026-11-30"]
         ):
             app = dashboard.collect_app(pathlib.Path("CyberClock"), False)
+        self.assertEqual(app["total"], 2)
+        self.assertEqual(app["merges"], 3)
+        self.assertEqual(app["github_total"], 5)
         self.assertEqual(app["suggested_version"], "v2.0.0")
         self.assertEqual(app["range"], "2026-12-01 - 2026-12-02")
         self.assertEqual([c["kind"] for c in app["commits"]], ["breaking", "feature"])
