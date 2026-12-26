@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T20:34:47+00:00",
+  "generated_at": "2026-12-26T21:00:34+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,19 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 62,
-      "merges": 56,
-      "github_total": 118,
+      "total": 63,
+      "merges": 57,
+      "github_total": 120,
       "commits": [
+        {
+          "sha": "64496455d8a475f205fc3e7a35c2ce5d95c6496e",
+          "date": "2026-12-26",
+          "subject": "Refine inactive tab styling and persist merge dialog preferences",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "preferences"
+        },
         {
           "sha": "5d272b63ebeaf0b8878c763561e7de916aa57144",
           "date": "2026-12-26",
@@ -101,8 +110,9 @@
           "date": "2026-12-25",
           "subject": "Align Settings controls and secondary modals with suite",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
         },
         {
           "sha": "dfcf9cdc6b3f30d1c4f316c6d5fc50ed59809e0b",
@@ -117,8 +127,9 @@
           "date": "2026-12-25",
           "subject": "Redesign Settings dialog and standardize titlebar with suite",
           "impact": "user",
-          "kind": "feature",
-          "review": false
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
         },
         {
           "sha": "8f0745ee03cf27e4885cf554504bb618588d5406",
@@ -133,8 +144,9 @@
           "date": "2026-12-25",
           "subject": "Route menu update checks through AboutDialog and UpdateService",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "updates"
         },
         {
           "sha": "37cae09b5785edaf621797f0924b1b20dd9c9ce6",
@@ -142,7 +154,8 @@
           "subject": "Remove MainWindow WS_EX_COMPOSITED and WM_SETREDRAW hacks",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "render"
         },
         {
           "sha": "898a8d77834e244fad9b575c1e04494f70baf7df",
@@ -150,31 +163,36 @@
           "subject": "Sync modal backdrop, fix maximize flicker, polish modals and update probes",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "topic": "rendering",
+          "verify": "render"
         },
         {
           "sha": "8c077c45f7f717c28fc313163e974d75379f2a26",
           "date": "2026-12-25",
           "subject": "Redesign About dialog, fix minimized restore, left-align tray branding",
           "impact": "user",
-          "kind": "fix",
-          "review": false
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "5e9b243b8883bae32ffdca70154449cf251c716b",
           "date": "2026-12-25",
           "subject": "Center tray branding, speed up flyouts, and align in-app Help menu",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "24cf8981b20d0ec55bfa4b8f0e8f15fd19445612",
           "date": "2026-12-25",
           "subject": "Elevate tray menu design and align Help flyout with suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "6b6520be7a4f717ce888338bbaa755d20ff62c2b",
@@ -197,8 +215,9 @@
           "date": "2026-12-24",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "69cd94ef6ede016b41d88a78c341dc848d2997b3",
@@ -237,8 +256,9 @@
           "date": "2026-12-22",
           "subject": "Identify CyberPDF in the update notice title and header wordmark",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "eff6eacd4887559bcdb874a638c26f6fab073d3e",
@@ -254,7 +274,8 @@
           "subject": "Security: require a valid SHA-256 digest for updates",
           "impact": "user",
           "kind": "security",
-          "review": true
+          "review": true,
+          "reason": "security"
         },
         {
           "sha": "5f91dd2ca7cd8f2cca9c0c923db7aac27701ffb1",
@@ -269,16 +290,18 @@
           "date": "2026-12-22",
           "subject": "Add Enter and Esc key hints to the update notice",
           "impact": "user",
-          "kind": "feature",
-          "review": false
+          "kind": "improvement",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "308591af2b1e63ed213eb76b5dbd52924064885a",
           "date": "2026-12-22",
           "subject": "Share the dialog key-hint chip across action bars",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "a669ec05e66e168e392e7597d40a79f8b5da7253",
@@ -333,8 +356,9 @@
           "date": "2026-12-21",
           "subject": "Align the Settings text scale",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
         },
         {
           "sha": "2d01e223fe54005dbadf277b7849bfe5318776d6",
@@ -349,16 +373,18 @@
           "date": "2026-12-18",
           "subject": "Shorten the default PDF reader button labels",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "627b33a0e4d475439cac5a29560d6890a57b435c",
           "date": "2026-12-18",
           "subject": "Compact the onboarding shell and dim dialogs behind a modal backdrop",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "dialogs"
         },
         {
           "sha": "5b69064bd1a05db959582e3f94ba0343ddb2eced",
@@ -514,9 +540,9 @@
         }
       ],
       "suggested_version": "v0.5.0",
-      "review_count": 12,
+      "review_count": 2,
       "security_count": 1,
-      "user": 43,
+      "user": 44,
       "internal": 1,
       "noise": 18,
       "tag_date": "2026-12-09",
@@ -533,17 +559,27 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 46,
-      "merges": 43,
-      "github_total": 89,
+      "total": 47,
+      "merges": 44,
+      "github_total": 91,
       "commits": [
+        {
+          "sha": "0e0c912cdb94c815b1d376c7a6f0222fbdd26c99",
+          "date": "2026-12-26",
+          "subject": "Finish unifying settings rows and split save status tests",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "a9c7a15122463e973c9f93780fff061f1b3e9919",
           "date": "2026-12-26",
           "subject": "Unify settings rows and confirm update notification writes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7579346a89c5fa33948a95f8f2325683fc1281c6",
@@ -551,15 +587,17 @@
           "subject": "Simplify the Ctrl+D step in the keyboard E2E",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "3dd683d5a61c186984d548b66e1cb6409b8772d1",
           "date": "2026-12-26",
           "subject": "Keep focus in the note list during keyboard navigation",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "keyboard"
         },
         {
           "sha": "f86d40933ba1e25c3a0b2c9c54cd084cc519a207",
@@ -567,7 +605,8 @@
           "subject": "Retry note clicks and list focus in the keyboard E2E",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "dbb3ae70b06815cf1be2fb5e0e7f18d971f809ae",
@@ -575,15 +614,17 @@
           "subject": "Extract settings tabs and confirm saves before reporting them",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c31a4cfcc3e06620642c6d5334e28384d4d4ef9b",
           "date": "2026-12-26",
           "subject": "Polish settings layout, rows, sliders and footer",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "032a8a1f6598fe3909b74b27e51eb32396110469",
@@ -591,7 +632,8 @@
           "subject": "Rework settings search to index labels and combine rows",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "5ad72c29c839f95442bd162f856aafffb0fe5a8c",
@@ -599,7 +641,8 @@
           "subject": "Update desktop e2e selectors for switch buttons",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "04bb5cf7779ba782a7bdc59879978d327c0dce2f",
@@ -623,7 +666,8 @@
           "subject": "Stabilize lock key toast tracking and desktop E2E",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0411432665aaa5f6306d3c02f9b25192d7c4b5c8",
@@ -631,7 +675,8 @@
           "subject": "Cover More menu Help layout in desktop e2e",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0c5fd740bbe227fdafa40f10c182f0f5fc74d5c5",
@@ -639,15 +684,17 @@
           "subject": "Cover tray Help layout in desktop e2e",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "bd45e37fe6ce4970e648d3f608dbb52413b0f5bc",
           "date": "2026-12-24",
           "subject": "Align Help menus with the suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "dc17134bf66c21da0b95fc471530d34a3f26046d",
@@ -655,7 +702,8 @@
           "subject": "Tray: neutral suite brand header text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "cba3f69001cc734edc3eb1080a8c3104302bf6d3",
@@ -679,7 +727,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "d97530e35e5d191b9e7edf35d9571a591fb42626",
@@ -703,7 +752,8 @@
           "subject": "Make CyberNotes tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f2ee84d708108c4cea23b37659ac94163af47a7f",
@@ -719,7 +769,8 @@
           "subject": "Set sandbox: true on every BrowserWindow",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "d4e1882e1eb26125dfe610aa1d7c3afb0c954d5a",
@@ -727,7 +778,8 @@
           "subject": "Sync official PNG icon across tray, taskbar and installer assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "01614b38140d3c901230c4822125446b9d566351",
@@ -735,7 +787,8 @@
           "subject": "Replace the in-window tray pin modal with the standalone suite popup",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "87425e045b7bd5b17155d2c2ca118a90bd6c3022",
@@ -743,7 +796,8 @@
           "subject": "Adapt pre-loader, AppLoader and onboarding titlebar branding",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6c9f1bf97348510a1ecdd17c2962aa859c91061a",
@@ -751,7 +805,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "eff82a2e539a416651fe7ac2805d15c423c5fb85",
@@ -759,7 +814,8 @@
           "subject": "Boost wordmark tint mix to 55% and extend adaptive branding to LockScreen",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "dbd661a3834a885181dc938fb4e52029304a27cf",
@@ -767,7 +823,8 @@
           "subject": "Soften brand palette and extend adaptive branding to About, tray, and Settings",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "841517613dd400be4ae99f4a7e2aa707996d6bcc",
@@ -783,7 +840,8 @@
           "subject": "Use mini-window theme previews in Settings and onboarding",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6cdce291a2d89a1fabb52663aa9921a4875b5c35",
@@ -799,7 +857,8 @@
           "subject": "Standardize the accent set and merge the appearance card",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f74fe215c760aee901c19d50e2bfea89f0c468f6",
@@ -807,7 +866,8 @@
           "subject": "Remove the unused Preferences settings keys",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "80b8365ed234285cd58a2a8692f7f1fcfb3c26b0",
@@ -815,7 +875,8 @@
           "subject": "Split the General settings into labelled groups and flatten its rows",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b54d4040d774bffa928767f6131fb65db7e58c83",
@@ -823,7 +884,8 @@
           "subject": "Tune the Settings sidebar size and drop the duplicated General copy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f99550aea96c7ebf655271a98a37e3e36f6f07d5",
@@ -839,7 +901,8 @@
           "subject": "Enlarge the Settings navigation labels and finish the note levels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "bee9c50973f89da33fa5fc4733f9df43bce20ca8",
@@ -847,7 +910,8 @@
           "subject": "Normalize the Settings text hierarchy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "420a56d59ace94c8aafe34e747abb77f37627802",
@@ -855,7 +919,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "25ce430689d00f77b41731082d44e3f9d29867f8",
@@ -863,7 +928,8 @@
           "subject": "Capture the keyboard shortcuts sheet across all themes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "18adef19dc5a69946d8365015bbc3d303064728d",
@@ -895,7 +961,8 @@
           "subject": "Show every release highlight in the update notice again",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0c21cf4151ba8ff060bd3751faea83cbf85b1912",
@@ -907,11 +974,11 @@
         }
       ],
       "suggested_version": "v1.22.0",
-      "review_count": 32,
+      "review_count": 30,
       "security_count": 0,
       "user": 38,
       "internal": 1,
-      "noise": 7,
+      "noise": 8,
       "tag_date": "2026-12-17",
       "tag_days": 9,
       "oldest_days": 9,
@@ -936,7 +1003,8 @@
           "subject": "Strengthen settings section headers and indexer status wording",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1204abd246aa80660c25026469483934760d3e2f",
@@ -952,7 +1020,8 @@
           "subject": "Normalize settings panel visual system and tab semantics",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "04c40d07e24097a8dd882eb8a2ec8102a5f3bd60",
@@ -1007,8 +1076,9 @@
           "date": "2026-12-25",
           "subject": "Standardize Help menus and diagnostic copy",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "54a087b91e6d45f15bc9fca146387d2055e33eec",
@@ -1016,7 +1086,8 @@
           "subject": "Rename the initial setup to Quick setup",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fcde661b5b42518dee815dce8133feb07c1c9e6f",
@@ -1032,15 +1103,17 @@
           "subject": "Tray: neutral suite brand header text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "70cbe55e52dfc60cc31bf1cd273a6b9934eb4c30",
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "41cbd1e46b3cedff2702a8159385ff9a232500f5",
@@ -1064,7 +1137,8 @@
           "subject": "Set sandbox: true on every BrowserWindow",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "5c550264621c0f7a0878cb4fafe682f7890e4e9b",
@@ -1080,7 +1154,8 @@
           "subject": "Adopt suite adaptive branding across in-app CyberLauncher surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "52d41731ee5ce3ece11e5c9a23184cabadbb41fa",
@@ -1088,7 +1163,8 @@
           "subject": "Gate tray pin tip dismissal by automatic opens",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "793aaf4a0b1474edcfbe45e70d040382f72d23ea",
@@ -1096,7 +1172,8 @@
           "subject": "Override plist to >=5.2.2 to resolve GHSA-rwwr-mcmf-whxp",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b9d755196775b6fead6088715397223bfc4e7bc1",
@@ -1104,7 +1181,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b7cfcc55a7cecde7a769a73f8f0fcf7f6cd342fa",
@@ -1112,7 +1190,8 @@
           "subject": "Move the last settings row title onto the shared class",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "546d32fc2b3955b7f32f749fd124d6440991356c",
@@ -1120,7 +1199,8 @@
           "subject": "Enlarge the Settings sidebar and close labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b10766d00325928f474437535e75bd11f895ad2d",
@@ -1128,7 +1208,8 @@
           "subject": "Normalize the Settings text hierarchy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "25bfec40de518abe7251c2d0809704442f72e7de",
@@ -1136,7 +1217,8 @@
           "subject": "Complete the ten-tint standard with pink and red",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "53be0d00bde5d1a2e4d3c4e7881595f7c436558e",
@@ -1144,7 +1226,8 @@
           "subject": "Merge the theme and tint pickers into one appearance card",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "28207d8549af5904e6b63884ad62572b23cfe7c6",
@@ -1160,7 +1243,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "dbda1c5b051105693bab4e12ba6c2eba0cdde7e6",
@@ -1176,7 +1260,8 @@
           "subject": "Capture the keyboard shortcuts sheet across all surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4a7a95f5e5ee1bdd0fbac869cb77af294494234f",
@@ -1200,7 +1285,8 @@
           "subject": "Capture the terminal without CyberBot and the recents tray flyout",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9a949aad020fcf152250cd0d3787f2c9ef9363f6",
@@ -1208,7 +1294,8 @@
           "subject": "Personalize CyberBot greetings and space name mentions ten minutes apart",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "46f0fb555849ede79743e92de2dc88d4cd7f0fc2",
@@ -1232,7 +1319,8 @@
           "subject": "Teleport CyberBot around Settings and smooth drag release",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "23d6e02e6a54b8e6c221470e5cef92a2f823b193",
@@ -1240,7 +1328,8 @@
           "subject": "Place the CyberBot avatar left of the right column only in captures",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "408b672821692eafd6a0287bbeb7805d14f8baab",
@@ -1248,7 +1337,8 @@
           "subject": "Soften shortcut card shadows on the Light surface",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "08af915799029c9982679af4bec2113c2a003622",
@@ -1256,7 +1346,8 @@
           "subject": "Keep the CyberBot avatar clear of the right sidebar",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0a8fbd59b8bd4aae9c6337728fab8e65dc68396a",
@@ -1272,7 +1363,8 @@
           "subject": "Enrich the capture profile and regenerate screenshots",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b5dc8fa079aee17cbae6a7fecce9150750785a23",
@@ -1280,7 +1372,8 @@
           "subject": "Remove the accent highlight behind the dragged icon in the pin tip",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "a61fe4cdf6415f1f50eaca622ed98cd391573acb",
@@ -1292,7 +1385,7 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 26,
+      "review_count": 24,
       "security_count": 0,
       "user": 32,
       "internal": 1,
@@ -1329,7 +1422,8 @@
           "subject": "Prevent compact title flicker while resizing",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0758153fa1d3f9520f0cb1153e8ab1f3b6e0a22f",
@@ -1337,7 +1431,8 @@
           "subject": "Show compact app title only when the bar has room",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2fecc97361f8eb9143e2894220a89dfd4db88b6b",
@@ -1385,7 +1480,8 @@
           "subject": "Give the About up-to-date status a CyberWall-style banner",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "ec8de77f79cacd059c2bd463af2ba5d516e85e47",
@@ -1393,7 +1489,8 @@
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "c46987823548fdd6c18f95c27e43cc78b2328461",
@@ -1401,7 +1498,8 @@
           "subject": "Open About and check in place from the Check for updates menu rows",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1fbe7516606cb3f0137f72bf43d6ae424291c640",
@@ -1409,7 +1507,8 @@
           "subject": "Anchor the tray menu on the cursor monitor so it scales with that monitor's DPI",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "80e251d7faae3eaf91c271a556cddd167ae74c6f",
@@ -1417,7 +1516,8 @@
           "subject": "Guard titlebar branding layout and make responsive tab placement deterministic",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "54750695187c4f419083a279ec45c99782d9bbd4",
@@ -1425,7 +1525,8 @@
           "subject": "Restore full titlebar branding position",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "ee07fbfdbb0680a241b4af4fb1768cc4eb5f9525",
@@ -1433,7 +1534,8 @@
           "subject": "Use suite diamond icon for website Help rows",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "343d9b24703b2931d5d0e625b16cab2435d1ea7a",
@@ -1441,7 +1543,8 @@
           "subject": "Restore compact titlebar branding position",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6a9210b2ceb869fe9cb555a67344095e939f6bc8",
@@ -1449,7 +1552,8 @@
           "subject": "Standardize CyberManager Help submenus",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "881d4bcb7d0c67f2b0918588fa52a360fa8d67e7",
@@ -1457,7 +1561,8 @@
           "subject": "Move tray Help star above Website",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "056f71fe828db5ddf45b1f6760c6e64edfbbf6df",
@@ -1473,7 +1578,8 @@
           "subject": "Move GitHub star above Donate, separated from the rest",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "a7e99cef9c37ceb056dcdfed72e15d73974f7ea9",
@@ -1481,7 +1587,8 @@
           "subject": "Move GitHub star item to the end of the Help submenu",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "622c3e8948d39c05c9993b3b76508d0619ec7dc9",
@@ -1489,7 +1596,8 @@
           "subject": "Tray: right-align suite brand header, center header branding",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "06e63d626221895d6cc3b212af6f6ad3f89adf46",
@@ -1513,7 +1621,8 @@
           "subject": "Use concatenated SuitePitch key so i18n check sees it",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "340c8fac9313d0ecccdc89aee3b4b39bcdb144f2",
@@ -1537,7 +1646,8 @@
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0b4203c23ec4c64a4a47e682667ebe16ed74ec51",
@@ -1545,7 +1655,8 @@
           "subject": "Make CyberManager tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c140db4732ae9d9f30e3eaa7a4e7be471c9df4a1",
@@ -1569,7 +1680,8 @@
           "subject": "Require the asset digest for updates, drop the Authenticode fallback",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "dfd20dd20026ea0a11d5465f6083fb6a65be763f",
@@ -1577,7 +1689,8 @@
           "subject": "Keep the tray pin tip shadow inside a transparent window buffer",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e32c5d8f40b7256a750a0c9c0b74543ad65d4f25",
@@ -1632,8 +1745,9 @@
           "date": "2026-12-21",
           "subject": "Align the Settings text scale",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
         },
         {
           "sha": "7840937b7cc12fc2e66b17a5c03add508fc4e7b0",
@@ -1641,7 +1755,8 @@
           "subject": "Split the accent into ink and fill so red can ship",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "99c3a694a0a66365f687bd33ce3238b5577a9957",
@@ -1657,7 +1772,8 @@
           "subject": "Merge the theme and tint pickers into one appearance card",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4c36da2bd1cc89c2266102825c12daabe33a08c7",
@@ -1669,7 +1785,7 @@
         }
       ],
       "suggested_version": "v1.14.0",
-      "review_count": 22,
+      "review_count": 21,
       "security_count": 0,
       "user": 33,
       "internal": 3,
@@ -1706,7 +1822,8 @@
           "subject": "Format the Help E2E helper",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fee2aabcba73adb36027cd8a9f7f1894544a9dcb",
@@ -1714,15 +1831,17 @@
           "subject": "Cover the Help flyouts in every language and theme in the Electron E2E",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "3a147aadc2bf971dd6f6ad38fbc69736299b7bb6",
           "date": "2026-12-25",
           "subject": "Open the More Help submenu as a side flyout",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "05cbee8bf61cd606fca022ee0f5ea0b622ea9178",
@@ -1730,7 +1849,8 @@
           "subject": "Rename the welcome wizard to Quick setup",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b416307c770cd21793621425c2108933c98f7675",
@@ -1738,7 +1858,8 @@
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "e6f28a1359e12cb4aed0b52849e652c1e5a9c9fc",
@@ -1746,15 +1867,17 @@
           "subject": "Normalize CyberFeeds Help submenus to the suite standard",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7733398114b23c5df125645aa15285eb63560566",
           "date": "2026-12-24",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "8fc42b2d9a6b189d50f34ff2ca46371506067bc2",
@@ -1762,7 +1885,8 @@
           "subject": "Tray: build suite flyout from suite.json in main process",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e789a9f42c6d4286e362d5edd06bc251ef511d7d",
@@ -1770,7 +1894,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "d2d488407c96d97d553b89348bf18312ce95d4f9",
@@ -1786,7 +1911,8 @@
           "subject": "Use the real CyberGems logo in the Feeds tray suite header",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "98037802b0f6072f52b677dcbb95dbdeccad9774",
@@ -1794,7 +1920,8 @@
           "subject": "Make CyberFeeds tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9533e582a563d2c5f8c74ca0a55792ded1f569f2",
@@ -1810,7 +1937,8 @@
           "subject": "Sync official PNG icon across taskbar, menu brand and installer assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f5b5ccd21b2408160a5149c5c7f4f6cbea0cd173",
@@ -1818,7 +1946,8 @@
           "subject": "Set sandbox: true on every BrowserWindow",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "231447f9c43b6e39dd1451e34ab600cc54d1546e",
@@ -1842,7 +1971,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "87cf44789c7e4cc8cd072487d1965f8231edbf06",
@@ -1850,7 +1980,8 @@
           "subject": "Preview each theme card and give the settings room",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "94dff07a299b2fda3bf7113bf0c9b41cfa0f5f27",
@@ -1858,7 +1989,8 @@
           "subject": "Complete the ten-tint standard and merge the appearance card",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "28a956175e1f9038350d46569b9cd6940fe36bd0",
@@ -1866,7 +1998,8 @@
           "subject": "Format the converted settings text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "270881c635545fa9833a454d865a08e6255b0df0",
@@ -1874,15 +2007,17 @@
           "subject": "Enlarge the Settings sidebar labels and reuse the text classes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "572ac991c743bbf9623cca38008d1771362d332f",
           "date": "2026-12-20",
           "subject": "Align the Settings text scale",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "e410cb9b6d632a7d187e07b2acde9a6fe65b0018",
@@ -1898,7 +2033,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2da84b90814c808460f3f0df7b9b3b6aa3aa9c97",
@@ -1906,7 +2042,8 @@
           "subject": "Capture the keyboard shortcuts sheet across all themes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "3a5e5ae93b0f849dc7614ae0b1cd7fb259b67a4c",
@@ -1914,7 +2051,8 @@
           "subject": "Announce the shortcuts sheet shortcut on its Help menu item",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1251cc2eb4a43e58307a652e322a8f7198c04af6",
@@ -1978,7 +2116,8 @@
           "subject": "Remove the accent highlight behind the dragged icon in the pin tip",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f4aab5a41dec4b2560b7e91ef6ef01f8745c49e5",
@@ -2010,7 +2149,8 @@
           "subject": "Add Keyboard Everywhere pilot and fix reader, menu and modal focus paths",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "keyboard"
         },
         {
           "sha": "99ea9f0c85587a13253d614aa350fa8278a362e5",
@@ -2022,7 +2162,7 @@
         }
       ],
       "suggested_version": "v1.36.0",
-      "review_count": 22,
+      "review_count": 19,
       "security_count": 0,
       "user": 30,
       "internal": 4,
@@ -2058,8 +2198,9 @@
           "date": "2026-12-26",
           "subject": "Persist collapsible settings groups and expand them to Navigation and System",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "preferences"
         },
         {
           "sha": "d8beed008c70e431409f7684bf264c1bda00e2ce",
@@ -2067,7 +2208,8 @@
           "subject": "Cover the Help flyouts in every language and theme in the desktop E2E",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "eb69a853bfacd0da0a0a9da13517f9ea21e29dd4",
@@ -2075,7 +2217,8 @@
           "subject": "Cover settings panel interactions in desktop e2e",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "80bc4460dcd09486cc7e36108f35b5949b5d2ea5",
@@ -2083,7 +2226,8 @@
           "subject": "Collapse long Appearance settings groups",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e6195db21ff94d0076c2cf5192d6f6a247f0b39d",
@@ -2091,7 +2235,8 @@
           "subject": "Reorganize settings tabs and unify controls",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "eee22a62d807a995517b7e55caa5ae35d50c77b7",
@@ -2115,7 +2260,8 @@
           "subject": "Share the single-instance mutex across Windows logon sessions",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "3b7692fb0399de3723f5aed1eae01a4f7823d7d6",
@@ -2123,7 +2269,8 @@
           "subject": "Enforce hook guards in lint and normalize component conventions",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "68f33d5a4de79feeda4f8c92a961db1c7b7c591d",
@@ -2131,7 +2278,8 @@
           "subject": "Flag hardcoded JSX text in every language",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "abb067f418362a016ceac218036e5fd25b327592",
@@ -2147,7 +2295,8 @@
           "subject": "Cover every used palette shade in the gray and light themes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "20286f425b9579b66994d3312b5a4b9c1930ea1f",
@@ -2155,7 +2304,8 @@
           "subject": "Harden portable updates and terminal elevation paths",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c4bc248d708170f6b72cecbd03e36850e4b2fd4e",
@@ -2187,7 +2337,8 @@
           "subject": "Avoid shortcut checker false positive in retry dispatch",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "057e1f0e088ddeb02a204454bb2ff14e4048fad2",
@@ -2210,8 +2361,9 @@
           "date": "2026-12-25",
           "subject": "Open the More Help submenu as a side flyout",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "93337153fad81ea461564511625ca5b575aea254",
@@ -2235,7 +2387,8 @@
           "subject": "Split FilePane and App into domain modules",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b58f9c0dde827da85c025e705f8ddd0c7aa23bc1",
@@ -2243,7 +2396,8 @@
           "subject": "Keep folder handler errors out of shortcut literals",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "83677e436b036e20a834cd6992461a6358c46032",
@@ -2275,7 +2429,8 @@
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "332b7fe308740096f9f813f7c4e7ea21b4863d98",
@@ -2283,7 +2438,8 @@
           "subject": "Normalize CyberFiles Help submenus to the suite standard",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0f1cfb9099d7c97cd7b2c3d58000656261264cee",
@@ -2298,8 +2454,9 @@
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "7520962cf5db18ee6cdb050c6079638e5848a2f0",
@@ -2323,7 +2480,8 @@
           "subject": "Make CyberFiles tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "831186afea8b470710bd89db73664938350fe2cf",
@@ -2339,7 +2497,8 @@
           "subject": "Hide the install notice from the update dialog notes",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "cde27851c685652b86f825ebfb2f5ef165ae8a8f",
@@ -2363,11 +2522,12 @@
           "subject": "Bump the npm-minor-patch group across 1 directory with 6 updates",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         }
       ],
       "suggested_version": "v0.16.0",
-      "review_count": 19,
+      "review_count": 16,
       "security_count": 0,
       "user": 27,
       "internal": 1,
@@ -2412,15 +2572,17 @@
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "66f220c5bca6cd88e693b96c149794438f4e1db3",
           "date": "2026-12-24",
           "subject": "Normalize CyberGo Help submenus to the suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "7b64e709110aa80724c5ec9b866c183af7406d4e",
@@ -2435,8 +2597,9 @@
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "637a8ec7ac89b8e3920a6a17b1217bffbcab7d36",
@@ -2444,7 +2607,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f1609bcb3d02c7f6bb396927e2c04563f91de36d",
@@ -2460,7 +2624,8 @@
           "subject": "Keep Go tray donate heart red and suite brand neutral",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e4a0073127e2a4c083e23492a43a73f153469582",
@@ -2484,7 +2649,8 @@
           "subject": "Set sandbox: true on every BrowserWindow",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "8329d8116c64b734bb805dd131f15666e93d6569",
@@ -2500,7 +2666,8 @@
           "subject": "Sync official PNG icon across tray, taskbar and installer assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "dc387d9025c95110333977b7d9d354c9315eea26",
@@ -2508,7 +2675,8 @@
           "subject": "Adopt suite adaptive branding across in-app CyberGo surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7fde78fe5fa0e59769eb5f62be95cdd75b77cbc1",
@@ -2516,7 +2684,8 @@
           "subject": "Open taskbar settings through the native helper exe",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "53e47b602a19d7d98aa998dd1aeb650c796d5f77",
@@ -2532,7 +2701,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "d979376e89e77954d3fdeb581dbda0a27b4298db",
@@ -2548,15 +2718,17 @@
           "subject": "Match the theme card names to the row label size",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2caf99de687b05b115482701ba755b9683a68305",
           "date": "2026-12-21",
           "subject": "Align the Settings text scale",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "255635c4836766049d10927fef3e2420f3efc4b5",
@@ -2564,7 +2736,8 @@
           "subject": "Place the picker helpers under their titles",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e7b26903a40d36f5e7fc118f42bdaea2950e7217",
@@ -2572,7 +2745,8 @@
           "subject": "Standardize the theme and tint picker copy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4390f4a6290adfec23d651e62b42cf40a66207c8",
@@ -2580,7 +2754,8 @@
           "subject": "Preview each theme with the live tint in one appearance card",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "8ba929f078d23753d3cbce279aac3097e6fd43a3",
@@ -2588,7 +2763,8 @@
           "subject": "Keep every pair of tints visibly apart",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6a77712e2b66b1ef5736773ac74d3e266d3ecee6",
@@ -2596,7 +2772,8 @@
           "subject": "Standardize accent tints on the suite's ten ids",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "88ea7406d9c9e938bf6d807cb395291574d86ade",
@@ -2604,7 +2781,8 @@
           "subject": "Open context menus with Shift+F10 on focused elements",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6e042d2ab8f556af10eb794dfb0bee5787776887",
@@ -2612,7 +2790,8 @@
           "subject": "Increase settings sidebar text size",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4866e5e355074d88e0ae447ab58ef64faa3ffb15",
@@ -2620,7 +2799,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "d32db0822f079e8fbe346235d572b37c48eebbea",
@@ -2628,7 +2808,8 @@
           "subject": "Add searchable keyboard shortcuts sheet with Help and tray entries",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "keyboard"
         },
         {
           "sha": "c0b827485c1dee93b32391a711409029faec315a",
@@ -2636,7 +2817,8 @@
           "subject": "Test the NSIS startup hook in isolation",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4755d19fc816ef8462dda6f06f8356d6261a7101",
@@ -2651,8 +2833,9 @@
           "date": "2026-12-17",
           "subject": "Align onboarding with the suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
         },
         {
           "sha": "a562ffa69113371ab7884d5b90f97947b4da55b5",
@@ -2668,7 +2851,8 @@
           "subject": "Remove the accent highlight behind the dragged icon in the pin tip",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c9eae0f486865f0bf14ee4b2ec2bee03943ebd4c",
@@ -2684,7 +2868,8 @@
           "subject": "Share the VirusTotal upload script across both workflows",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "53aac5d8262e2b614e109021164b713be96e1341",
@@ -2700,11 +2885,12 @@
           "subject": "Find draft releases by tag when verifying checksums",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         }
       ],
       "suggested_version": null,
-      "review_count": 24,
+      "review_count": 20,
       "security_count": 0,
       "user": 31,
       "internal": 0,
@@ -2749,7 +2935,8 @@
           "subject": "Align local tray check runner with CI WebView2 hook",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "654014ed8b52339798c4aeb50c319fad4bf93884",
@@ -2757,7 +2944,8 @@
           "subject": "Keep the More Help flyout above the footer tab bar",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f2f02e0c95ede02df526d2642094a275692e25c0",
@@ -2765,7 +2953,8 @@
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "1b51a9bf07e8444da8574788bcf5c4ca100438fb",
@@ -2773,7 +2962,8 @@
           "subject": "Disarm the flyout close timer while measuring its geometry",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2f5b4f224d098808fd5f68bcd481e2b97ebc24e2",
@@ -2781,7 +2971,8 @@
           "subject": "Report computed position for the flyout probe",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1503ebf8e5a9f1f7e418c91a2762b24ae2b1d33f",
@@ -2789,7 +2980,8 @@
           "subject": "Report flyout placement inputs in the tray check",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7180bdb5e98fded722795ba8b24a1135af62e592",
@@ -2797,7 +2989,8 @@
           "subject": "Place the flyout probe from its measured rect",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "8a5fe5dfbc8dcb66d4a30722137d5dc3d7cde17e",
@@ -2805,7 +2998,8 @@
           "subject": "Size the flyout probe from the measured panel width",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7b304ca2fbfa2e48c8a2d1a79143746a3418f359",
@@ -2813,7 +3007,8 @@
           "subject": "Force reflow before measuring the flyout in the tray check",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "410d5acd715849a64a2c8b3a284f30eecc091d1c",
@@ -2821,7 +3016,8 @@
           "subject": "Keep the flipped Help flyout 6px off its row",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9f305e887937a2d0198437a29cdd48ead0b8dbb3",
@@ -2829,7 +3025,8 @@
           "subject": "Nudge the flyout probe after reflow in the tray check",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "5b19bd6bf19b721875dfa5d3d0dba219e2bfbc60",
@@ -2837,7 +3034,8 @@
           "subject": "Compare flyout distance with a 1px tolerance in the tray check",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "88a7af6c89fbef52523a53b669e035e592122d98",
@@ -2845,7 +3043,8 @@
           "subject": "Settle the Help flyout before measuring it in the tray check",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "239a1b0dc88cc0cabfaaf1bb1f7ca924451801c0",
@@ -2853,7 +3052,8 @@
           "subject": "Route More and Help flyout keyboard navigation through one branch",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c23e1ac7478260a01e2e76aafe05d101324c6b0d",
@@ -2861,7 +3061,8 @@
           "subject": "Convert the More Help submenu into a side flyout",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e82f34b9797fbfecf81552920be286f6bd9544c0",
@@ -2869,7 +3070,8 @@
           "subject": "Normalize CyberClock Help submenus to the suite standard",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4765a82bb229ae699d5a333eaeab82be6e160ec8",
@@ -2877,15 +3079,17 @@
           "subject": "Tray: add diamond fallback for missing suite icons",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "aa11462fb725de036c5d90b41223cc18eaeb2100",
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "3adbeaf98577482847fe9ab76cc171eb28b8ea0f",
@@ -2893,7 +3097,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e164c66cb9a4e444858bf92983d475acedd48d21",
@@ -2909,7 +3114,8 @@
           "subject": "Make CyberClock tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4f3930f0d7d7cce9b1aa218aac02eca5c18ea45e",
@@ -2933,7 +3139,8 @@
           "subject": "Complete the CSP with object, base and form directives",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "86a5ffd17ec7c38be70d3dc89470b2e042ac9d2f",
@@ -2941,7 +3148,8 @@
           "subject": "Regenerate app icon set from the latest master artwork",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "692eeb1fb82f39ebe7b2d1b5ec23754a47e0767b",
@@ -2949,7 +3157,8 @@
           "subject": "Format external URL validator for rustfmt",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "27167f5c8ec86611b2ce26e18353611d7eb873db",
@@ -2957,7 +3166,8 @@
           "subject": "Security: open external URLs without a shell",
           "impact": "user",
           "kind": "security",
-          "review": true
+          "review": true,
+          "reason": "security"
         },
         {
           "sha": "32fb13cd9d6a1f31c0d202c5ce75e170015fbf34",
@@ -2965,7 +3175,8 @@
           "subject": "Adopt suite adaptive branding across in-app CyberClock surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "96484d7bee31afb0ac52344414073ef337ebea5a",
@@ -2973,7 +3184,8 @@
           "subject": "Open the standalone tray pin tip from the tray menu",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "8ca2a248a0a82c8d24c9532ba4ef0d9d5b724b40",
@@ -2981,7 +3193,8 @@
           "subject": "Standardize the tint set to ten and lay it in one row",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "be5f8c52a3bda2396e96bd03c268f46028d6af41",
@@ -2989,7 +3202,8 @@
           "subject": "Enlarge the Settings sidebar labels and finish the micro text scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "464c8bad943229701f3fcfe70ca7a0d8be74fe8f",
@@ -2997,7 +3211,8 @@
           "subject": "Normalize the Settings text hierarchy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "05f914575d1a669c4f8c6f50ec40060c510b305a",
@@ -3005,7 +3220,8 @@
           "subject": "Refresh the app icon from the new master artwork",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "26f2bfe8cd39128394c929c9d7fa0ee2a40648d6",
@@ -3025,7 +3241,7 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 29,
+      "review_count": 28,
       "security_count": 1,
       "user": 30,
       "internal": 1,
@@ -3054,7 +3270,8 @@
           "subject": "Use the suite wording for the French pin Help label",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e46030143735adbeadbc760d06448a40dd43eafa",
@@ -3062,7 +3279,8 @@
           "subject": "Align the German shortcuts and Portuguese star Help labels with the suite",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1ba4ea8cf1b040bb086d1a9a3c96af8042a69367",
@@ -3078,15 +3296,17 @@
           "subject": "Keep the More Help flyout beside the settled menu",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "531e2ec4ee6afe2e623564fa2c8266cc16259898",
           "date": "2026-12-25",
           "subject": "Standardize Help menus across tray, More and About",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "b350b9772fef6d3b3f8037121c81b1e85795413f",
@@ -3109,8 +3329,9 @@
           "date": "2026-12-24",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "f67d8ef148b4d6853296928ba8e2a9e95a8735cd",
@@ -3126,7 +3347,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "489dad22fe958e2d1c78293eed2ed806e408a286",
@@ -3134,7 +3356,8 @@
           "subject": "Sort Tailwind classes in tray icon span",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "da8a19df606cf5d41306fb9b14f52d08610593c8",
@@ -3150,7 +3373,8 @@
           "subject": "Make CyberPaste tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "428d9fa898f4370e20e62714a17411d13cc19d35",
@@ -3174,7 +3398,8 @@
           "subject": "Name the onboarding window in the capability",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4f68bdda665096e4e4a7084425b9cedd7fe2db78",
@@ -3182,7 +3407,8 @@
           "subject": "Set a CSP and scope the opener capability",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "843de47b30a5b87f0c782dae6f6f0a7e4cb02df4",
@@ -3190,7 +3416,8 @@
           "subject": "Sync official PNG icon across Tauri, frontend and installer assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "8f8636ad8349fdfc166ab82965792e75f0ad502e",
@@ -3198,7 +3425,8 @@
           "subject": "Security: validate editor and target in open_with",
           "impact": "user",
           "kind": "security",
-          "review": true
+          "review": true,
+          "reason": "security"
         },
         {
           "sha": "0302b56e1022ae0757f11b5653605f07db33023f",
@@ -3214,7 +3442,8 @@
           "subject": "Adopt suite adaptive branding across in-app CyberPaste surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1f6f17922ce89670346e905392d8be94b41db662",
@@ -3222,7 +3451,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c22b7b7ba9f12c9a0f2b3ff3fdafc10395e40dab",
@@ -3238,7 +3468,8 @@
           "subject": "Match the Settings page title to the suite scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4e2c3bd928453886462bbdfa605200528f80f8e4",
@@ -3246,7 +3477,8 @@
           "subject": "Format the settings text scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "f77e8a3b3a4c6f713af1d6076227be0119a20fc3",
@@ -3254,7 +3486,8 @@
           "subject": "Align the Settings text scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "346c3e3672cf90880bbd1ce963e11b874446b8af",
@@ -3262,7 +3495,8 @@
           "subject": "Keep the settings spacing identical in every theme",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fa8a5c014bec919c3134b89987ddbc910f84e0a7",
@@ -3270,7 +3504,8 @@
           "subject": "Drop the ring glyph and keep the tab separator visible",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2cf27c8f2a41c2bfdd6b44c2f77d6604de1ea3cf",
@@ -3278,7 +3513,8 @@
           "subject": "Paint the theme cards with the live tint",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e1336aea3e1704ba58ebc0694c04113cb3482043",
@@ -3286,7 +3522,8 @@
           "subject": "Format the onboarding tint row",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "67fb53422e31e9c26208ffb6af70ac2d4c57ec10",
@@ -3294,7 +3531,8 @@
           "subject": "Complete the ten-tint standard and tooltip the swatches",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "4a5860146f0116609eb0420123766b0a720a29b3",
@@ -3302,7 +3540,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1ac3304e52a2f2028e37b8adea558d31409885c3",
@@ -3330,7 +3569,7 @@
         }
       ],
       "suggested_version": "v1.37.0",
-      "review_count": 23,
+      "review_count": 21,
       "security_count": 1,
       "user": 27,
       "internal": 0,
@@ -3367,7 +3606,8 @@
           "subject": "Restore Settings focus reliably and close one Escape layer at a time",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "46a1d9c4018777b93840cb3c5624ebd30aa1594a",
@@ -3375,15 +3615,17 @@
           "subject": "Use Escape for the settings panel and improve its tab navigation",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "822d6038e9960a680233a3e67cbe677a35505fc3",
           "date": "2026-12-26",
           "subject": "Polish the settings panel layout, search and keyboard behavior",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "0f62ac8d1a892cfc6b4a074d231c064aad823ee4",
@@ -3391,15 +3633,17 @@
           "subject": "Align the German, French, Italian and Portuguese Help labels with the suite",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9f12aeba6d284904775638a88bed5ca74f4716a3",
           "date": "2026-12-25",
           "subject": "Complete Help submenus to match the suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "58855cb91d99543a42d1cbdb7d5edc55710b81ec",
@@ -3421,9 +3665,10 @@
           "sha": "4ec4a69764abd2dea713f9f01e5cbb6abaac38f4",
           "date": "2026-12-24",
           "subject": "Polish tray pin tip window, trigger after onboarding, and expand tests",
-          "impact": "noise",
-          "kind": "other",
-          "review": true
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "f5ccfb30aa62711d00de91eb6758108a154d1180",
@@ -3431,7 +3676,8 @@
           "subject": "Convert tray pin tip from in-window modal to standalone window",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "7fd871255a0dc29e9331803d72263bfc4f09cf08",
@@ -3439,7 +3685,8 @@
           "subject": "Tray: neutral suite brand header text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e7b8f7794d9ffe8949b61fc72f2f9306fd43c1df",
@@ -3447,7 +3694,8 @@
           "subject": "Tray: add diamond fallback for missing suite icons",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "21fa95ec90f96854bb0db10460420be99be44241",
@@ -3463,7 +3711,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "70c8465fe0ec14abce01094705d73b90113b4445",
@@ -3487,7 +3736,8 @@
           "subject": "Security: sandbox the GIF/AVIF thumbnail frame",
           "impact": "user",
           "kind": "security",
-          "review": true
+          "review": true,
+          "reason": "security"
         },
         {
           "sha": "347fe76463469848e828836896c6d4f507bc4760",
@@ -3511,7 +3761,8 @@
           "subject": "Park volume thumb at zero when muted or audio unavailable",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "47d7c63807d0a509657fac61e592f387540403d7",
@@ -3527,7 +3778,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "31578ae64be1f786fdf410685b07485caccf92c2",
@@ -3542,8 +3794,9 @@
           "date": "2026-12-21",
           "subject": "Align the settings save footer and Close hover with the suite",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
         },
         {
           "sha": "9693a4f22cf365ca5d58c3804f16128efd0f985e",
@@ -3551,7 +3804,8 @@
           "subject": "Use mini-window theme previews and quiet settings rows",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fab4baa97861afca8e8d2af5ff9ab7bdf67336cc",
@@ -3559,7 +3813,8 @@
           "subject": "Align the theme and tint pickers with the suite standard",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "ecbdd9b2e0bc2d988596d2c33989536620828615",
@@ -3567,7 +3822,8 @@
           "subject": "Finish the ten-tint migration with aliases, certification and docs",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "de392c47e4563c342ad6614dad3a08b24a58d03c",
@@ -3575,7 +3831,8 @@
           "subject": "Standardize the accent set to ten with tooltips",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "1b440cf34e4366ddd71ab5d51c255edd572269e0",
@@ -3583,7 +3840,8 @@
           "subject": "Paint the light CTA shortcut badge with the label's white ink",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "56b284a3b08d0d66ac21426460b569fb1e40b260",
@@ -3599,7 +3857,8 @@
           "subject": "Turn Settings section labels into real headings",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "109754634578fec3d57167b08548de0668c49bfc",
@@ -3607,7 +3866,8 @@
           "subject": "Normalize the Settings text hierarchy",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0d411c2827fb4d356493e54d7e6582220c1b67c8",
@@ -3619,11 +3879,11 @@
         }
       ],
       "suggested_version": "v1.30.0",
-      "review_count": 21,
+      "review_count": 17,
       "security_count": 1,
-      "user": 21,
+      "user": 22,
       "internal": 0,
-      "noise": 12,
+      "noise": 11,
       "tag_date": "2026-12-20",
       "tag_days": 6,
       "oldest_days": 6,
@@ -3648,7 +3908,8 @@
           "subject": "Pin the tray menu's seat to the card's bottom edge",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "bc0a7af7d45af38b6a8f84d6d1383af7517bb980",
@@ -3656,7 +3917,8 @@
           "subject": "Hand the placement the card box without the frame, and read its width",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c16037388d270fe4de70307f9cd687e07306a1a7",
@@ -3664,7 +3926,8 @@
           "subject": "Guard the chevron invariant the mirrored chevron slipped past",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fd0913bb019bd2fa6ca0e67a6e5233a8f7f7b134",
@@ -3672,7 +3935,8 @@
           "subject": "Carry the card size through the resize contract",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "ede5402b868681587e2a2330c6e5e03b0a3f38c3",
@@ -3680,7 +3944,8 @@
           "subject": "Stop the tray menu flickering, jumping screens and pointing its chevrons left",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "27b8ceb7eaaeaef0f49a1c31853954813da4056a",
@@ -3688,7 +3953,8 @@
           "subject": "Drop the needless borrow the clippy gate rejects",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6203a4bbab5f326b45eac3ae176e4caeed43f877",
@@ -3712,7 +3978,8 @@
           "subject": "Give the tray menu the suite card and side flyouts",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "68d1783a2ccbce23f332403d99d57a7206ed3ae8",
@@ -3727,8 +3994,9 @@
           "date": "2026-12-24",
           "subject": "Align Help menus with the suite standard",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "2882774efa2cd797fee26cec0f8ed994f311d810",
@@ -3744,7 +4012,8 @@
           "subject": "Tray: right-align suite brand header, neutral text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "59d2848940d443e8330eb2b00e08438acfa92f2e",
@@ -3759,8 +4028,9 @@
           "date": "2026-12-24",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "ac17035074bf4f5ff517649156fbaf9967247c97",
@@ -3784,7 +4054,8 @@
           "subject": "Create windows after AppState and send partial settings updates",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "426f2c8cbba8f00406eb350921ee8b34a98147ab",
@@ -3800,7 +4071,8 @@
           "subject": "Format tray header",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "49a3138db872eec00fc4b93cb028b3e19114ec2b",
@@ -3808,7 +4080,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9a28c7c44c8a5d3ec9f612d6653ac47d1292a082",
@@ -3840,7 +4113,8 @@
           "subject": "Add a dedicated About view with suite apps and diagnostics",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "1d49056147098b1280c08293b5cc278434583d58",
@@ -3868,7 +4142,7 @@
         }
       ],
       "suggested_version": "v0.4.0",
-      "review_count": 13,
+      "review_count": 11,
       "security_count": 0,
       "user": 18,
       "internal": 1,
@@ -3897,7 +4171,8 @@
           "subject": "Align the Italian and French Help labels with the suite",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "27cd57be0240b2b1bb9def0f125fae2790d150d1",
@@ -3912,8 +4187,9 @@
           "date": "2026-12-25",
           "subject": "Standardize the tray and More Help menus",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
         },
         {
           "sha": "2414a3ed414d6f50f6a3543de7c82e8ae5c36ed7",
@@ -3921,7 +4197,8 @@
           "subject": "Open the More Help submenu as a side flyout",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "775037506e73bd628c8df24f0f9171bf2a6f7393",
@@ -3929,7 +4206,8 @@
           "subject": "Rename the introduction to Quick setup",
           "impact": "internal",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "9b1d089254db5b0f9c31f4149bc6963b33029b29",
@@ -3937,7 +4215,8 @@
           "subject": "Tray: right-align suite brand header, neutral text",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e5a6d92768249a76567d74f2b0d96020723f6fd1",
@@ -3945,15 +4224,17 @@
           "subject": "Tray: add More from CyberGems flyout",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "e7196bd968835fdb488e3144a1234c73b42faaf7",
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "f3d2eec09e18e2be5b553b6eb5782f71f509c5ed",
@@ -3961,7 +4242,8 @@
           "subject": "Normalize tray header to CyberLauncher canonical style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "49d74f2b339a6737645942b3b60453ad0b41b55e",
@@ -3985,7 +4267,8 @@
           "subject": "Sync official PNG icon across tray, taskbar and menu brand assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "aebeffa4599d7a4657dbce78d0b2d664047afac1",
@@ -3993,7 +4276,8 @@
           "subject": "Security: guard launch-app to the shelf window and sandbox all windows",
           "impact": "user",
           "kind": "security",
-          "review": true
+          "review": true,
+          "reason": "security"
         },
         {
           "sha": "ac868fa310c4a8e95480d75a4504af9b065d6126",
@@ -4001,7 +4285,8 @@
           "subject": "Adopt suite adaptive branding across in-app CyberTray surfaces",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "774e6f51542293b3a20b3a2cf72b42385119be36",
@@ -4009,7 +4294,8 @@
           "subject": "Capture the unified appearance card and refresh README shots",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "aeb73e742a9686be3bd951bc48882151b56ca4b2",
@@ -4017,7 +4303,8 @@
           "subject": "Require the explicit onboarding flag for the automatic tray pin tip",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "2a43a5d2793ab4610f08c4c9e4255829a8a0fb61",
@@ -4041,7 +4328,8 @@
           "subject": "Tint settings saved LED and separator pulse with active accent",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "39f87f2cd4883357dda997f067432c207cc45af0",
@@ -4049,7 +4337,8 @@
           "subject": "Keep the language chips on one line",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b62224aa61d1252bc5e28699fc6e1ca4a3367ef1",
@@ -4057,7 +4346,8 @@
           "subject": "Widen the Settings panel and finish the micro scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "58e6a0d1af37f495c158f533c0158e56a2d113c4",
@@ -4065,7 +4355,8 @@
           "subject": "Align the Settings text scale",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c05d4468f054dab219e2ed03a2c5722f72a13663",
@@ -4073,7 +4364,8 @@
           "subject": "Increase settings sidebar text size",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "0bf4566438bfb556f5e5f39d9ef0e51d653d83c8",
@@ -4081,7 +4373,8 @@
           "subject": "Remove uppercase styling from settings labels",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "5da0f1bf86341622c466fdf51dc9f2deaf5b5bfc",
@@ -4093,7 +4386,7 @@
         }
       ],
       "suggested_version": "v1.13.0",
-      "review_count": 19,
+      "review_count": 17,
       "security_count": 1,
       "user": 21,
       "internal": 1,
@@ -4138,7 +4431,8 @@
           "subject": "Check the Help menus in every language and theme in the desktop E2E",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "5815415e4f93eb827a63ff5dcbb80ad6f55112d6",
@@ -4154,7 +4448,8 @@
           "subject": "Use the suite wording for the French pin Help label",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6018a83a7dd2687a9dc2b9bc31d3e5b78dea5e4b",
@@ -4162,7 +4457,8 @@
           "subject": "Align the German About and Italian star Help labels with the suite",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "49b881ca8f6b7c08490406047c5c503ef41f43f6",
@@ -4170,7 +4466,8 @@
           "subject": "Align CyberWall Help menus with the suite standard",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "fb933f52e9fcf69e8ac1e6c8b4892b4efc39117e",
@@ -4217,8 +4514,9 @@
           "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
-          "kind": "other",
-          "review": true
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
         },
         {
           "sha": "9b890761873ca55343631d3179d6084c38e967bd",
@@ -4226,7 +4524,8 @@
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "cc30d495e35e3cd730a24ca5aef7287804b2a0c0",
@@ -4242,7 +4541,8 @@
           "subject": "Make CyberWall tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b6ab58a6b964cb6cf11380cf475ab04c7e792a24",
@@ -4266,7 +4566,8 @@
           "subject": "Require the asset digest for updates, drop the release-body fallback",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "c6ec801f94c0cf66eddc05957fc6a7bb5ed036cb",
@@ -4274,7 +4575,8 @@
           "subject": "Sync official PNG icon across app, ICO and installer assets",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "b740184936545f011cf9107b31c2402c3cf4513d",
@@ -4282,7 +4584,8 @@
           "subject": "Keep the tray pin tip shadow inside a transparent window buffer",
           "impact": "user",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         },
         {
           "sha": "6b6d4eba01b5bad786402a4bc0a137264084c92c",
@@ -4310,7 +4613,7 @@
         }
       ],
       "suggested_version": "v2.9.0",
-      "review_count": 10,
+      "review_count": 9,
       "security_count": 0,
       "user": 15,
       "internal": 0,
@@ -4339,7 +4642,8 @@
           "subject": "Bump Vortice.Direct2D1 and Vortice.Direct3D11",
           "impact": "noise",
           "kind": "other",
-          "review": true
+          "review": true,
+          "reason": "ambiguous"
         }
       ],
       "suggested_version": null,
@@ -5349,6 +5653,25 @@
       "totals": {
         "CyberPDF": 62,
         "CyberNotes": 46,
+        "CyberLauncher": 45,
+        "CyberManager": 44,
+        "CyberFeeds": 41,
+        "CyberFiles": 40,
+        "CyberGo": 39,
+        "CyberClock": 37,
+        "CyberPaste": 35,
+        "CyberViewer": 33,
+        "CyberWords": 28,
+        "CyberTray": 25,
+        "CyberWall": 24,
+        "CyberSnap": 1
+      }
+    },
+    {
+      "at": "2026-12-26T21:00:34+00:00",
+      "totals": {
+        "CyberPDF": 63,
+        "CyberNotes": 47,
         "CyberLauncher": 45,
         "CyberManager": 44,
         "CyberFeeds": 41,
