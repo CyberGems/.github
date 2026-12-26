@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import subprocess
 import sys
 import webbrowser
@@ -95,6 +96,79 @@ def app_repos(root: Path, excluded: tuple[str, ...] = ()) -> list[Path]:
     return repos
 
 
+def change_kind(subject: str, breaking_footer: bool = False) -> str:
+    """Use Conventional Commits and explicit breaking trailers as review hints."""
+    match = re.match(r"^([a-z]+)(?:\([^)]*\))?(!)?:\s*", subject, re.I)
+    if breaking_footer or (match and match[2]) or re.match(r"^BREAKING[ -]CHANGE:", subject, re.I):
+        return "breaking"
+    if match:
+        kind = match[1].lower()
+        if kind in ("fix", "bugfix", "hotfix", "revert"):
+            return "fix"
+        if kind in ("feat", "feature"):
+            return "feature"
+    if re.match(r"^(fix(?:es|ed)?|repair|resolve|correct)\b", subject, re.I):
+        return "fix"
+    if re.match(r"^(add|introduce|implement|support|enable)\b", subject, re.I):
+        return "feature"
+    return "other"
+
+
+def suggest_version(tag: str, commits: list[dict], stale: bool) -> str | None:
+    """Only propose a stable successor for an unambiguous release base."""
+    match = re.fullmatch(r"(v?)(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[\w.-]+)?", tag)
+    if not match or stale or not commits:
+        return None
+    major, minor, patch = map(int, match.groups()[1:])
+    kinds = {commit["kind"] for commit in commits}
+    if "breaking" in kinds:
+        if major:
+            major, minor, patch = major + 1, 0, 0
+        else:
+            minor, patch = minor + 1, 0
+    elif "feature" in kinds:
+        minor, patch = minor + 1, 0
+    elif "fix" in kinds:
+        patch += 1
+    else:
+        return None
+    return f"{match[1]}{major}.{minor}.{patch}"
+
+
+def history_point(report: dict) -> dict:
+    return {
+        "at": report["generated_at"],
+        "totals": {app["app"]: app["total"] for app in report["apps"]},
+    }
+
+
+def publish_report(fresh: dict, output: Path) -> None:
+    """Seed from published Git snapshots once, then retain 180 days of observations."""
+    if fresh["errors"]:
+        raise RuntimeError(f"Partial dashboard: {fresh['errors']}")
+    previous = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
+    history = previous.pop("history", [])
+    if not history and previous:
+        repo = output.parents[1]
+        revisions = git(repo, "log", "--first-parent", "-180", "--format=%H", "--", "docs/data.json")
+        for revision in reversed(revisions.splitlines()):
+            snapshot = json.loads(git(repo, "show", f"{revision}:docs/data.json"))
+            if snapshot.get("generated_at") and not snapshot.get("errors"):
+                history.append(history_point(snapshot))
+    if previous and not previous.get("errors"):
+        history.append(history_point(previous))
+    if previous and all(fresh.get(k) == previous.get(k) for k in ("apps", "errors", "fetched")):
+        fresh = previous
+    history.append(history_point(fresh))
+    cutoff = datetime.fromisoformat(fresh["generated_at"]).timestamp() - 180 * 86400
+    points = {item["at"]: item for item in history if datetime.fromisoformat(item["at"]).timestamp() >= cutoff}
+    published = {app["app"] for app in fresh["apps"]}
+    for point in points.values():
+        point["totals"] = {name: n for name, n in point["totals"].items() if name in published}
+    fresh["history"] = sorted(points.values(), key=lambda item: datetime.fromisoformat(item["at"]))
+    output.write_text(json.dumps(fresh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def collect_app(repo: Path, fetch: bool) -> dict:
     if fetch:
         git(repo, "fetch", "origin", "--tags", "--prune", "-q", check=False)
@@ -120,21 +194,24 @@ def collect_app(repo: Path, fetch: bool) -> dict:
     )
     stale_tag = bool(latest_tag) and not latest_tag_reachable
 
-    entries = [
-        line.split("\t", 1)
-        for line in git(
-            repo,
-            "log",
-            "--no-merges",
-            "--date=short",
-            "--pretty=format:%ad%x09%s",
-            range_ref,
-        ).splitlines()
-        if "\t" in line
-    ]
-    dates = [entry[0] for entry in entries]
-    subjects = [entry[1] for entry in entries]
-    impacts = [guess_impact(subject) for subject in subjects]
+    # Keep only the subject and the presence of a breaking trailer in the public report.
+    log = git(
+        repo, "log", "--no-merges", "--date=short",
+        "--pretty=format:%H%x09%ad%x09%s%x09%(trailers:key=BREAKING-CHANGE,valueonly,separator=%x20)%x09%B%x00",
+        range_ref,
+    )
+    commits = []
+    for record in log.split("\0"):
+        if not record.strip():
+            continue
+        sha, day, subject, trailer, message = record.lstrip("\n").split("\t", 4)
+        breaking = trailer.strip() or re.search(r"^BREAKING CHANGE:", message, re.M)
+        commits.append({
+            "sha": sha, "date": day, "subject": subject,
+            "impact": guess_impact(subject), "kind": change_kind(subject, bool(breaking)),
+        })
+    dates = [commit["date"] for commit in commits]
+    impacts = [commit["impact"] for commit in commits]
     counts = {key: impacts.count(key) for key in ("user", "internal", "noise")}
 
     today = datetime.now().astimezone().date()
@@ -155,7 +232,9 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "latest_tag": latest_tag,
         "latest_tag_reachable": latest_tag_reachable,
         "stale_tag": stale_tag,
-        "total": len(subjects),
+        "total": len(commits),
+        "commits": commits,
+        "suggested_version": suggest_version(tag, commits, stale_tag),
         "user": counts["user"],
         "internal": counts["internal"],
         "noise": counts["noise"],
@@ -291,6 +370,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--web-html-out", type=Path, help="write a page that loads data.json")
     parser.add_argument("--serve", action="store_true", help="run a local live dashboard")
     parser.add_argument("--port", type=int, default=8765, help="local port for --serve")
+    parser.add_argument("--publish-data", type=Path, help="update the Pages report with historical totals")
     parser.add_argument("--open", action="store_true", help="open the browser with --serve")
     return parser.parse_args()
 
@@ -303,7 +383,9 @@ def main() -> int:
         return 0
 
     report = build_report(root, fetch=not args.no_fetch, excluded=tuple(args.exclude))
-    if args.json_out or args.web_html_out:
+    if args.publish_data:
+        publish_report(report, args.publish_data)
+    if args.json_out or args.web_html_out or args.publish_data:
         if args.json_out:
             json_out = args.json_out.resolve()
             json_out.parent.mkdir(parents=True, exist_ok=True)
@@ -435,6 +517,23 @@ __ROBOTS_META__
     .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .card b { font-size:1.15rem; overflow-wrap:anywhere }
   }
+  #trend { margin-bottom:16px }
+  #trend select { max-width:100% }
+  #chart { display:flex; gap:3px; height:130px; align-items:end; overflow-x:auto }
+  #chart button { flex:1; min-width:6px; padding:0; border-radius:3px 3px 0 0; background:var(--accent) }
+  #chart button:hover, #chart button:focus-visible { background:var(--internal) }
+  #chart button[aria-pressed=true] { background:var(--internal) }
+  #trend-note { margin-top:10px; color:var(--muted) }
+  #rows .expanded { display:table-row }
+  #rows .expanded[hidden] { display:none }
+  @media(max-width:1250px) { #rows .expanded { display:block } }
+  .commit-list { max-height:340px; overflow:auto; padding:0; list-style:none }
+  .commit-list li { border-top:1px solid var(--line); padding:9px 0; overflow-wrap:anywhere }
+  .commit-list small { display:block; color:var(--muted) }
+  .expanded td { padding:12px 18px; background:var(--panel-2) }
+  .expanded td::before { display:none }
+  .expanded td:first-child { white-space:normal }
+  .suggestion { display:block; color:var(--accent); font-size:.82rem }
 </style>
 </head>
 <body>
@@ -475,12 +574,23 @@ __ROBOTS_META__
     <label><input type="checkbox" id="warn"><span id="warnLabel"></span></label>
     <button class="secondary" id="reset"></button>
     <select id="scope"></select>
+    <button id="markdown" class="secondary" disabled></button>
     <button id="json" class="secondary"></button>
   </div>
   <div id="summary" role="status"></div>
+  <section class="impact" id="trend">
+    <div class="controls">
+      <strong id="trend-title"></strong>
+      <select id="series"></select>
+      <select id="period"></select>
+    </div>
+    <div id="chart"></div>
+    <div id="trend-note" role="status"></div>
+  </section>
   <details><summary id="settings"></summary>
     <div class="controls" id="levels"></div>
   </details>
+  <p class="sub" id="policy"></p>
   <table>
     <thead>
       <tr>
@@ -598,6 +708,103 @@ __ROBOTS_META__
       (webMode && minutes >= 720 ? t(' · Más de 12 h desde el último cambio del informe',' · Over 12 h since the last report change') : '');
     $('generated').classList.toggle('warn',webMode && minutes >= 720);
   }
+  const kinds = () => ({
+    breaking:t('Incompatibilidades','Breaking changes'),
+    feature:t('Funciones nuevas','Features'),
+    fix:t('Correcciones','Fixes'),
+    other:t('Otros cambios','Other changes')
+  });
+  const openApps = new Set();
+  function drawTrend() {
+    const app = $('series').value;
+    const selected = app ? [app] : rows.map(a => a.app);
+    const history = report.history || [ {at:report.generated_at, totals:Object.fromEntries(report.apps.map(a=>[a.app,a.total]))} ];
+    const start = Date.parse(report.generated_at) - Number($('period').value)*86400000;
+    const samples = history.filter(point => Date.parse(point.at) >= start &&
+      selected.every(name => Number.isFinite(point.totals[name]))).map(point => ({
+        at:point.at, total:selected.reduce((sum,name) => sum+point.totals[name],0)
+      }));
+    $('chart').replaceChildren();
+    if (!selected.length || !samples.length) {
+      $('trend-note').textContent = t('Sin muestras para esta selección','No observations for this selection');
+      return;
+    }
+    const maximum = Math.max(1,...samples.map(point=>point.total));
+    const stamp = point => new Date(point.at).toLocaleString(document.documentElement.lang,
+      {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
+    const first = samples[0];
+
+    const caption = point => stamp(point)+' · '+point.total+' commits';
+    const show = (button,point) => {
+      const delta = point.total-first.total;
+      for (const bar of $('chart').children) bar.setAttribute('aria-pressed',String(bar===button));
+      $('trend-note').textContent = button.getAttribute('aria-label')+' · '+t('Desde ','Since ')+
+        caption(first)+' · Δ '+(delta>0?'+':'')+delta+' · '+samples.length+t(' muestras',' observations');
+    };
+    for (const point of samples) {
+      const button = document.createElement('button');
+      button.style.height = Math.max(3,point.total/maximum*100)+'%';
+      button.setAttribute('aria-label',caption(point));
+      button.onclick = button.onfocus = button.onmouseenter = () => show(button,point);
+      $('chart').append(button);
+    }
+    show($('chart').lastChild,samples.at(-1));
+    $('chart').scrollLeft = $('chart').scrollWidth;
+  }
+  function insights() {
+    $('markdown').textContent = t('Notas Markdown','Markdown notes');
+    const scope = $('scope').value === 'all' ? report.apps : rows;
+    $('markdown').disabled = !scope.some(a=>a.commits?.length);
+    $('policy').textContent = t(
+      'Sugerencia SemVer por el asunto y las marcas de incompatibilidad. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección sube el parche. Revisa los cambios antes de publicar.',
+      'SemVer estimate based on subjects and breaking markers. Breaking changes bump major (minor for 0.x), features bump minor and fixes bump patch. Review before publishing.');
+    $('trend-title').textContent = t('Evolución de commits pendientes','Pending commits over time');
+    $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
+    $('period').setAttribute('aria-label',t('Intervalo','Period'));
+    const period = $('period').value || '30';
+    $('period').replaceChildren(...[7,30,90,180].map(n=>new Option(n+t(' días',' days'),n)));
+    $('period').value = period;
+    const app = $('series').value;
+    $('series').replaceChildren(new Option(t('Selección actual','Current selection'),''),
+      ...rows.map(a=>new Option(a.app,a.app)));
+    if (rows.some(a=>a.app===app)) $('series').value = app;
+    drawTrend();
+  }
+  $('scope').onchange = () => { if (report) insights(); };
+  $('series').onchange = $('period').onchange = drawTrend;
+
+  function commitList(app,container) {
+    const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
+    const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
+    container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
+      `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}</small>${esc(c.subject)}</li>`
+    ).join('')+'</ul>';
+  }
+
+  function releaseNotes(apps) {
+    const lines = ['# '+t('Borrador de notas de publicación','Draft release notes'), '',
+      t('Revisa la clasificación y la versión antes de publicar.','Review classification and version before publishing.'),''];
+    const literal = text => String(text).replace(/[\\`*_{}\[\]()<>#+.!|~@-]/g,'\\$&');
+    for (const app of apps) {
+      if (!app.total) continue;
+      lines.push('## '+literal(app.app)+' · '+literal(app.since)+' → '+(app.suggested_version ||
+        t('Por revisar','Review required')), '');
+      if (!app.commits?.length) lines.push(t('Detalle pendiente','Details pending'),'');
+      for (const [key,title] of Object.entries(kinds())) {
+        const changes = (app.commits || []).filter(c=>c.kind===key);
+        if (!changes.length) continue;
+        lines.push('### '+title,'');
+        for (const c of changes) {
+          const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
+          lines.push(`- ${literal(c.subject)} ([${c.sha.slice(0,8)}](${url}))`);
+        }
+        lines.push('');
+      }
+    }
+    return lines.join('\n');
+  }
+
   function render() {
     if (!report) return;
     const limits = ['low','mid','high'].map(id => Number($(id).value));
@@ -641,7 +848,8 @@ __ROBOTS_META__
     $('json').disabled = false;
     $('warnings').textContent = report.apps.filter(a=>a.stale_tag).map(a=>
       `${a.app} · ${a.latest_tag} ${t('fuera de','outside')} ${a.branch} · ${t('desde','since')} ${a.since}`).join(' · ');
-    $('rows').innerHTML = rows.map(a => {
+    insights();
+    $('rows').innerHTML = rows.map((a,index) => {
       const repo = 'https://github.com/CyberGems/'+encodeURIComponent(a.app);
       const link = (path,label) => `<a href="${repo}/${path}" target="_blank" rel="noopener">${esc(label)}</a>`;
       const branch = a.branch.split('/').map(encodeURIComponent).join('/');
@@ -649,18 +857,39 @@ __ROBOTS_META__
       const level = priority(a);
       const bar = [a.user,a.internal,a.noise].map((n,i) =>
         `<i class="${'uin'[i]}" style="width:${100*n/(a.total || 1)}%"></i>`).join('');
+      const suggestion = a.suggested_version
+        ? t('Sugerida','Suggested')+' · '+esc(a.suggested_version)
+        : a.total ? t('Revisión manual','Manual review') : '';
+      const detail = a.commits?.length ? `<button class="secondary" aria-controls="detail-${index}"
+        aria-expanded="${openApps.has(a.app)}" data-index="${index}">${t('Cambios','Changes')} · ${a.total}</button>` : '';
       const cells = [
         `<img width="22" height="22" alt="" src="${icons[a.app.toLowerCase()] || 'icons/'+encodeURIComponent(a.app.toLowerCase())+'.png'}">${link('',a.app)}`,
         `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>`,
         esc(a.branch),
-        a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'),
+        (a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'))+
+          `<span class="suggestion">${suggestion}</span>`,
         `${t('Versión','Version')} · ${a.tag_days ?? '—'} d<br>${t('Primer cambio','First change')} · ${a.oldest_days ?? '—'} d`,
         link(a.has_tag ? 'compare/'+tag+'...'+branch : 'commits/'+branch,a.total)+`<div class="bar" aria-hidden="true">${bar}</div>`,
         a.user,a.internal,a.noise,esc(a.range),
-        link('commits/'+branch,t('Historial','History'))+' · '+link('releases',t('Versiones','Releases'))
+        link('commits/'+branch,t('Historial','History'))+' · '+link('releases',t('Versiones','Releases'))+'<br>'+detail
       ];
-      return '<tr>'+cells.map((cell,i)=>`<td data-label="${labels()[i]}" class="${i>=5 && i<=8?'num':''}">${cell}</td>`).join('')+'</tr>';
+      return '<tr>'+cells.map((cell,i)=>`<td data-label="${labels()[i]}" class="${i>=5 && i<=8?'num':''}">${cell}</td>`).join('')+'</tr>'+
+        (detail ? `<tr class="expanded" hidden id="detail-${index}"><td colspan="11"></td></tr>` : '');
     }).join('') || `<tr><td colspan="11">${t('Sin resultados con estos filtros','No matches for these filters')}</td></tr>`;
+    for (const button of $('rows').querySelectorAll('button[data-index]')) {
+      const app = rows[button.dataset.index];
+      const panel = $(button.getAttribute('aria-controls'));
+      const toggle = expanded => {
+        button.setAttribute('aria-expanded',String(expanded));
+        panel.hidden = !expanded;
+        if (expanded) {
+          openApps.add(app.app);
+          if (!panel.firstChild.children.length) commitList(app,panel.firstChild);
+        } else openApps.delete(app.app);
+      };
+      button.onclick = () => toggle(panel.hidden);
+      if (openApps.has(app.app)) toggle(true);
+    }
   }
   headers.forEach(h => {
     const button = document.createElement('button');
@@ -713,16 +942,25 @@ __ROBOTS_META__
     }
   });
 
-  $('json').addEventListener('click', () => {
+  function download(markdown) {
     if (!report) return;
-    const blob = new Blob([JSON.stringify($('scope').value === 'all' ? report : {...report,apps:rows}, null, 2)], {type: 'application/json'});
+    const all = $('scope').value === 'all';
+    const apps = all ? report.apps : rows;
+    const names = new Set(apps.map(a=>a.app));
+    const history = (report.history || []).map(point => ({
+      at:point.at, totals:Object.fromEntries(Object.entries(point.totals).filter(([name])=>names.has(name)))
+    }));
+    const content = markdown ? releaseNotes(apps) : JSON.stringify({...report,apps,history},null,2);
+    const blob = new Blob([content], {type:markdown?'text/markdown;charset=utf-8':'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cybergems-release-backlog.json';
+    a.download = markdown ? 'cybergems-release-notes.md' : 'cybergems-release-backlog.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+  }
+  $('json').onclick = () => download(false);
+  $('markdown').onclick = () => download(true);
 
   if (webMode) {
     loadWebData().catch((err) => {
