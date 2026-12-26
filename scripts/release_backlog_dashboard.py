@@ -46,9 +46,10 @@ EXCLUDED_DIRS = {
 WIKI_SUFFIX = ".wiki"
 
 
-def git(repo: Path, *args: str, check: bool = True) -> str:
+def git(repo: Path, *args: str, check: bool = True, stdin_text: str | None = None) -> str:
     result = subprocess.run(
         ["git", "-C", str(repo), *args],
+        input=stdin_text,
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -182,6 +183,127 @@ def changed_paths(repo: Path, revision: str) -> dict[str, list[str]]:
     return {sha: names.strip().splitlines() for sha, names in zip(parts[1::2], parts[2::2])}
 
 
+def product_delta(patch: str) -> tuple[str, str, str]:
+    """Separate live code from assertions and translations. Never serialize patch text."""
+    added, removed, checks = [], [], []
+    group = ""
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            group = ""
+        elif line.startswith(("+++ b/", "--- a/")):
+            path = line[6:]
+            group = file_group(path)
+            if path.lower().endswith((".json", ".po", ".resx")):
+                group = "resources"
+        elif line.startswith(("+", "-")) and not line.startswith(("+++", "---")):
+            text = line[1:].strip()
+            if not text or text.startswith(("//", "/*", "*", "# ")) or len(text) > 500:
+                continue
+            if group == "product":
+                (added if line[0] == "+" else removed).append(text)
+            elif group == "tests" and line[0] == "+":
+                checks.append(text)
+    return "\n".join(added), "\n".join(removed), "\n".join(checks)
+
+
+def refine_change(commit: dict, patch: str) -> None:
+    """Combine a message with added or removed behavior and supporting checks."""
+    subject = commit["subject"].lower()
+    added, removed, checks = product_delta(patch)
+    kind = commit["kind"]
+    if kind == "breaking":
+        commit["reason"] = "contract"
+        return
+    if kind == "security" or (re.search(r"\b(?:updates?|downloads?|installer)\b", subject)
+                              and re.search(r"(?:Verify|Valid|Check)(?:Sha256|Signature|Digest)", added, re.I)
+                              and re.search(r"throw |return false|asset = null", added)):
+        commit.update(kind="security", impact="user", reason="security")
+        return
+    # Explicit fixes with a matching transition and rendering assertions can
+    # be classified. Keep the visual check in the release checklist.
+    if (re.search(r"\bfix (?:maximize|restore|resize|window) flicker\b", subject)
+            and re.search(r"WindowState\s*=|showMaximized|setWindowState", added)
+            and re.search(r"CompositedTransition|DoubleBuffered|SetRedraw", added, re.I)
+            and re.search(r"GetPixel|centerPixel|RenderCleanly", checks, re.I)):
+        commit.update(kind="fix", impact="user", topic="rendering", verify="render")
+        return
+    if re.search(r"\b(?:redraw|composited|repaint|flicker|rendering)\b|wm_setredraw|ws_ex_composited", subject):
+        if re.search(r"SetRedraw|Composited|InvalidateRect|DwmWindow|WM_PAINT|setUpdatesEnabled", added+removed, re.I):
+            commit.update(kind="other", impact="user", reason="render")
+            return
+    if not added or re.match(r"^(?:feat|feature|fix|bugfix|hotfix|revert)(?:\([^)]*\))?:", subject):
+        return
+    if (re.search(r"\b(?:persist|remember|save)\b.*\b(?:preferences?|options?|settings?|choices?)\b", subject)
+            and re.search(r"(?:settings|preferences|config)\.\w+\s*=(?!=)|localStorage\.setItem", added, re.I)
+            and re.search(r"persist|roundtrip|reload|restore|remember", checks, re.I)):
+        commit.update(kind="feature", impact="user", topic="preferences")
+        return
+    if (re.search(r"\b(?:diagnostics?|tray|flyouts?|help|support)\b", subject)
+            and re.search(r"copy\w*diagnostic|diagnostic\w*copy", added, re.I)
+            and re.search(r"Clipboard|SetText|writeText", added)):
+        commit.update(kind="feature", impact="user", topic="diagnostics")
+        return
+    if (re.search(r"\b(?:keyboard|flyouts?|tray|navigation|hotkeys?)\b", subject)
+            and re.search(r"Keys\.(Down|Up|Left|Right)|ArrowDown|ArrowUp|Key_Down", added)
+            and re.search(r"KeyboardNavigation|HandleKeyDown|ArrowDown|Keys\.Down", checks)):
+        commit.update(kind="feature", impact="user", topic="keyboard")
+        return
+    if (re.search(r"contrast|readable|luminance|white ink", subject)
+            and re.search(r"luminance|ContrastRatio", added, re.I) and "4.5" in added):
+        commit.update(kind="fix", impact="user", topic="accessibility")
+        return
+    if (re.search(r"AccessibleName\s*=|aria-label=|AutomationProperties.Name=", added)
+            and re.search(r"AccessibleName|aria-label|AccessibleTitle", checks)
+            and re.search(r"identify|accessible|screen reader|wordmark", subject)):
+        commit.update(kind="fix", impact="user", topic="accessibility")
+        return
+    if (re.search(r"shorten|truncat|clipp|overflow|fit .*label", subject)
+            and re.search(r"Math\.Min\(\w*[Ww]idth|Math\.min\(\w*[Ww]idth|max-width:|MaxWidth\s*=", added)):
+        commit.update(kind="fix", impact="user", topic="layout")
+        return
+    if kind not in ("other", "feature"):
+        return
+    # Existing controls moved or restyled do not establish a new capability.
+    if re.search(r"search", removed, re.I) and re.search(r"search", added, re.I) and re.search(
+            r"align|move|reposition|restyle|redesign", subject):
+        commit.update(kind="improvement", impact="user", topic="settings")
+    elif (re.search(r"update checks?|check for updates", subject)
+          and re.search(r"autoCheckUpdates|checkForUpdatesAsync", added, re.I)
+          and re.search(r"UpdateService|CheckForUpdates|MessageBox", removed, re.I)):
+        commit.update(kind="improvement", impact="user", topic="updates")
+    elif re.search(r"key[- ](?:hint|cap)|shortcut badge", subject) and re.search(
+            r"KeyLabel\s*=|KeyHintButton|<kbd>", added) and re.search(r"Keys\.(Space|Enter)|AccessibleName", checks):
+        commit.update(kind="improvement", impact="user", topic="accessibility")
+    elif re.search(r"text scale|font sizes?|typography", subject) and "Font" in added and "Font" in removed:
+        commit.update(kind="improvement", impact="user", topic="settings" if "settings" in subject else "layout")
+    elif re.search(r"dim dialogs|modal backdrop|onboarding", subject) and re.search(
+            r"Backdrop\.ShowDialog|Opacity = Theme|backdrop-filter", added):
+        commit.update(kind="improvement", impact="user", topic="dialogs")
+    elif re.match(r"^(?:move|relocate|rename|restyle|redesign|polish|align|compact|modernize)\b", subject) and re.search(
+            r"\b(?:settings|dialogs?|onboarding|toolbar|menu|guide|language|shortcuts?)\b", subject
+    ) and re.search(r"(?:Bounds|Padding|Margin|Font|Text|Location|Style)\s*=|(?:padding|margin|font-size):", added):
+        commit.update(kind="improvement", impact="user", topic="layout")
+
+
+def enrich_commits(repo: Path, commits: list[dict]) -> None:
+    """Batch product patches, including tests, without publishing code or commit bodies."""
+    candidates = {c["sha"]: c for c in commits if c["kind"] not in ("maintenance", "docs", "tests")}
+    if not candidates:
+        return
+    patches = git(repo, "log", "--no-walk=unsorted", "--stdin", "--format=%x00%H%x00",
+                  "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", "-p", "--",
+                  "*.cs", "*.xaml", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
+                  "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1",
+                  stdin_text="\n".join(candidates)+"\n")
+    parts = patches.split("\0")
+    for sha, patch in zip(parts[1::2], parts[2::2]):
+        refine_change(candidates[sha], patch)
+    for commit in candidates.values():
+        commit["review"] = commit["kind"] in ("breaking", "other", "security")
+        if commit["review"] and "reason" not in commit:
+            commit["reason"] = {"breaking": "contract", "security": "security"}.get(commit["kind"], "ambiguous")
+
+
 def suggest_version(tag: str, commits: list[dict], stale: bool) -> str | None:
     """Only propose a stable successor for an unambiguous release base."""
     match = re.fullmatch(r"(v?)(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[\w.-]+)?", tag)
@@ -196,7 +318,7 @@ def suggest_version(tag: str, commits: list[dict], stale: bool) -> str | None:
             minor, patch = minor + 1, 0
     elif "feature" in kinds:
         minor, patch = minor + 1, 0
-    elif kinds & {"fix", "security"}:
+    elif kinds & {"fix", "security", "improvement"}:
         patch += 1
     else:
         return None
@@ -281,6 +403,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
             "sha": sha, "date": day, "subject": subject,
             "impact": impact, "kind": kind, "review": kind in ("other", "security", "breaking"),
         })
+    enrich_commits(repo, commits)
     dates = [commit["date"] for commit in commits]
     impacts = [commit["impact"] for commit in commits]
     counts = {key: impacts.count(key) for key in ("user", "internal", "noise")}
@@ -798,6 +921,7 @@ __ROBOTS_META__
   const kinds = () => ({
     breaking:t('Incompatibilidades','Breaking changes'),
     feature:t('Funciones nuevas','Features'),
+    improvement:t('Mejoras','Improvements'),
     fix:t('Correcciones','Fixes'),
     security:t('Seguridad','Security'),
     tests:t('Pruebas y validación','Tests and validation'),
@@ -854,8 +978,8 @@ __ROBOTS_META__
     const scope = $('scope').value === 'all' ? report.apps : rows;
     $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
     $('policy').textContent = t(
-      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección o un cambio de seguridad sube el parche. Revisa los cambios antes de publicar.',
-      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes and security changes bump patch. Review before publishing.');
+      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y las mejoras, correcciones y cambios de seguridad suben el parche. Revisa los cambios antes de publicar.',
+      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes, improvements and security changes bump patch. Review before publishing.');
 
     $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
     $('period').setAttribute('aria-label',t('Intervalo','Period'));
@@ -871,13 +995,31 @@ __ROBOTS_META__
   $('public-only').onchange = $('scope').onchange = () => { if (report) insights(); };
   $('series').onchange = $('period').onchange = drawTrend;
 
+  const reviewHints = () => ({
+    render:t('Comprobar visualmente la restauración y el redibujado.','Visually verify window restoration and repainting.'),
+    security:t('Verificar el flujo de seguridad antes de publicar y probar los paquetes afectados.','Verify the security flow and test affected packages before release.'),
+    contract:t('Confirmar compatibilidad y documentar la migración.','Confirm compatibility and document migration.'),
+    ambiguous:t('Confirmar el efecto para el usuario en el diff.','Check the diff for user impact.')
+  });
+  const topics = () => ({
+    preferences:t('Preferencias guardadas','Saved preferences'),
+    rendering:t('Representación de ventanas','Window rendering'),
+    diagnostics:t('Copia de diagnósticos','Copying diagnostics'),
+    keyboard:t('Navegación por teclado','Keyboard navigation'),
+    accessibility:t('Accesibilidad','Accessibility'),
+    settings:t('Ajustes','Settings'),
+    updates:t('Actualizaciones','Updates'),
+    layout:t('Diseño','Layout'),
+    dialogs:t('Diálogos','Dialogs')
+  });
+
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
     const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
     ).join('')+'</ul>';
     if (pending.size) {
       const filter = document.createElement('button');
@@ -912,9 +1054,22 @@ __ROBOTS_META__
         const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
         if (!changes.length) continue;
         lines.push('### '+title,'');
+        const groups = new Map();
         for (const c of changes) {
-          const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
-          lines.push(`- ${literal(c.subject)} ([${c.sha.slice(0,8)}](${url}))`);
+          const group = c.topic || c.sha;
+          if (!groups.has(group)) groups.set(group,[]);
+          groups.get(group).push(c);
+        }
+        for (const group of groups.values()) {
+          const links = group.map(c=>{
+            const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
+            return `[${c.sha.slice(0,8)}](${url})`;
+          });
+          const topic = group.length>1 ? '**'+topics()[group[0].topic]+'** · ' : '';
+          lines.push('- '+topic+group.map(c=>literal(c.subject)).join(' · ')+' ('+links.join(', ')+')');
+          for (const c of group) {
+            if (c.reason || c.verify) lines.push('  - '+reviewHints()[c.reason || c.verify]);
+          }
         }
         lines.push('');
       }
@@ -986,7 +1141,7 @@ __ROBOTS_META__
         ? `<small class="comparison">${link(comparison,a.github_total+t(' en GitHub',' on GitHub'))}<br>${a.merges} ${t('fusiones','merges')}</small>`
         : `<small class="comparison">${link(comparison,'GitHub')}</small>`;
       const changes = a.commits || [];
-      const driver = a.suggested_version && ['breaking','feature','security','fix'].find(key =>
+      const driver = a.suggested_version && ['breaking','feature','security','fix','improvement'].find(key =>
         changes.some(c=>c.kind===key && c.impact==='user'));
       const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
       const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;

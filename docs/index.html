@@ -316,6 +316,7 @@
   const kinds = () => ({
     breaking:t('Incompatibilidades','Breaking changes'),
     feature:t('Funciones nuevas','Features'),
+    improvement:t('Mejoras','Improvements'),
     fix:t('Correcciones','Fixes'),
     security:t('Seguridad','Security'),
     tests:t('Pruebas y validación','Tests and validation'),
@@ -372,8 +373,8 @@
     const scope = $('scope').value === 'all' ? report.apps : rows;
     $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
     $('policy').textContent = t(
-      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección o un cambio de seguridad sube el parche. Revisa los cambios antes de publicar.',
-      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes and security changes bump patch. Review before publishing.');
+      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y las mejoras, correcciones y cambios de seguridad suben el parche. Revisa los cambios antes de publicar.',
+      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes, improvements and security changes bump patch. Review before publishing.');
 
     $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
     $('period').setAttribute('aria-label',t('Intervalo','Period'));
@@ -389,13 +390,31 @@
   $('public-only').onchange = $('scope').onchange = () => { if (report) insights(); };
   $('series').onchange = $('period').onchange = drawTrend;
 
+  const reviewHints = () => ({
+    render:t('Comprobar visualmente la restauración y el redibujado.','Visually verify window restoration and repainting.'),
+    security:t('Verificar el flujo de seguridad antes de publicar y probar los paquetes afectados.','Verify the security flow and test affected packages before release.'),
+    contract:t('Confirmar compatibilidad y documentar la migración.','Confirm compatibility and document migration.'),
+    ambiguous:t('Confirmar el efecto para el usuario en el diff.','Check the diff for user impact.')
+  });
+  const topics = () => ({
+    preferences:t('Preferencias guardadas','Saved preferences'),
+    rendering:t('Representación de ventanas','Window rendering'),
+    diagnostics:t('Copia de diagnósticos','Copying diagnostics'),
+    keyboard:t('Navegación por teclado','Keyboard navigation'),
+    accessibility:t('Accesibilidad','Accessibility'),
+    settings:t('Ajustes','Settings'),
+    updates:t('Actualizaciones','Updates'),
+    layout:t('Diseño','Layout'),
+    dialogs:t('Diálogos','Dialogs')
+  });
+
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
     const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
     ).join('')+'</ul>';
     if (pending.size) {
       const filter = document.createElement('button');
@@ -430,9 +449,22 @@
         const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
         if (!changes.length) continue;
         lines.push('### '+title,'');
+        const groups = new Map();
         for (const c of changes) {
-          const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
-          lines.push(`- ${literal(c.subject)} ([${c.sha.slice(0,8)}](${url}))`);
+          const group = c.topic || c.sha;
+          if (!groups.has(group)) groups.set(group,[]);
+          groups.get(group).push(c);
+        }
+        for (const group of groups.values()) {
+          const links = group.map(c=>{
+            const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
+            return `[${c.sha.slice(0,8)}](${url})`;
+          });
+          const topic = group.length>1 ? '**'+topics()[group[0].topic]+'** · ' : '';
+          lines.push('- '+topic+group.map(c=>literal(c.subject)).join(' · ')+' ('+links.join(', ')+')');
+          for (const c of group) {
+            if (c.reason || c.verify) lines.push('  - '+reviewHints()[c.reason || c.verify]);
+          }
         }
         lines.push('');
       }
@@ -504,7 +536,7 @@
         ? `<small class="comparison">${link(comparison,a.github_total+t(' en GitHub',' on GitHub'))}<br>${a.merges} ${t('fusiones','merges')}</small>`
         : `<small class="comparison">${link(comparison,'GitHub')}</small>`;
       const changes = a.commits || [];
-      const driver = a.suggested_version && ['breaking','feature','security','fix'].find(key =>
+      const driver = a.suggested_version && ['breaking','feature','security','fix','improvement'].find(key =>
         changes.some(c=>c.kind===key && c.impact==='user'));
       const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
       const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;
