@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T20:04:18+00:00",
+  "generated_at": "2026-12-26T20:15:59+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -13,6 +13,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 62,
+      "merges": 56,
+      "github_total": 118,
       "commits": [
         {
           "sha": "5d272b63ebeaf0b8878c763561e7de916aa57144",
@@ -26,7 +28,7 @@
           "date": "2026-12-26",
           "subject": "Wire localized tooltips for merge dialog row action icons",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "4ceb03aa14d5bc47ea294a3a588f0b809f896650",
@@ -47,7 +49,7 @@
           "date": "2026-12-26",
           "subject": "Toggle overflow and More menus on repeat click, fix non-tray menu width, and add .gitattributes",
           "impact": "user",
-          "kind": "other"
+          "kind": "fix"
         },
         {
           "sha": "f30dff956f3f2fcc60b4be7d74501d03669d9c5f",
@@ -74,8 +76,8 @@
           "sha": "5d956301cc3624ffde420096b25aa964e521b62b",
           "date": "2026-12-26",
           "subject": "Upgrade toolbar icons, center search flyout, add dynamic plus, and polish chrome",
-          "impact": "internal",
-          "kind": "other"
+          "impact": "user",
+          "kind": "feature"
         },
         {
           "sha": "290dcc137f837511e80b334e815e3c10a2485400",
@@ -103,7 +105,7 @@
           "date": "2026-12-25",
           "subject": "Redesign Settings dialog and standardize titlebar with suite",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "8f0745ee03cf27e4885cf554504bb618588d5406",
@@ -131,14 +133,14 @@
           "date": "2026-12-25",
           "subject": "Sync modal backdrop, fix maximize flicker, polish modals and update probes",
           "impact": "user",
-          "kind": "other"
+          "kind": "fix"
         },
         {
           "sha": "8c077c45f7f717c28fc313163e974d75379f2a26",
           "date": "2026-12-25",
           "subject": "Redesign About dialog, fix minimized restore, left-align tray branding",
           "impact": "user",
-          "kind": "other"
+          "kind": "fix"
         },
         {
           "sha": "5e9b243b8883bae32ffdca70154449cf251c716b",
@@ -187,7 +189,7 @@
           "date": "2026-12-23",
           "subject": "Show the real CyberGems logo in the tray suite header",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "05c59b95554c535cb1070a62e022d3ceaf784c73",
@@ -450,8 +452,8 @@
         }
       ],
       "suggested_version": "v0.5.0",
-      "user": 48,
-      "internal": 4,
+      "user": 49,
+      "internal": 3,
       "noise": 10,
       "tag_date": "2026-12-09",
       "tag_days": 17,
@@ -468,6 +470,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 46,
+      "merges": 43,
+      "github_total": 89,
       "commits": [
         {
           "sha": "a9c7a15122463e973c9f93780fff061f1b3e9919",
@@ -586,7 +590,7 @@
           "date": "2026-12-23",
           "subject": "Keep tray pin animation icon synced with flyout and add E2E layout coverage",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "5e6629dd2bddcd0ec59a7c4b374ae5917b4b1b2f",
@@ -811,6 +815,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 45,
+      "merges": 39,
+      "github_total": 84,
       "commits": [
         {
           "sha": "a46a1446b0fa0cad3241cae8a78289f663ee1e97",
@@ -859,14 +865,14 @@
           "date": "2026-12-26",
           "subject": "Extend the Help E2E matrix to themes",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "860aa5e77a102c9882abeb1e11d9bb48c06dfcb3",
           "date": "2026-12-25",
           "subject": "Improve settings search indexing and shortcut recording feedback",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "24d9eb67e88d819242f15f3dde38f22714fd7c11",
@@ -1062,7 +1068,7 @@
           "date": "2026-12-18",
           "subject": "Expand CyberBot dialogue and pace drag, teleport and idle reactions",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "7f8c2cfa6841225bc2001cf8adcde384453464b3",
@@ -1147,13 +1153,15 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 44,
+      "merges": 35,
+      "github_total": 79,
       "commits": [
         {
           "sha": "058a7e401ab6f07b67266dac7232ed8d9f6822f5",
           "date": "2026-12-25",
           "subject": "Extend compact header sweep to narrowing and DPI scales",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "48bc333b28c05cda80de6c7b23753239d07eb7b6",
@@ -1476,6 +1484,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 41,
+      "merges": 40,
+      "github_total": 81,
       "commits": [
         {
           "sha": "1c5ecf6624b0a91368d2552f2b18cc6723b4c79b",
@@ -1784,6 +1794,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 40,
+      "merges": 38,
+      "github_total": 78,
       "commits": [
         {
           "sha": "84b6e5b1076c52b63d5ef887df8df635d08ba055",
@@ -1944,7 +1956,7 @@
           "date": "2026-12-25",
           "subject": "Clean unused code and enable TypeScript unused checks",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "9a2a88e2e64de038a33602775c0d306707450047",
@@ -2085,13 +2097,15 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 39,
+      "merges": 38,
+      "github_total": 77,
       "commits": [
         {
           "sha": "446bb96a087e42353f726402c2711d17da5df8f6",
           "date": "2026-12-25",
           "subject": "Extend the Help E2E matrix to all themes and languages",
           "impact": "user",
-          "kind": "other"
+          "kind": "feature"
         },
         {
           "sha": "c5559eb1b3cd3d4c5d6ded4d8407b84a9ee70321",
@@ -2379,6 +2393,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 37,
+      "merges": 26,
+      "github_total": 63,
       "commits": [
         {
           "sha": "083abd67ce917dc95c83d8d7c6209b8635fcf309",
@@ -2659,6 +2675,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 35,
+      "merges": 32,
+      "github_total": 67,
       "commits": [
         {
           "sha": "4d4cb2f0494f87e618337e5800dbf69c6b4d4eab",
@@ -2925,6 +2943,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 31,
+      "merges": 27,
+      "github_total": 58,
       "commits": [
         {
           "sha": "46a1d9c4018777b93840cb3c5624ebd30aa1594a",
@@ -3163,6 +3183,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 28,
+      "merges": 21,
+      "github_total": 49,
       "commits": [
         {
           "sha": "ce002f7e73cdb5198ee7ba0cee33ecd1e1e1bae7",
@@ -3380,6 +3402,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 25,
+      "merges": 25,
+      "github_total": 50,
       "commits": [
         {
           "sha": "a63d66ddf168870cff4aa5e3eb8b53b5ff6c4f92",
@@ -3576,6 +3600,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 24,
+      "merges": 21,
+      "github_total": 45,
       "commits": [
         {
           "sha": "fd9a99557a6a4f3b1a3046b6e4577e1b1495fe36",
@@ -3765,6 +3791,8 @@
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 1,
+      "merges": 1,
+      "github_total": 2,
       "commits": [
         {
           "sha": "4d56c80219f0e47355836f98d2bc86cbe5194206",
@@ -4738,6 +4766,25 @@
     },
     {
       "at": "2026-12-26T20:04:18+00:00",
+      "totals": {
+        "CyberPDF": 62,
+        "CyberNotes": 46,
+        "CyberLauncher": 45,
+        "CyberManager": 44,
+        "CyberFeeds": 41,
+        "CyberFiles": 40,
+        "CyberGo": 39,
+        "CyberClock": 37,
+        "CyberPaste": 35,
+        "CyberViewer": 31,
+        "CyberWords": 28,
+        "CyberTray": 25,
+        "CyberWall": 24,
+        "CyberSnap": 1
+      }
+    },
+    {
+      "at": "2026-12-26T20:15:59+00:00",
       "totals": {
         "CyberPDF": 62,
         "CyberNotes": 46,
