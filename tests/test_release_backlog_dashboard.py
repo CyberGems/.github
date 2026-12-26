@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 import tempfile
@@ -58,6 +59,51 @@ class AppReposTest(unittest.TestCase):
         self.assertEqual(seen, ["CyberClock"])
         self.assertEqual([app["app"] for app in report["apps"]], ["CyberClock"])
         self.assertEqual(report["errors"], [])
+
+
+class InsightsTest(unittest.TestCase):
+    def test_semver_precedence_and_review_cases(self) -> None:
+        dashboard = release_backlog_dashboard
+        changes = [{"kind": dashboard.change_kind("fix(ui): handle focus")}]
+        self.assertEqual(dashboard.suggest_version("v1.2.3", changes, False), "v1.2.4")
+        changes.append({"kind": dashboard.change_kind("Add keyboard controls")})
+        self.assertEqual(dashboard.suggest_version("v1.2.3", changes, False), "v1.3.0")
+        changes.append({"kind": dashboard.change_kind("refactor(api)!: remove old format")})
+        self.assertEqual(dashboard.suggest_version("v1.2.3", changes, False), "v2.0.0")
+        self.assertEqual(dashboard.suggest_version("0.2.3", changes, False), "0.3.0")
+        self.assertIsNone(dashboard.suggest_version("v1.2.3", changes, True))
+        self.assertIsNone(dashboard.suggest_version("v1.2.3-rc.1", changes, False))
+        self.assertIsNone(dashboard.suggest_version("", changes, False))
+        self.assertIsNone(dashboard.suggest_version("v1.2.3", [{"kind": "other"}], False))
+        self.assertEqual(dashboard.change_kind("fix: change API", True), "breaking")
+
+    def test_commit_details_exclude_bodies_and_detect_breaking_changes(self) -> None:
+        log = ("abc\t2026-12-02\tfix: adjust format\t\tfix: adjust format\n\nBREAKING CHANGE: private body\x00"
+               "def\t2026-12-01\tfeat: add export\t\tfeat: add export\x00")
+        dashboard = release_backlog_dashboard
+        with mock.patch.object(dashboard, "default_branch", return_value="main"), mock.patch.object(
+            dashboard, "git", side_effect=["v1.0.0", "", log, "2026-11-30"]
+        ):
+            app = dashboard.collect_app(pathlib.Path("CyberClock"), False)
+        self.assertEqual(app["suggested_version"], "v2.0.0")
+        self.assertEqual(app["range"], "2026-12-01 - 2026-12-02")
+        self.assertEqual([c["kind"] for c in app["commits"]], ["breaking", "feature"])
+        self.assertNotIn("private body", json.dumps(app))
+
+    def test_published_history_deduplicates_and_expires_samples(self) -> None:
+        dashboard = release_backlog_dashboard
+        with tempfile.TemporaryDirectory() as folder:
+            output = pathlib.Path(folder) / "data.json"
+            report = {"apps": [{"app": "CyberClock", "total": 3}], "errors": [], "fetched": False}
+            for day, total in [("2025-01-01", 5), ("2026-01-01", 3), ("2026-01-02", 1), ("2026-01-03", 1)]:
+                fresh = dict(report, generated_at=day+"T00:00:00+00:00", apps=[{"app": "CyberClock", "total": total}])
+                dashboard.publish_report(fresh, output)
+            saved = json.loads(output.read_text())
+            self.assertEqual([p["totals"]["CyberClock"] for p in saved["history"]], [3, 1])
+            self.assertEqual(saved["generated_at"], "2026-01-02T00:00:00+00:00")
+            with self.assertRaises(RuntimeError):
+                dashboard.publish_report(dict(report, errors=["missing"]), output)
+            self.assertEqual(json.loads(output.read_text()), saved)
 
 
 if __name__ == "__main__":
