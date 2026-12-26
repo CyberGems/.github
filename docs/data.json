@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T21:00:34+00:00",
+  "generated_at": "2026-12-26T21:53:34+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,34 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 63,
-      "merges": 57,
-      "github_total": 120,
+      "total": 66,
+      "merges": 60,
+      "github_total": 126,
       "commits": [
+        {
+          "sha": "8b37d626c1e896c49b2a5fcfa25c55bce99e8b87",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "6ddc71e304df9b6f729a2d5281b73be963492e02",
+          "date": "2026-12-26",
+          "subject": "Fix SettingsDialog scroll trail, extend smooth scroll, and label unsaved tabs",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "184f25d97982a8c6e72fe4ccf333c85c84fa1247",
+          "date": "2026-12-26",
+          "subject": "Add smooth scrolling, unsaved merge tab dot, and merge empty-state action",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "64496455d8a475f205fc3e7a35c2ce5d95c6496e",
           "date": "2026-12-26",
@@ -542,9 +566,9 @@
       "suggested_version": "v0.5.0",
       "review_count": 2,
       "security_count": 1,
-      "user": 44,
+      "user": 46,
       "internal": 1,
-      "noise": 18,
+      "noise": 19,
       "tag_date": "2026-12-09",
       "tag_days": 17,
       "oldest_days": 15,
@@ -559,10 +583,18 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 47,
-      "merges": 44,
-      "github_total": 91,
+      "total": 48,
+      "merges": 45,
+      "github_total": 93,
       "commits": [
+        {
+          "sha": "3731fa8c4b27f74124f842c4bdf6e769d0c0eac0",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "0e0c912cdb94c815b1d376c7a6f0222fbdd26c99",
           "date": "2026-12-26",
@@ -978,7 +1010,7 @@
       "security_count": 0,
       "user": 38,
       "internal": 1,
-      "noise": 8,
+      "noise": 9,
       "tag_date": "2026-12-17",
       "tag_days": 9,
       "oldest_days": 9,
@@ -1404,10 +1436,18 @@
       "latest_tag": "v1.13.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 44,
-      "merges": 35,
-      "github_total": 79,
+      "total": 45,
+      "merges": 36,
+      "github_total": 81,
       "commits": [
+        {
+          "sha": "bd511a5aecd009ed3b548dbe9f6037cefef9c2f6",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "058a7e401ab6f07b67266dac7232ed8d9f6822f5",
           "date": "2026-12-25",
@@ -1789,11 +1829,11 @@
       "security_count": 0,
       "user": 33,
       "internal": 3,
-      "noise": 8,
+      "noise": 9,
       "tag_date": "2026-12-20",
       "tag_days": 6,
       "oldest_days": 6,
-      "range": "2026-12-20 - 2026-12-25"
+      "range": "2026-12-20 - 2026-12-26"
     },
     {
       "app": "CyberFeeds",
@@ -1804,10 +1844,18 @@
       "latest_tag": "v1.35.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 41,
-      "merges": 40,
-      "github_total": 81,
+      "total": 42,
+      "merges": 41,
+      "github_total": 83,
       "commits": [
+        {
+          "sha": "a07cb783af8939ea9af9c99affdb74416a233561",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "1c5ecf6624b0a91368d2552f2b18cc6723b4c79b",
           "date": "2026-12-26",
@@ -2166,7 +2214,7 @@
       "security_count": 0,
       "user": 30,
       "internal": 4,
-      "noise": 7,
+      "noise": 8,
       "tag_date": "2026-12-13",
       "tag_days": 13,
       "oldest_days": 13,
@@ -2181,10 +2229,18 @@
       "latest_tag": "v0.15.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 40,
-      "merges": 38,
-      "github_total": 78,
+      "total": 41,
+      "merges": 39,
+      "github_total": 80,
       "commits": [
+        {
+          "sha": "3cef286ca1555f604153766ba2742034be6ac553",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "84b6e5b1076c52b63d5ef887df8df635d08ba055",
           "date": "2026-12-26",
@@ -2531,7 +2587,7 @@
       "security_count": 0,
       "user": 27,
       "internal": 1,
-      "noise": 12,
+      "noise": 13,
       "tag_date": "2026-12-23",
       "tag_days": 3,
       "oldest_days": 3,
@@ -2909,10 +2965,18 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 37,
-      "merges": 26,
-      "github_total": 63,
+      "total": 38,
+      "merges": 27,
+      "github_total": 65,
       "commits": [
+        {
+          "sha": "7f3e19cf69338a22d26e480a4bd86ddbf621c5e1",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "083abd67ce917dc95c83d8d7c6209b8635fcf309",
           "date": "2026-12-26",
@@ -3245,7 +3309,7 @@
       "security_count": 1,
       "user": 30,
       "internal": 1,
-      "noise": 6,
+      "noise": 7,
       "tag_date": "2026-12-20",
       "tag_days": 6,
       "oldest_days": 6,
@@ -3260,10 +3324,19 @@
       "latest_tag": "v1.36.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 35,
-      "merges": 32,
-      "github_total": 67,
+      "total": 36,
+      "merges": 33,
+      "github_total": 69,
       "commits": [
+        {
+          "sha": "6ff03a3952c84a44ba101957c62203f9ec63ed5a",
+          "date": "2026-12-26",
+          "subject": "Unify the settings panel layout and enforce a minimum window size",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "4d4cb2f0494f87e618337e5800dbf69c6b4d4eab",
           "date": "2026-12-25",
@@ -3569,15 +3642,15 @@
         }
       ],
       "suggested_version": "v1.37.0",
-      "review_count": 21,
+      "review_count": 22,
       "security_count": 1,
-      "user": 27,
+      "user": 28,
       "internal": 0,
       "noise": 8,
       "tag_date": "2026-12-19",
       "tag_days": 7,
       "oldest_days": 7,
-      "range": "2026-12-19 - 2026-12-25"
+      "range": "2026-12-19 - 2026-12-26"
     },
     {
       "app": "CyberViewer",
@@ -4161,10 +4234,18 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 25,
-      "merges": 25,
-      "github_total": 50,
+      "total": 26,
+      "merges": 26,
+      "github_total": 52,
       "commits": [
+        {
+          "sha": "118b8a7cb12e98cf201fb60217f349138cb31889",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "a63d66ddf168870cff4aa5e3eb8b53b5ff6c4f92",
           "date": "2026-12-25",
@@ -4390,11 +4471,11 @@
       "security_count": 1,
       "user": 21,
       "internal": 1,
-      "noise": 3,
+      "noise": 4,
       "tag_date": "2026-12-19",
       "tag_days": 7,
       "oldest_days": 7,
-      "range": "2026-12-19 - 2026-12-25"
+      "range": "2026-12-19 - 2026-12-26"
     },
     {
       "app": "CyberWall",
@@ -4405,10 +4486,18 @@
       "latest_tag": "v2.8.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 24,
-      "merges": 21,
-      "github_total": 45,
+      "total": 25,
+      "merges": 22,
+      "github_total": 47,
       "commits": [
+        {
+          "sha": "18c4eff8bde187ea72f6ea22a20bbe8c1ccb49d8",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "fd9a99557a6a4f3b1a3046b6e4577e1b1495fe36",
           "date": "2026-12-26",
@@ -4617,7 +4706,7 @@
       "security_count": 0,
       "user": 15,
       "internal": 0,
-      "noise": 9,
+      "noise": 10,
       "tag_date": "2026-12-22",
       "tag_days": 4,
       "oldest_days": 4,
@@ -5683,6 +5772,25 @@
         "CyberWords": 28,
         "CyberTray": 25,
         "CyberWall": 24,
+        "CyberSnap": 1
+      }
+    },
+    {
+      "at": "2026-12-26T21:53:34+00:00",
+      "totals": {
+        "CyberPDF": 66,
+        "CyberNotes": 48,
+        "CyberLauncher": 45,
+        "CyberManager": 45,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberGo": 39,
+        "CyberClock": 38,
+        "CyberPaste": 36,
+        "CyberViewer": 33,
+        "CyberWords": 28,
+        "CyberTray": 26,
+        "CyberWall": 25,
         "CyberSnap": 1
       }
     }
