@@ -103,12 +103,31 @@ class InsightsTest(unittest.TestCase):
         self.assertEqual(suggest("v1.2.3", [{"kind": "security"}], False), "v1.2.4")
         self.assertIsNone(suggest("v1.2.3", [{"kind": "feature", "impact": "internal"}], False))
 
+    def test_patch_evidence_ignores_tests_and_keeps_review_reasons(self) -> None:
+        dashboard = release_backlog_dashboard
+        def refined(subject, code, checks="", removed=""):
+            change = {"subject": subject, "kind": "other", "impact": "user"}
+            dashboard.refine_change(change, f"--- a/src/View.cs\n+++ b/src/View.cs\n-{removed}\n+{code}\n"
+                                    f"+++ b/tests/ViewTests.cs\n+{checks}\n")
+            return change
+
+        self.assertEqual(refined("Align text scale", "Font = new Font()", removed="Font = oldFont")["kind"],
+                         "improvement")
+        self.assertEqual(refined("Align text scale", "", "Font = new Font()", "Font = oldFont")["kind"], "other")
+        self.assertEqual(refined("Update tray", "if (key == Keys.Down)", "KeyboardNavigation()")["kind"], "feature")
+        self.assertEqual(refined("Update tray", "if (key == Keys.Down)")["kind"], "other")
+        self.assertEqual(refined("Maintain contrast", "if (luminance >= 4.5)")["kind"], "fix")
+        self.assertEqual(refined("Remove redraw workaround", "", removed="SetRedraw(false)")["reason"], "render")
+        self.assertEqual(refined("Check downloads", "if (!ValidSignature(x)) return false;")["reason"], "security")
+        self.assertEqual(refined("Persist dialog preferences", "_settings.Open = dialog.Open;", "PersistsOnReload()")["kind"], "feature")
+        self.assertEqual(dashboard.suggest_version("v1.0.0", [{"kind":"improvement"}], False), "v1.0.1")
+
     def test_commit_details_exclude_bodies_and_detect_breaking_changes(self) -> None:
         log = ("abc\t2026-12-02\tfix: adjust format\t\tfix: adjust format\n\nBREAKING CHANGE: private body\x00"
                "def\t2026-12-01\tfeat: add export\t\tfeat: add export\x00")
         dashboard = release_backlog_dashboard
         with mock.patch.object(dashboard, "default_branch", return_value="main"), mock.patch.object(
-            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "\x00abc\x00\nsrc/ui.cs\n\x00def\x00\nsrc/app.cs", "2026-11-30"]
+            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "\x00abc\x00\nsrc/ui.cs\n\x00def\x00\nsrc/app.cs", "", "2026-11-30"]
         ):
             app = dashboard.collect_app(pathlib.Path("CyberClock"), False)
         self.assertEqual(app["total"], 2)
