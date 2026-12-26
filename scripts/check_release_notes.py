@@ -159,23 +159,71 @@ def parse_summary(text: str) -> str:
     return ""
 
 
-def parse_highlights(text: str, spanish: bool) -> list[str]:
+HIGHLIGHT_GROUPS = (
+    ("New features", "Funciones nuevas"),
+    ("Improvements", "Mejoras"),
+    ("Fixes", "Correcciones"),
+    ("Security", "Seguridad"),
+    ("Maintenance", "Mantenimiento"),
+    ("Documentation", "Documentación"),
+)
+
+
+def highlight_block(text: str, spanish: bool) -> list[str]:
     pattern = (
-        r"^###\s+[^\n]*(?:Novedades destacadas|Destacados)[^\n]*$"
+        r"^###[ \t]+[^\n]*(?:Novedades destacadas|Destacados)[^\n]*$"
         if spanish
-        else r"^###\s+[^\n]*(?:Key Features|Highlights)[^\n]*$"
+        else r"^###[ \t]+[^\n]*(?:Key Features|Highlights)[^\n]*$"
     )
     heading = re.search(pattern, text, re.M | re.I)
     if not heading:
         return []
-    bullets = []
+    lines = []
     for line in text[heading.end():].splitlines():
-        stripped = line.strip()
-        if stripped.startswith("###") or stripped.startswith("</details>") or stripped == "---":
+        if line.strip().startswith(("<details", "</details>", "---")) or re.match(r"^#{1,3}\s", line):
             break
-        if stripped.startswith("- "):
-            bullets.append(stripped[2:].strip())
-    return bullets
+        lines.append(line.rstrip())
+    return lines
+
+
+def parse_highlights(text: str, spanish: bool) -> list[str]:
+    """Keep historical flat notes readable for stale-note comparisons and audit IDs."""
+    return [line.strip()[2:].strip() for line in highlight_block(text, spanish)
+            if line.strip().startswith("- ")]
+
+
+def group_errors(text: str) -> list[str]:
+    """Check the bilingual structure used by GitHub and installed update notices."""
+    failures = []
+    layouts = []
+    for spanish, language in enumerate(("EN", "ES")):
+        labels = [f"**{pair[spanish]}**" for pair in HIGHLIGHT_GROUPS]
+        lines = highlight_block(text, bool(spanish))
+        layout = []
+        for index, line in enumerate(lines):
+            if not line.strip():
+                continue
+            if line in labels:
+                key = labels.index(line)
+                if layout and key <= layout[-1][0]:
+                    failures.append(f"{language} duplicate or out-of-order category {line}")
+                if not index or lines[index - 1] or index + 1 >= len(lines) or lines[index + 1]:
+                    failures.append(f"{language} surround {line} with blank lines")
+                layout.append([key, 0])
+            elif line.startswith("- ") and line[2:].strip() and line[2:].strip() not in labels:
+                if not layout:
+                    failures.append(f"{language} highlight before a category: {line[:65]}")
+                else:
+                    layout[-1][1] += 1
+            else:
+                failures.append(f"{language} expected a standalone bold category or top-level bullet: {line[:65]}")
+        for key, count in layout:
+            if not count:
+                failures.append(f"{language} empty category {labels[key]}")
+        layouts.append(layout)
+    if layouts[0] != layouts[1]:
+        failures.append(f"category order or bullet counts differ: EN={layouts[0]} ES={layouts[1]}")
+    return failures
 
 
 def word_count(text: str) -> int:
@@ -248,6 +296,7 @@ def check_draft(args: argparse.Namespace) -> int:
         bool(en) or (audit_user_count == 0 and maintenance_note),
         "English highlights not found",
     )
+    failures.extend(group_errors(notes))
     require(len(en) == len(es), f"highlight parity mismatch: EN={len(en)} ES={len(es)}")
 
     template_path = repo / ".github" / "release-template.md"
