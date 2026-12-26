@@ -144,7 +144,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         else ""
     )
     tag_days = (today - date.fromisoformat(tag_date)).days if tag_date else None
-    oldest_days = (today - date.fromisoformat(dates[-1])).days if dates else None
+    oldest_days = (today - date.fromisoformat(min(dates))).days if dates else None
 
     return {
         "app": repo.name,
@@ -162,7 +162,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "tag_date": tag_date,
         "tag_days": tag_days,
         "oldest_days": oldest_days,
-        "range": f"{dates[-1]} - {dates[0]}" if dates else "-",
+        "range": f"{min(dates)} - {max(dates)}" if dates else "-",
     }
 
 
@@ -190,8 +190,21 @@ def render_html(report: dict | None = None, web: bool = False) -> str:
     else:
         payload = json.dumps(report, ensure_ascii=False, indent=2).replace("</", "<\\/")
     robots = '<meta name="robots" content="noindex, nofollow">' if web else ""
+    template = HTML_TEMPLATE
+    if not web:
+        import base64
+
+        icons = Path(__file__).resolve().parents[1] / "docs" / "icons"
+        for icon in sorted(icons.glob("*.png")):
+            image = "data:image/png;base64," + base64.b64encode(icon.read_bytes()).decode()
+            if icon.name == "favicon.png":
+                template = template.replace("icons/favicon.png", image)
+            else:
+                template = template.replace(
+                    "/* embedded-icons */", f"'{icon.stem}':'{image}',/* embedded-icons */"
+                )
     return (
-        HTML_TEMPLATE.replace("__REPORT_JSON__", payload)
+        template.replace("__REPORT_JSON__", payload)
         .replace("__ROBOTS_META__", robots)
     )
 
@@ -316,6 +329,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 __ROBOTS_META__
+<link rel="icon" href="icons/favicon.png">
 <title>CyberGems · Release backlog</title>
 <style>
   :root {
@@ -328,7 +342,7 @@ __ROBOTS_META__
     --muted: #9aa3b2;
     --accent: #80e4f0;
     --accent-2: #ba68c8;
-    --user: #f28b82;
+    --user: #68ddec;
     --internal: #fdd663;
     --noise: #7e848f;
     --ok: #81c995;
@@ -341,7 +355,7 @@ __ROBOTS_META__
     color: var(--text);
     font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; }
+  .wrap { max-width: 1560px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; justify-content: space-between; }
   h1 { margin: 0; font-size: 1.6rem; letter-spacing: .2px; }
   h1 span { color: var(--accent); }
@@ -381,25 +395,6 @@ __ROBOTS_META__
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   td a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; }
   td a:hover, td a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
-  .tag { color: var(--accent-2); }
-  .branch { color: var(--muted); font-size: .85rem; }
-  .bar-wrap { position: relative; margin-top: 5px; }
-  .bar-wrap[data-tip]:hover::after {
-    content: attr(data-tip);
-    position: absolute;
-    left: 0;
-    bottom: 9px;
-    z-index: 5;
-    padding: 4px 8px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--panel-2);
-    color: var(--text);
-    font-size: .75rem;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
-    pointer-events: none;
-  }
   .bar { display: flex; height: 4px; border-radius: 4px; overflow: hidden; background: var(--panel-2); }
   .bar i { display: block; height: 100%; }
   .bar .u { background: var(--user); }
@@ -410,9 +405,35 @@ __ROBOTS_META__
   .warn { color: var(--internal); }
   footer { color: var(--muted); font-size: .8rem; margin-top: 18px; }
   footer code { color: var(--accent); }
-  @media (max-width: 700px) {
-    body { padding: 14px; }
-    th:nth-child(2), td:nth-child(2), th:nth-child(9), td:nth-child(9) { display: none; }
+
+
+  .impact-legend span::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--user) }
+  .impact-legend span:nth-child(2)::before { background:var(--internal) }
+  .impact-legend span:last-child::before { background:var(--noise) }
+  table { overflow:visible }
+  th { position:sticky; top:0; background:var(--panel); z-index:2 }
+  th button { background:transparent; color:inherit; padding:6px 0 }
+  th button:hover { background:transparent; color:var(--accent) }
+  th[aria-sort] button { color:var(--accent) }
+  td img { vertical-align:middle; margin-right:8px }
+  select { background:var(--panel); color:inherit; padding:8px; border:1px solid var(--line); border-radius:6px }
+  .high { color:#ff968a } .medium { color:#ffc078 } .moderate { color:#f4df87 } .low { color:#82dfb6 }
+  #summary { margin:16px 0; color:var(--muted) }
+  td:first-child { white-space:nowrap }
+  td:nth-child(6) a { color:var(--accent); font-weight:600 }
+  @media(max-width:1250px) {
+    body { padding:12px }
+    table,tbody { display:block }
+    thead { display:block; position:sticky; top:0; z-index:3; background:var(--panel) }
+    thead tr { display:flex; flex-wrap:wrap }
+    thead th { position:static; padding:2px 6px }
+    tbody tr { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); margin-bottom:14px; background:var(--panel) }
+    tbody td,tbody td.num { text-align:left; white-space:normal; padding:8px; overflow-wrap:anywhere }
+    td::before { display:block; content:attr(data-label); color:var(--muted); font-size:.78rem }
+    .controls label, header { flex-wrap:wrap }
+    input[type=search] { min-width:0; max-width:100% }
+    .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .card b { font-size:1.15rem; overflow-wrap:anywhere }
   }
 </style>
 </head>
@@ -423,7 +444,7 @@ __ROBOTS_META__
       <h1>CyberGems <span>· Release backlog</span></h1>
       <div class="sub" id="generated">Cargando…</div>
     </div>
-    <div class="sub" id="source"></div>
+    <button id="lang" class="secondary">EN</button>
   </header>
 
   <section class="cards">
@@ -449,13 +470,22 @@ __ROBOTS_META__
     <label>Mínimo de commits <input type="number" id="f-min" min="0" max="999" value="10" style="width:72px"></label>
     <label>Buscar <input type="search" id="f-q" placeholder="app, tag, rama…"></label>
     <button id="refresh">Actualizar datos</button>
-    <button id="json" class="secondary">Descargar JSON</button>
+    <label><span id="ageLabel"></span><input type="number" min="0" id="days" style="width:72px"></label>
+    <label><span id="userLabel"></span><input type="number" min="0" id="visible" style="width:72px"></label>
+    <label><input type="checkbox" id="warn"><span id="warnLabel"></span></label>
+    <button class="secondary" id="reset"></button>
+    <select id="scope"></select>
+    <button id="json" class="secondary"></button>
   </div>
-
+  <div id="summary" role="status"></div>
+  <details><summary id="settings"></summary>
+    <div class="controls" id="levels"></div>
+  </details>
   <table>
     <thead>
       <tr>
         <th data-sort="app">App</th>
+        <th data-sort="priority"></th>
         <th data-sort="branch">Rama</th>
         <th data-sort="since">Desde</th>
         <th data-sort="tag_days">Edad</th>
@@ -464,6 +494,7 @@ __ROBOTS_META__
         <th data-sort="internal" class="num">Interno</th>
         <th data-sort="noise" class="num">Ruido</th>
         <th data-sort="range">Rango</th>
+        <th id="links"></th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -471,7 +502,7 @@ __ROBOTS_META__
 
   <footer>
     <div id="warnings"></div>
-    <div id="errors"></div>
+    <div id="storage"></div><div id="invalid" role="alert"></div><div id="errors"></div>
     <div>Clasificación sugerida por <code>check_release_notes.py</code> según el asunto del commit. Revisarla antes de redactar notas.</div>
     <div id="refresh-note">El botón Actualizar solo recalcula en modo servidor (<code>--serve</code>). En un archivo guardado, vuelve a ejecutar el script.</div>
   </footer>
@@ -493,99 +524,167 @@ __ROBOTS_META__
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]
   ));
 
-  function filtered() {
-    const min = Number($('f-min').value || 0);
-    const q = $('f-q').value.trim().toLowerCase();
-    return report.apps.filter((a) => {
-      if (a.total < min) return false;
-      if (q && !`${a.app} ${a.since} ${a.branch}`.toLowerCase().includes(q)) return false;
-      return true;
+  const icons = {/* embedded-icons */};
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('releaseDashboard') || '{}') || {}; }
+  catch { /* Storage can be unavailable in local snapshots. */ }
+  let en = prefs.lang === 'en';
+  const t = (es, english) => en ? english : es;
+  const fields = ['f-min','f-q','days','visible','warn','low','mid','high'];
+  const defaults = ['10','','','',false,'10','25','40'];
+  const headers = Array.from(document.querySelectorAll('th[data-sort]'));
+  const labels = () => t(
+    ['App','Prioridad','Rama','Última versión','Antigüedad','Commits','Usuario','Interno','Otros','Fechas','Enlaces'],
+    ['App','Priority','Branch','Last version','Age','Commits','User','Internal','Other','Dates','Links']);
+  const priorities = () => t(['Baja','Moderada','Media','Alta'],['Low','Moderate','Medium','High']);
+  $('levels').innerHTML = ['low','mid','high'].map(id =>
+    `<label><span id="${id}Label"></span><input id="${id}" type="number" min="1" required style="width:76px"></label>`).join('');
+  function restore(values) {
+    fields.forEach((id,index) => {
+      const value = values[id] ?? defaults[index];
+      if (id === 'warn') $(id).checked = value;
+      else $(id).value = value;
     });
+    sortKey = headers.some(h => h.dataset.sort === values.sortKey) ? values.sortKey : 'total';
+    sortDir = values.sortDir === 1 ? 1 : -1;
   }
-
+  restore(prefs);
+  function save() {
+    const state = {sortKey, sortDir, lang:document.documentElement.lang};
+    for (const id of fields) state[id] = id === 'warn' ? $(id).checked : $(id).value;
+    try { localStorage.setItem('releaseDashboard', JSON.stringify(state)); }
+    catch { $('storage').textContent = t('Preferencias solo para esta sesión','Session preferences only'); }
+  }
+  function translate() {
+    document.documentElement.lang = t('es','en');
+    $('lang').textContent = t('EN','ES');
+    document.querySelector('h1 span').textContent = t('· Cambios pendientes de publicación','· Release backlog');
+    document.title = document.querySelector('h1').textContent;
+    document.querySelectorAll('.card small').forEach((el,i) => el.textContent =
+      t(['Aplicaciones','Commits pendientes','Cambios para el usuario','Más cambios pendientes'],
+        ['Applications','Pending commits','User-facing changes','Most pending changes'])[i]);
+    const legend = document.querySelectorAll('.impact-legend span');
+    legend.forEach((el,i) => el.firstChild.textContent = labels()[6+i] + ' ');
+    document.querySelector('.impact-head span').textContent = t('Distribución de la selección','Selected changes');
+    const controls = document.querySelectorAll('.controls label');
+    controls[0].firstChild.textContent = t('Mínimo de commits ','Minimum commits ');
+    controls[1].firstChild.textContent = t('Buscar ','Search ');
+    $('f-q').placeholder = t('app, etiqueta, rama…','app, tag, branch…');
+    $('ageLabel').textContent = t('Días mínimos del primer cambio','Minimum age of first change (days)');
+    $('userLabel').textContent = t('Mínimo para el usuario','Minimum user-facing commits');
+    $('warnLabel').textContent = t('Solo advertencias','Warnings only');
+    $('settings').textContent = t('Prioridad por cambios para el usuario · mínimos','Priority by user-facing commits · minimums');
+    ['low','mid','high'].forEach((id,i) => $(id+'Label').textContent = priorities()[i+1]);
+    $('reset').textContent = t('Restablecer','Reset');
+    $('refresh').textContent = t('Recargar datos','Reload data');
+    $('json').textContent = t('Descargar JSON','Download JSON');
+    const scope = $('scope').value || 'filtered';
+    $('scope').setAttribute('aria-label', t('Exportar','Export'));
+    $('scope').innerHTML = `<option value="filtered">${t('Selección','Selection')}</option><option value="all">${t('Todo','All')}</option>`;
+    $('scope').value = scope;
+    $('links').textContent = labels()[10];
+    $('errors').nextElementSibling.textContent = t('Clasificación estimada según el asunto del commit. Revisa los cambios antes de publicar.','Classification estimated from commit subjects. Review changes before publishing.');
+    $('refresh-note').innerHTML = webMode ? `<a href="https://github.com/CyberGems/.github/actions/workflows/release-dashboard.yml">${t('Generación cada 6 horas','Generated every 6 hours')}</a>` : t('Archivo local · usa --serve para recalcular','Local report · use --serve to recompute');
+  }
+  function timestamp() {
+    if (!report) return;
+    const date = new Date(report.generated_at);
+    if (!Number.isFinite(date.getTime())) return;
+    const minutes = Math.floor((Date.now()-date)/60000);
+    const relative = new Intl.RelativeTimeFormat(document.documentElement.lang).format(
+      minutes >= 60 ? -Math.floor(minutes/60) : -minutes, minutes >= 60 ? 'hour' : 'minute');
+    $('generated').textContent = t('Generado ','Generated ') + relative + ' · ' +
+      date.toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}) + ' UTC' +
+      (webMode && minutes >= 720 ? t(' · Más de 12 h desde el último cambio del informe',' · Over 12 h since the last report change') : '');
+    $('generated').classList.toggle('warn',webMode && minutes >= 720);
+  }
   function render() {
-    rows = filtered();
-    rows.sort((a, b) => {
-      const x = a[sortKey] ?? -1, y = b[sortKey] ?? -1;
-      if (typeof x === 'number' && typeof y === 'number') return (x - y) * sortDir;
-      return String(x).localeCompare(String(y), 'es') * sortDir;
+    if (!report) return;
+    const limits = ['low','mid','high'].map(id => Number($(id).value));
+    const valid = limits.every((n,i) => Number.isInteger(n) && n > (limits[i-1] || 0));
+    $('invalid').textContent = valid ? '' : t('Introduce mínimos positivos en orden creciente.','Enter increasing positive minimums.');
+    if (valid) save();
+    const q = $('f-q').value.trim().toLowerCase();
+    rows = report.apps.filter(a => a.total >= Number($('f-min').value) &&
+      a.user >= Number($('visible').value) && (!$('days').value || (a.oldest_days ?? -1) >= Number($('days').value)) &&
+      (!$('warn').checked || a.stale_tag || !a.has_tag) &&
+      [a.app,a.since,a.branch].join(' ').toLowerCase().includes(q));
+    const priority = a => valid ? limits.filter(n => a.user >= n).length : -1;
+    const value = a => sortKey === 'priority' ? priority(a) : a[sortKey] ?? -1;
+    rows.sort((a,b) => sortDir * String(value(a)).localeCompare(String(value(b)),document.documentElement.lang,{numeric:true}));
+    headers.forEach((h,i) => {
+      const active = h.dataset.sort === sortKey;
+      if (active) h.setAttribute('aria-sort',sortDir === 1 ? 'ascending':'descending');
+      else h.removeAttribute('aria-sort');
+      h.firstChild.textContent = labels()[i] + (active ? (sortDir === 1 ? ' ↑':' ↓') : ' ↕');
     });
-
-    $('rows').innerHTML = rows.map((a) => {
-      const total = Math.max(a.total, 1);
-      const uw = (a.user / total) * 100;
-      const iw = (a.internal / total) * 100;
-      const nw = (a.noise / total) * 100;
-      const url = a.url || `https://github.com/CyberGems/${a.app}`;
-      const name = `<a href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(a.app)}</strong></a>`;
-      const tag = a.has_tag ? `<span class="tag">${esc(a.since)}</span>` : '<span class="warn">sin tag</span>';
-      const stale = a.stale_tag
-        ? `<span class="warn" title="${esc(`El último tag ${a.latest_tag} no está en ${a.branch}; se cuenta desde ${a.since}.`)}"> ⚠</span>`
-        : '';
-      const tip = `Usuario: ${a.user} · Interno: ${a.internal} · Ruido: ${a.noise}`;
-      const tagDays = Number.isInteger(a.tag_days) ? `${a.tag_days} d` : '—';
-      const oldestDays = Number.isInteger(a.oldest_days) ? `${a.oldest_days} d` : '—';
-      const age = `<span title="Días desde el último tag"><b>${tagDays}</b> tag</span><br><span title="Días desde el commit más antiguo">${oldestDays} antiguo</span>`;
-      return `<tr>
-        <td>${name}</td>
-        <td class="branch">${esc(a.branch)}</td>
-        <td>${tag}${stale}</td>
-        <td class="age">${age}</td>
-        <td class="num"><strong>${a.total}</strong><div class="bar-wrap" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><div class="bar"><i class="u" style="width:${uw}%"></i><i class="i" style="width:${iw}%"></i><i class="n" style="width:${nw}%"></i></div></div></td>
-        <td class="num">${a.user}</td>
-        <td class="num">${a.internal}</td>
-        <td class="num">${a.noise}</td>
-        <td class="branch">${esc(a.range || '—')}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="9">Sin resultados con estos filtros.</td></tr>';
-
-    const sum = (key) => rows.reduce((acc, a) => acc + a[key], 0);
-    const su = sum('user'), si = sum('internal'), sn = sum('noise');
-    const st = Math.max(su + si + sn, 1);
-    const pct = (n) => Math.round((n / st) * 100);
-    $('impact-u').style.width = `${(su / st) * 100}%`;
-    $('impact-i').style.width = `${(si / st) * 100}%`;
-    $('impact-n').style.width = `${(sn / st) * 100}%`;
-    $('impact-total').textContent = `${su + si + sn} commits`;
-    $('impact-u-label').textContent = `${su} (${pct(su)}%)`;
-    $('impact-i-label').textContent = `${si} (${pct(si)}%)`;
-    $('impact-n-label').textContent = `${sn} (${pct(sn)}%)`;
-    $('k-apps').textContent = rows.length;
-    $('k-total').textContent = sum('total');
-    $('k-user').textContent = sum('user');
-    $('k-top').textContent = rows.length ? rows.reduce((m, a) => a.total > m.total ? a : m).app : '-';
-    $('generated').textContent = `Generado: ${report.generated_at} · refs ${report.fetched ? 'actualizadas' : 'sin actualizar'}`;
-    $('source').textContent = report.root;
-    $('errors').innerHTML = report.errors.length
-      ? `<span class="warn">Errores: ${report.errors.map(esc).join(' · ')}</span>`
-      : '';
-    const stale = report.apps.filter((a) => a.stale_tag);
-    $('warnings').innerHTML = stale.length
-      ? `<span class="warn">Tag fuera de la rama: ${stale.map((a) => `${esc(a.app)} (${esc(a.latest_tag)} no está en ${esc(a.branch)}; se cuenta desde ${esc(a.since)})`).join(' · ')}</span>`
-      : '';
+    const counts = ['user','internal','noise'].map(key => rows.reduce((sum,a) => sum+a[key],0));
+    const total = counts.reduce((sum,n) => sum+n,0);
+    const exact = counts.map(n => n*100/(total || 1));
+    const percentages = exact.map(Math.floor);
+    const order = [0,1,2].sort((a,b) => (exact[b]-percentages[b])-(exact[a]-percentages[a]));
+    const remainder = total ? 100-percentages.reduce((sum,n) => sum+n,0) : 0;
+    for (const index of order.slice(0,remainder)) percentages[index]++;
+    ['u','i','n'].forEach((id,i) => {
+      $('impact-'+id).style.width = exact[i]+'%';
+      $('impact-'+id+'-label').textContent = `${counts[i]} (${percentages[i]}%)`;
+    });
+    document.querySelector('.impact-bar').setAttribute('aria-label',document.querySelector('.impact-legend').innerText);
+    $('impact-total').textContent = total+' commits';
+    $('k-apps').textContent = rows.length+' / '+report.apps.length;
+    $('k-total').textContent = total;
+    $('k-user').textContent = counts[0];
+    $('k-top').textContent = rows.length ? rows.reduce((a,b) => a.total>b.total?a:b).app : '—';
+    $('summary').textContent = t('Selección','Selection')+' · '+total+' / '+report.apps.reduce((sum,a)=>sum+a.total,0)+' commits';
+    timestamp();
+    $('errors').textContent = (report.errors || []).join(' · ');
+    $('json').disabled = false;
+    $('warnings').textContent = report.apps.filter(a=>a.stale_tag).map(a=>
+      `${a.app} · ${a.latest_tag} ${t('fuera de','outside')} ${a.branch} · ${t('desde','since')} ${a.since}`).join(' · ');
+    $('rows').innerHTML = rows.map(a => {
+      const repo = 'https://github.com/CyberGems/'+encodeURIComponent(a.app);
+      const link = (path,label) => `<a href="${repo}/${path}" target="_blank" rel="noopener">${esc(label)}</a>`;
+      const branch = a.branch.split('/').map(encodeURIComponent).join('/');
+      const tag = encodeURIComponent(a.since);
+      const level = priority(a);
+      const bar = [a.user,a.internal,a.noise].map((n,i) =>
+        `<i class="${'uin'[i]}" style="width:${100*n/(a.total || 1)}%"></i>`).join('');
+      const cells = [
+        `<img width="22" height="22" alt="" src="${icons[a.app.toLowerCase()] || 'icons/'+encodeURIComponent(a.app.toLowerCase())+'.png'}">${link('',a.app)}`,
+        `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>`,
+        esc(a.branch),
+        a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'),
+        `${t('Versión','Version')} · ${a.tag_days ?? '—'} d<br>${t('Primer cambio','First change')} · ${a.oldest_days ?? '—'} d`,
+        link(a.has_tag ? 'compare/'+tag+'...'+branch : 'commits/'+branch,a.total)+`<div class="bar" aria-hidden="true">${bar}</div>`,
+        a.user,a.internal,a.noise,esc(a.range),
+        link('commits/'+branch,t('Historial','History'))+' · '+link('releases',t('Versiones','Releases'))
+      ];
+      return '<tr>'+cells.map((cell,i)=>`<td data-label="${labels()[i]}" class="${i>=5 && i<=8?'num':''}">${cell}</td>`).join('')+'</tr>';
+    }).join('') || `<tr><td colspan="11">${t('Sin resultados con estos filtros','No matches for these filters')}</td></tr>`;
   }
-
-  ['f-min', 'f-q'].forEach((id) => $(id).addEventListener('input', render));
-
-  document.querySelectorAll('th[data-sort]').forEach((th) => {
-    th.addEventListener('click', () => {
-      const key = th.dataset.sort;
-      sortDir = key === sortKey ? -sortDir : (key === 'app' || key === 'branch' || key === 'since' || key === 'range' || key === 'tag_days' || key === 'oldest_days' ? 1 : -1);
+  headers.forEach(h => {
+    const button = document.createElement('button');
+    h.replaceChildren(button);
+    button.onclick = () => {
+      const key = h.dataset.sort;
+      sortDir = key === sortKey ? -sortDir : ['total','priority','user','internal','noise'].includes(key) ? -1 : 1;
       sortKey = key;
       render();
-    });
+    };
   });
-
-  if (webMode) {
-    $('refresh').textContent = 'Recargar datos';
-    $('refresh-note').innerHTML = 'Los datos los genera <a href="https://github.com/CyberGems/.github/actions/workflows/release-dashboard.yml">el workflow de Actions</a>. Recarga para traer la última versión publicada.';
-  }
+  fields.forEach(id => $(id).oninput = render);
+  $('reset').onclick = () => { restore({}); render(); };
+  $('lang').onclick = () => { en = !en; translate(); render(); };
+  translate();
+  $('json').disabled = true;
+  setInterval(timestamp,60000);
 
   async function loadWebData() {
-    const res = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'});
-    if (!res.ok) throw new Error('No se pudo leer data.json');
-    report = await res.json();
-    rows = report.apps.slice();
+    const res = await fetch('data.json?t=' + Date.now(), {cache:'no-store'});
+    if (!res.ok) throw new Error('data.json · HTTP '+res.status);
+    const data = await res.json();
+    if (!Array.isArray(data.apps)) throw new Error('data.json');
+    report = data;
     render();
   }
 
@@ -593,12 +692,12 @@ __ROBOTS_META__
     const btn = $('refresh');
     const original = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Actualizando…';
+    btn.textContent = t('Actualizando…','Loading…');
     try {
       if (webMode) {
         await loadWebData();
       } else if (location.protocol === 'file:') {
-        alert('Esta es una instantánea. Para recalcular en vivo, ejecuta el script con --serve.');
+        alert(t('Usa --serve para recalcular','Use --serve to recompute'));
       } else {
         const res = await fetch('/api/report?fetch=1', {cache: 'no-store'});
         if (!res.ok) throw new Error(await res.text());
@@ -607,7 +706,7 @@ __ROBOTS_META__
         render();
       }
     } catch (err) {
-      alert('No se pudo actualizar: ' + err.message);
+      alert(t('Error al actualizar · ','Refresh failed · ') + err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = original;
@@ -616,18 +715,18 @@ __ROBOTS_META__
 
   $('json').addEventListener('click', () => {
     if (!report) return;
-    const blob = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'});
+    const blob = new Blob([JSON.stringify($('scope').value === 'all' ? report : {...report,apps:rows}, null, 2)], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'cybergems-release-backlog.json';
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   if (webMode) {
     loadWebData().catch((err) => {
-      $('errors').textContent = 'No se pudo cargar data.json: ' + err.message;
+      $('errors').textContent = t('Error al cargar data.json · ','Failed to load data.json · ') + err.message;
     });
   } else {
     render();
