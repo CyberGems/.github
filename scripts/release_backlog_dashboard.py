@@ -10,8 +10,7 @@ The default mode writes a self-contained HTML snapshot under the private
 workspace data folder. The --serve mode runs a localhost-only dashboard with a
 Refresh button that recomputes the report from git on demand.
 
-Impact values come from check_release_notes.py, so the dashboard follows the
-same release coverage rules as the release note validator.
+Impact values use check_release_notes.py with a dashboard refinement for UI upgrades.
 """
 
 from __future__ import annotations
@@ -96,6 +95,13 @@ def app_repos(root: Path, excluded: tuple[str, ...] = ()) -> list[Path]:
     return repos
 
 
+def dashboard_impact(subject: str) -> str:
+    """Distinguish UI upgrades from dependency upgrades in the dashboard."""
+    if re.match(r"^upgrade (?:the )?(?:toolbar|icons?|interface|menus?|dialog|sidebar)\b", subject, re.I):
+        return "user"
+    return guess_impact(subject)
+
+
 def change_kind(subject: str, breaking_footer: bool = False) -> str:
     """Use Conventional Commits and explicit breaking trailers as review hints."""
     match = re.match(r"^([a-z]+)(?:\([^)]*\))?(!)?:\s*", subject, re.I)
@@ -111,6 +117,15 @@ def change_kind(subject: str, breaking_footer: bool = False) -> str:
         return "fix"
     if re.match(r"^(add|introduce|implement|support|enable)\b", subject, re.I):
         return "feature"
+    # Prefer explicit conventional types. For mixed subjects, classify the main
+    # user-facing change and avoid treating maintenance work as a new feature.
+    if not match and dashboard_impact(subject) == "user":
+        if re.search(r"(?:[,;:]\s*|\band )(?:fix|repair|resolve|correct)\b", subject, re.I):
+            return "fix"
+        if re.match(r"^(upgrade|redesign|enhance|expand|extend|improve|wire localized tooltips|show the real|enable)\b", subject, re.I):
+            return "feature"
+        if re.search(r"(?:[,;:]\s*|\band )(?:add|introduce|implement|enable)\b", subject, re.I):
+            return "feature"
     return "other"
 
 
@@ -194,6 +209,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
     )
     stale_tag = bool(latest_tag) and not latest_tag_reachable
 
+    merges = int(git(repo, "rev-list", "--count", "--merges", range_ref))
     # Keep only the subject and the presence of a breaking trailer in the public report.
     log = git(
         repo, "log", "--no-merges", "--date=short",
@@ -208,7 +224,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         breaking = trailer.strip() or re.search(r"^BREAKING CHANGE:", message, re.M)
         commits.append({
             "sha": sha, "date": day, "subject": subject,
-            "impact": guess_impact(subject), "kind": change_kind(subject, bool(breaking)),
+            "impact": dashboard_impact(subject), "kind": change_kind(subject, bool(breaking)),
         })
     dates = [commit["date"] for commit in commits]
     impacts = [commit["impact"] for commit in commits]
@@ -233,6 +249,8 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "latest_tag_reachable": latest_tag_reachable,
         "stale_tag": stale_tag,
         "total": len(commits),
+        "merges": merges,
+        "github_total": len(commits) + merges,
         "commits": commits,
         "suggested_version": suggest_version(tag, commits, stale_tag),
         "user": counts["user"],
@@ -533,6 +551,14 @@ __ROBOTS_META__
   .expanded td { padding:12px 18px; background:var(--panel-2) }
   .expanded td::before { display:none }
   .expanded td:first-child { white-space:normal }
+  #axis { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:.82rem }
+  #axis span:last-child { text-align:right }
+  .metric { background:transparent; color:var(--accent); padding:4px 8px; text-decoration:underline; font-size:1rem }
+  .metric:hover { background:var(--panel-2) }
+  .comparison, .basis { display:block; color:var(--muted); font-size:.8rem; line-height:1.5 }
+  .comparison a { color:var(--accent) }
+  .basis { max-width:18em }
+  .date-line { display:block; white-space:nowrap }
   .suggestion { display:block; color:var(--accent); font-size:.82rem }
 </style>
 </head>
@@ -574,6 +600,7 @@ __ROBOTS_META__
     <label><input type="checkbox" id="warn"><span id="warnLabel"></span></label>
     <button class="secondary" id="reset"></button>
     <select id="scope"></select>
+    <label><input type="checkbox" id="public-only"><span id="public-label"></span></label>
     <button id="markdown" class="secondary" disabled></button>
     <button id="json" class="secondary"></button>
   </div>
@@ -585,6 +612,7 @@ __ROBOTS_META__
       <select id="period"></select>
     </div>
     <div id="chart"></div>
+    <div id="axis"><span></span><span></span></div>
     <div id="trend-note" role="status"></div>
   </section>
   <details><summary id="settings"></summary>
@@ -644,8 +672,8 @@ __ROBOTS_META__
   const defaults = ['10','','','',false,'10','25','40'];
   const headers = Array.from(document.querySelectorAll('th[data-sort]'));
   const labels = () => t(
-    ['App','Prioridad','Rama','Última versión','Antigüedad','Commits','Usuario','Interno','Otros','Fechas','Enlaces'],
-    ['App','Priority','Branch','Last version','Age','Commits','User','Internal','Other','Dates','Links']);
+    ['App','Prioridad','Rama','Última versión','Antigüedad','Commits sin fusiones','Usuario','Interno','Otros','Fechas','Enlaces'],
+    ['App','Priority','Branch','Last version','Age','Non-merge commits','User','Internal','Other','Dates','Links']);
   const priorities = () => t(['Baja','Moderada','Media','Alta'],['Low','Moderate','Medium','High']);
   $('levels').innerHTML = ['low','mid','high'].map(id =>
     `<label><span id="${id}Label"></span><input id="${id}" type="number" min="1" required style="width:76px"></label>`).join('');
@@ -671,13 +699,13 @@ __ROBOTS_META__
     document.querySelector('h1 span').textContent = t('· Cambios pendientes de publicación','· Release backlog');
     document.title = document.querySelector('h1').textContent;
     document.querySelectorAll('.card small').forEach((el,i) => el.textContent =
-      t(['Aplicaciones','Commits pendientes','Cambios para el usuario','Más cambios pendientes'],
-        ['Applications','Pending commits','User-facing changes','Most pending changes'])[i]);
+      t(['Aplicaciones','Commits sin fusiones','Cambios para el usuario','Más cambios pendientes'],
+        ['Applications','Non-merge commits','User-facing changes','Most pending changes'])[i]);
     const legend = document.querySelectorAll('.impact-legend span');
     legend.forEach((el,i) => el.firstChild.textContent = labels()[6+i] + ' ');
     document.querySelector('.impact-head span').textContent = t('Distribución de la selección','Selected changes');
     const controls = document.querySelectorAll('.controls label');
-    controls[0].firstChild.textContent = t('Mínimo de commits ','Minimum commits ');
+    controls[0].firstChild.textContent = t('Mínimo sin fusiones ','Minimum non-merge commits ');
     controls[1].firstChild.textContent = t('Buscar ','Search ');
     $('f-q').placeholder = t('app, etiqueta, rama…','app, tag, branch…');
     $('ageLabel').textContent = t('Días mínimos del primer cambio','Minimum age of first change (days)');
@@ -688,6 +716,7 @@ __ROBOTS_META__
     $('reset').textContent = t('Restablecer','Reset');
     $('refresh').textContent = t('Recargar datos','Reload data');
     $('json').textContent = t('Descargar JSON','Download JSON');
+    $('public-label').textContent = t('Markdown · Solo cambios para el usuario','Markdown · User-facing changes only');
     const scope = $('scope').value || 'filtered';
     $('scope').setAttribute('aria-label', t('Exportar','Export'));
     $('scope').innerHTML = `<option value="filtered">${t('Selección','Selection')}</option><option value="all">${t('Todo','All')}</option>`;
@@ -717,6 +746,8 @@ __ROBOTS_META__
   const openApps = new Set();
   function drawTrend() {
     const app = $('series').value;
+    $('trend-title').textContent = t('Commits pendientes sin fusiones','Pending non-merge commits')+' · '+
+      (app || t('Aplicaciones seleccionadas hoy','Apps selected today'));
     const selected = app ? [app] : rows.map(a => a.app);
     const history = report.history || [ {at:report.generated_at, totals:Object.fromEntries(report.apps.map(a=>[a.app,a.total]))} ];
     const start = Date.parse(report.generated_at) - Number($('period').value)*86400000;
@@ -725,6 +756,7 @@ __ROBOTS_META__
         at:point.at, total:selected.reduce((sum,name) => sum+point.totals[name],0)
       }));
     $('chart').replaceChildren();
+    for (const label of $('axis').children) label.textContent = '';
     if (!selected.length || !samples.length) {
       $('trend-note').textContent = t('Sin muestras para esta selección','No observations for this selection');
       return;
@@ -733,6 +765,10 @@ __ROBOTS_META__
     const stamp = point => new Date(point.at).toLocaleString(document.documentElement.lang,
       {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
     const first = samples[0];
+    const day = point => new Date(point.at).toLocaleDateString(document.documentElement.lang,
+      {dateStyle:'medium',timeZone:'UTC'});
+    $('axis').firstElementChild.textContent = day(first);
+    $('axis').lastElementChild.textContent = day(samples.at(-1));
 
     const caption = point => stamp(point)+' · '+point.total+' commits';
     const show = (button,point) => {
@@ -754,11 +790,11 @@ __ROBOTS_META__
   function insights() {
     $('markdown').textContent = t('Notas Markdown','Markdown notes');
     const scope = $('scope').value === 'all' ? report.apps : rows;
-    $('markdown').disabled = !scope.some(a=>a.commits?.length);
+    $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
     $('policy').textContent = t(
       'Sugerencia SemVer por el asunto y las marcas de incompatibilidad. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección sube el parche. Revisa los cambios antes de publicar.',
       'SemVer estimate based on subjects and breaking markers. Breaking changes bump major (minor for 0.x), features bump minor and fixes bump patch. Review before publishing.');
-    $('trend-title').textContent = t('Evolución de commits pendientes','Pending commits over time');
+
     $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
     $('period').setAttribute('aria-label',t('Intervalo','Period'));
     const period = $('period').value || '30';
@@ -770,7 +806,7 @@ __ROBOTS_META__
     if (rows.some(a=>a.app===app)) $('series').value = app;
     drawTrend();
   }
-  $('scope').onchange = () => { if (report) insights(); };
+  $('public-only').onchange = $('scope').onchange = () => { if (report) insights(); };
   $('series').onchange = $('period').onchange = drawTrend;
 
   function commitList(app,container) {
@@ -782,17 +818,21 @@ __ROBOTS_META__
     ).join('')+'</ul>';
   }
 
+  function includeChange(commit) {
+    return !$('public-only').checked || commit.impact === 'user';
+  }
+
   function releaseNotes(apps) {
     const lines = ['# '+t('Borrador de notas de publicación','Draft release notes'), '',
       t('Revisa la clasificación y la versión antes de publicar.','Review classification and version before publishing.'),''];
     const literal = text => String(text).replace(/[\\`*_{}\[\]()<>#+.!|~@-]/g,'\\$&');
     for (const app of apps) {
-      if (!app.total) continue;
+      if (!app.total || ($('public-only').checked && !app.commits?.some(includeChange))) continue;
       lines.push('## '+literal(app.app)+' · '+literal(app.since)+' → '+(app.suggested_version ||
         t('Por revisar','Review required')), '');
       if (!app.commits?.length) lines.push(t('Detalle pendiente','Details pending'),'');
       for (const [key,title] of Object.entries(kinds())) {
-        const changes = (app.commits || []).filter(c=>c.kind===key);
+        const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
         if (!changes.length) continue;
         lines.push('### '+title,'');
         for (const c of changes) {
@@ -837,12 +877,13 @@ __ROBOTS_META__
       $('impact-'+id+'-label').textContent = `${counts[i]} (${percentages[i]}%)`;
     });
     document.querySelector('.impact-bar').setAttribute('aria-label',document.querySelector('.impact-legend').innerText);
-    $('impact-total').textContent = total+' commits';
+    $('impact-total').textContent = total+t(' commits sin fusiones',' non-merge commits');
     $('k-apps').textContent = rows.length+' / '+report.apps.length;
     $('k-total').textContent = total;
     $('k-user').textContent = counts[0];
     $('k-top').textContent = rows.length ? rows.reduce((a,b) => a.total>b.total?a:b).app : '—';
-    $('summary').textContent = t('Selección','Selection')+' · '+total+' / '+report.apps.reduce((sum,a)=>sum+a.total,0)+' commits';
+    $('summary').textContent = t('Selección','Selection')+' · '+total+' / '+report.apps.reduce((sum,a)=>sum+a.total,0)+
+      t(' commits sin fusiones',' non-merge commits');
     timestamp();
     $('errors').textContent = (report.errors || []).join(' · ');
     $('json').disabled = false;
@@ -860,21 +901,35 @@ __ROBOTS_META__
       const suggestion = a.suggested_version
         ? t('Sugerida','Suggested')+' · '+esc(a.suggested_version)
         : a.total ? t('Revisión manual','Manual review') : '';
-      const detail = a.commits?.length ? `<button class="secondary" aria-controls="detail-${index}"
-        aria-expanded="${openApps.has(a.app)}" data-index="${index}">${t('Cambios','Changes')} · ${a.total}</button>` : '';
+      const detail = a.commits?.length ? `<button class="metric" aria-controls="detail-${index}"
+        aria-label="${esc(a.app)} · ${a.total} ${labels()[5]}" aria-expanded="${openApps.has(a.app)}"
+        data-index="${index}">${a.total}</button>` : String(a.total);
+      const comparison = a.has_tag ? 'compare/'+tag+'...'+branch : 'commits/'+branch;
+      const github = Number.isInteger(a.github_total)
+        ? `<small class="comparison">${link(comparison,a.github_total+t(' en GitHub',' on GitHub'))}<br>${a.merges} ${t('fusiones','merges')}</small>`
+        : `<small class="comparison">${link(comparison,'GitHub')}</small>`;
+      const reasons = Object.entries(kinds()).map(([kind,label]) =>
+        [label,(a.commits || []).filter(c=>c.kind===kind).length]);
+      const reason = a.suggested_version ? reasons.slice(0,3).find(([,count])=>count) : null;
+      const review = reasons[3][1];
+      const basis = [reason ? reason.join(' · ') : '', review ? t('Por revisar','To review')+' · '+review : '']
+        .filter(Boolean).join('<br>');
+      const dates = a.range?.split(' - ');
+      const interval = dates?.length===2
+        ? `<span class="date-line">${t('Del','From')} ${esc(dates[0])}</span><span class="date-line">${t('Al','To')} ${esc(dates[1])}</span>` : '—';
       const cells = [
         `<img width="22" height="22" alt="" src="${icons[a.app.toLowerCase()] || 'icons/'+encodeURIComponent(a.app.toLowerCase())+'.png'}">${link('',a.app)}`,
         `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>`,
         esc(a.branch),
         (a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'))+
-          `<span class="suggestion">${suggestion}</span>`,
-        `${t('Versión','Version')} · ${a.tag_days ?? '—'} d<br>${t('Primer cambio','First change')} · ${a.oldest_days ?? '—'} d`,
-        link(a.has_tag ? 'compare/'+tag+'...'+branch : 'commits/'+branch,a.total)+`<div class="bar" aria-hidden="true">${bar}</div>`,
-        a.user,a.internal,a.noise,esc(a.range),
-        link('commits/'+branch,t('Historial','History'))+' · '+link('releases',t('Versiones','Releases'))+'<br>'+detail
+          `<span class="suggestion">${suggestion}</span><small class="basis">${basis}</small>`,
+        `${t('Versión','Version')} · ${a.tag_days ?? '—'}&nbsp;d<br>${t('Primer cambio','First change')} · ${a.oldest_days ?? '—'}&nbsp;d`,
+        detail+github+`<div class="bar" aria-hidden="true">${bar}</div>`,
+        a.user,a.internal,a.noise,interval,
+        link('commits/'+branch,t('Historial','History'))+' · '+link('releases',t('Versiones','Releases'))
       ];
       return '<tr>'+cells.map((cell,i)=>`<td data-label="${labels()[i]}" class="${i>=5 && i<=8?'num':''}">${cell}</td>`).join('')+'</tr>'+
-        (detail ? `<tr class="expanded" hidden id="detail-${index}"><td colspan="11"></td></tr>` : '');
+        (a.commits?.length ? `<tr class="expanded" hidden id="detail-${index}"><td colspan="11"></td></tr>` : '');
     }).join('') || `<tr><td colspan="11">${t('Sin resultados con estos filtros','No matches for these filters')}</td></tr>`;
     for (const button of $('rows').querySelectorAll('button[data-index]')) {
       const app = rows[button.dataset.index];
