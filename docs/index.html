@@ -121,6 +121,7 @@
   #rows .expanded[hidden] { display:none }
   @media(max-width:1250px) { #rows .expanded { display:block } }
   .commit-list { max-height:340px; overflow:auto; padding:0; list-style:none }
+  .commit-list li[hidden] { display:none }
   .commit-list li { border-top:1px solid var(--line); padding:9px 0; overflow-wrap:anywhere }
   .commit-list small { display:block; color:var(--muted) }
   .expanded td { padding:12px 18px; background:var(--panel-2) }
@@ -297,7 +298,7 @@
     $('scope').innerHTML = `<option value="filtered">${t('Selección','Selection')}</option><option value="all">${t('Todo','All')}</option>`;
     $('scope').value = scope;
     $('links').textContent = labels()[10];
-    $('errors').nextElementSibling.textContent = t('Clasificación estimada según el asunto del commit. Revisa los cambios antes de publicar.','Classification estimated from commit subjects. Review changes before publishing.');
+    $('errors').nextElementSibling.textContent = t('Clasificación estimada según el asunto y los archivos modificados. Revisa los cambios antes de publicar.','Classification estimated from subjects and changed files. Review changes before publishing.');
     $('refresh-note').innerHTML = webMode ? `<a href="https://github.com/CyberGems/.github/actions/workflows/release-dashboard.yml">${t('Generación cada 6 horas','Generated every 6 hours')}</a>` : t('Archivo local · usa --serve para recalcular','Local report · use --serve to recompute');
   }
   function timestamp() {
@@ -316,6 +317,10 @@
     breaking:t('Incompatibilidades','Breaking changes'),
     feature:t('Funciones nuevas','Features'),
     fix:t('Correcciones','Fixes'),
+    security:t('Seguridad','Security'),
+    tests:t('Pruebas y validación','Tests and validation'),
+    docs:t('Documentación','Documentation'),
+    maintenance:t('Mantenimiento','Maintenance'),
     other:t('Otros cambios','Other changes')
   });
   const openApps = new Set();
@@ -367,8 +372,8 @@
     const scope = $('scope').value === 'all' ? report.apps : rows;
     $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
     $('policy').textContent = t(
-      'Sugerencia SemVer por el asunto y las marcas de incompatibilidad. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección sube el parche. Revisa los cambios antes de publicar.',
-      'SemVer estimate based on subjects and breaking markers. Breaking changes bump major (minor for 0.x), features bump minor and fixes bump patch. Review before publishing.');
+      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección o un cambio de seguridad sube el parche. Revisa los cambios antes de publicar.',
+      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes and security changes bump patch. Review before publishing.');
 
     $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
     $('period').setAttribute('aria-label',t('Intervalo','Period'));
@@ -387,10 +392,24 @@
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
+    const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}</small>${esc(c.subject)}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}</li>`
     ).join('')+'</ul>';
+    if (pending.size) {
+      const filter = document.createElement('button');
+      filter.className = 'secondary';
+      filter.setAttribute('aria-pressed','false');
+      filter.textContent = t('Solo pendientes','Pending only')+' · '+pending.size;
+      filter.onclick = () => {
+        const active = filter.getAttribute('aria-pressed') !== 'true';
+        filter.setAttribute('aria-pressed',String(active));
+        filter.textContent = active ? t('Ver todos','Show all') : t('Solo pendientes','Pending only')+' · '+pending.size;
+        container.querySelectorAll('li').forEach((li,i)=>li.hidden=active && !pending.has(app.commits[i]));
+      };
+      container.prepend(filter);
+    }
   }
 
   function includeChange(commit) {
@@ -405,6 +424,7 @@
       if (!app.total || ($('public-only').checked && !app.commits?.some(includeChange))) continue;
       lines.push('## '+literal(app.app)+' · '+literal(app.since)+' → '+(app.suggested_version ||
         t('Por revisar','Review required')), '');
+      if (app.security_count) lines.push(t('Revisión de seguridad pendiente antes de publicar.','Security review required before publishing.'),'');
       if (!app.commits?.length) lines.push(t('Detalle pendiente','Details pending'),'');
       for (const [key,title] of Object.entries(kinds())) {
         const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
@@ -429,9 +449,9 @@
     const q = $('f-q').value.trim().toLowerCase();
     rows = report.apps.filter(a => a.total >= Number($('f-min').value) &&
       a.user >= Number($('visible').value) && (!$('days').value || (a.oldest_days ?? -1) >= Number($('days').value)) &&
-      (!$('warn').checked || a.stale_tag || !a.has_tag) &&
+      (!$('warn').checked || a.stale_tag || !a.has_tag || a.security_count) &&
       [a.app,a.since,a.branch].join(' ').toLowerCase().includes(q));
-    const priority = a => valid ? limits.filter(n => a.user >= n).length : -1;
+    const priority = a => a.security_count ? 3 : valid ? limits.filter(n => a.user >= n).length : -1;
     const value = a => sortKey === 'priority' ? priority(a) : a[sortKey] ?? -1;
     rows.sort((a,b) => sortDir * String(value(a)).localeCompare(String(value(b)),document.documentElement.lang,{numeric:true}));
     headers.forEach((h,i) => {
@@ -483,18 +503,23 @@
       const github = Number.isInteger(a.github_total)
         ? `<small class="comparison">${link(comparison,a.github_total+t(' en GitHub',' on GitHub'))}<br>${a.merges} ${t('fusiones','merges')}</small>`
         : `<small class="comparison">${link(comparison,'GitHub')}</small>`;
-      const reasons = Object.entries(kinds()).map(([kind,label]) =>
-        [label,(a.commits || []).filter(c=>c.kind===kind).length]);
-      const reason = a.suggested_version ? reasons.slice(0,3).find(([,count])=>count) : null;
-      const review = reasons[3][1];
-      const basis = [reason ? reason.join(' · ') : '', review ? t('Por revisar','To review')+' · '+review : '']
+      const changes = a.commits || [];
+      const driver = a.suggested_version && ['breaking','feature','security','fix'].find(key =>
+        changes.some(c=>c.kind===key && c.impact==='user'));
+      const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
+      const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;
+      const examples = evidence.slice(0,3).map(c=>
+        link('commit/'+encodeURIComponent(c.sha),c.subject)).join('<br>');
+      const basis = [driver ? kinds()[driver]+' · '+evidence.length : '',
+        review ? t('Por revisar','To review')+' · '+review : '',
+        examples ? `<details><summary>${t('Motivos','Reasons')}</summary>${examples}</details>` : '']
         .filter(Boolean).join('<br>');
       const dates = a.range?.split(' - ');
       const interval = dates?.length===2
         ? `<span class="date-line">${t('Del','From')} ${esc(dates[0])}</span><span class="date-line">${t('Al','To')} ${esc(dates[1])}</span>` : '—';
       const cells = [
         `<img width="22" height="22" alt="" src="${icons[a.app.toLowerCase()] || 'icons/'+encodeURIComponent(a.app.toLowerCase())+'.png'}">${link('',a.app)}`,
-        `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>`,
+        `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>${a.security_count ? '<br>⚠ '+kinds().security+' · '+a.security_count : ''}`,
         esc(a.branch),
         (a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'))+
           `<span class="suggestion">${suggestion}</span><small class="basis">${basis}</small>`,

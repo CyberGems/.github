@@ -10,7 +10,7 @@ The default mode writes a self-contained HTML snapshot under the private
 workspace data folder. The --serve mode runs a localhost-only dashboard with a
 Refresh button that recomputes the report from git on demand.
 
-Impact values use check_release_notes.py with a dashboard refinement for UI upgrades.
+Impact estimates combine check_release_notes.py with subject and changed-path rules.
 """
 
 from __future__ import annotations
@@ -129,13 +129,66 @@ def change_kind(subject: str, breaking_footer: bool = False) -> str:
     return "other"
 
 
+def file_group(path: str) -> str:
+    """Use specific support paths. Unknown files can contain product changes."""
+    path = path.lower()
+    name = path.rsplit("/", 1)[-1]
+    if re.search(r"(?:^|/)(?:tests?|__tests__|e2e|specs?|[^/]+\.tests?)(?:/|$)", path):
+        return "tests"
+    if re.search(r"(?:[._-](?:spec|test)\.|tests?\.cs$|^test_.*\.py$|^check[-_]i18n\.)", name):
+        return "tests"
+    if path.startswith((".github/", ".circleci/", "scripts/check-release-workflow.", "scripts/smoke.")) or name in {
+        ".gitignore", ".gitattributes", ".editorconfig", "dependabot.yml", "license", "license.txt",
+    } or name.endswith((".sln", ".slnx")):
+        return "maintenance"
+    if path.startswith(("docs/", "wiki/")) or name.endswith((".md", ".rst", ".adoc")):
+        return "docs"
+    return "product"
+
+
+def classify_change(subject: str, breaking: bool, paths: list[str]) -> tuple[str, str]:
+    kind = change_kind(subject, breaking)
+    if kind == "breaking":
+        return kind, "user"
+    groups = {file_group(path) for path in paths}
+    if groups and "product" not in groups:
+        category = next(key for key in ("maintenance", "tests", "docs") if key in groups)
+        return category, "noise"
+    if re.search(r"^(?:security|sec)(?:\([^)]*\))?:|\b(?:CVE-\d{4}-\d+|vulnerability|security fix)\b", subject, re.I):
+        return "security", "user"
+    # A documentation mention in a mixed commit should not hide a product change.
+    main = re.split(r"[,;]?\s+and (?:update|refresh|revise) (?:the )?(?:docs?|readme|documentation)\b",
+                    subject, maxsplit=1, flags=re.I)[0]
+    impact = dashboard_impact(main)
+    if re.match(r"^(?:test|ci|docs|chore|build)(?:\([^)]*\))?:", main, re.I):
+        return "maintenance", "noise"
+    if re.match(r"^(?:refactor|style)(?:\([^)]*\))?:|^use shared .* constant\b", main, re.I):
+        return "maintenance", "internal"
+    if re.match(r"^(?:(?:drop|clear|invalidate) .*caches? (?:when|on) .*language changes?|reapply (?:language|theme) changes|"
+                r".*\brestore (?:F\d+ |missing |lost ).*|anchor .*tip to .*display)\b", main, re.I):
+        return "fix", "user"
+    if re.match(r"^(?:unify (?:theme|accent) .*picker|tray: .*catalog|place .*shortcut at |"
+                r"close .* on (?:backdrop|outside) click|migrate .*onboarding to |"
+                r"move (?:language|settings) to |rename .*welcome guide)", main, re.I):
+        return "feature", "user"
+    return kind, impact
+
+
+def changed_paths(repo: Path, revision: str) -> dict[str, list[str]]:
+    """Read paths in one pass without fetching blobs from partial clones."""
+    raw = git(repo, "log", "--no-merges", "--no-renames", "--format=%x00%H%x00",
+              "--name-only", revision)
+    parts = raw.split("\0")
+    return {sha: names.strip().splitlines() for sha, names in zip(parts[1::2], parts[2::2])}
+
+
 def suggest_version(tag: str, commits: list[dict], stale: bool) -> str | None:
     """Only propose a stable successor for an unambiguous release base."""
     match = re.fullmatch(r"(v?)(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\+[\w.-]+)?", tag)
     if not match or stale or not commits:
         return None
     major, minor, patch = map(int, match.groups()[1:])
-    kinds = {commit["kind"] for commit in commits}
+    kinds = {commit["kind"] for commit in commits if commit.get("impact", "user") == "user"}
     if "breaking" in kinds:
         if major:
             major, minor, patch = major + 1, 0, 0
@@ -143,7 +196,7 @@ def suggest_version(tag: str, commits: list[dict], stale: bool) -> str | None:
             minor, patch = minor + 1, 0
     elif "feature" in kinds:
         minor, patch = minor + 1, 0
-    elif "fix" in kinds:
+    elif kinds & {"fix", "security"}:
         patch += 1
     else:
         return None
@@ -216,15 +269,17 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "--pretty=format:%H%x09%ad%x09%s%x09%(trailers:key=BREAKING-CHANGE,valueonly,separator=%x20)%x09%B%x00",
         range_ref,
     )
+    paths = changed_paths(repo, range_ref)
     commits = []
     for record in log.split("\0"):
         if not record.strip():
             continue
         sha, day, subject, trailer, message = record.lstrip("\n").split("\t", 4)
         breaking = trailer.strip() or re.search(r"^BREAKING CHANGE:", message, re.M)
+        kind, impact = classify_change(subject, bool(breaking), paths[sha])
         commits.append({
             "sha": sha, "date": day, "subject": subject,
-            "impact": dashboard_impact(subject), "kind": change_kind(subject, bool(breaking)),
+            "impact": impact, "kind": kind, "review": kind in ("other", "security", "breaking"),
         })
     dates = [commit["date"] for commit in commits]
     impacts = [commit["impact"] for commit in commits]
@@ -253,6 +308,8 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "github_total": len(commits) + merges,
         "commits": commits,
         "suggested_version": suggest_version(tag, commits, stale_tag),
+        "review_count": sum(c["review"] for c in commits),
+        "security_count": sum(c["kind"] == "security" for c in commits),
         "user": counts["user"],
         "internal": counts["internal"],
         "noise": counts["noise"],
@@ -546,6 +603,7 @@ __ROBOTS_META__
   #rows .expanded[hidden] { display:none }
   @media(max-width:1250px) { #rows .expanded { display:block } }
   .commit-list { max-height:340px; overflow:auto; padding:0; list-style:none }
+  .commit-list li[hidden] { display:none }
   .commit-list li { border-top:1px solid var(--line); padding:9px 0; overflow-wrap:anywhere }
   .commit-list small { display:block; color:var(--muted) }
   .expanded td { padding:12px 18px; background:var(--panel-2) }
@@ -722,7 +780,7 @@ __ROBOTS_META__
     $('scope').innerHTML = `<option value="filtered">${t('Selección','Selection')}</option><option value="all">${t('Todo','All')}</option>`;
     $('scope').value = scope;
     $('links').textContent = labels()[10];
-    $('errors').nextElementSibling.textContent = t('Clasificación estimada según el asunto del commit. Revisa los cambios antes de publicar.','Classification estimated from commit subjects. Review changes before publishing.');
+    $('errors').nextElementSibling.textContent = t('Clasificación estimada según el asunto y los archivos modificados. Revisa los cambios antes de publicar.','Classification estimated from subjects and changed files. Review changes before publishing.');
     $('refresh-note').innerHTML = webMode ? `<a href="https://github.com/CyberGems/.github/actions/workflows/release-dashboard.yml">${t('Generación cada 6 horas','Generated every 6 hours')}</a>` : t('Archivo local · usa --serve para recalcular','Local report · use --serve to recompute');
   }
   function timestamp() {
@@ -741,6 +799,10 @@ __ROBOTS_META__
     breaking:t('Incompatibilidades','Breaking changes'),
     feature:t('Funciones nuevas','Features'),
     fix:t('Correcciones','Fixes'),
+    security:t('Seguridad','Security'),
+    tests:t('Pruebas y validación','Tests and validation'),
+    docs:t('Documentación','Documentation'),
+    maintenance:t('Mantenimiento','Maintenance'),
     other:t('Otros cambios','Other changes')
   });
   const openApps = new Set();
@@ -792,8 +854,8 @@ __ROBOTS_META__
     const scope = $('scope').value === 'all' ? report.apps : rows;
     $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
     $('policy').textContent = t(
-      'Sugerencia SemVer por el asunto y las marcas de incompatibilidad. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección sube el parche. Revisa los cambios antes de publicar.',
-      'SemVer estimate based on subjects and breaking markers. Breaking changes bump major (minor for 0.x), features bump minor and fixes bump patch. Review before publishing.');
+      'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y una corrección o un cambio de seguridad sube el parche. Revisa los cambios antes de publicar.',
+      'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes and security changes bump patch. Review before publishing.');
 
     $('series').setAttribute('aria-label',t('Aplicación del gráfico','Chart application'));
     $('period').setAttribute('aria-label',t('Intervalo','Period'));
@@ -812,10 +874,24 @@ __ROBOTS_META__
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
+    const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}</small>${esc(c.subject)}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}</li>`
     ).join('')+'</ul>';
+    if (pending.size) {
+      const filter = document.createElement('button');
+      filter.className = 'secondary';
+      filter.setAttribute('aria-pressed','false');
+      filter.textContent = t('Solo pendientes','Pending only')+' · '+pending.size;
+      filter.onclick = () => {
+        const active = filter.getAttribute('aria-pressed') !== 'true';
+        filter.setAttribute('aria-pressed',String(active));
+        filter.textContent = active ? t('Ver todos','Show all') : t('Solo pendientes','Pending only')+' · '+pending.size;
+        container.querySelectorAll('li').forEach((li,i)=>li.hidden=active && !pending.has(app.commits[i]));
+      };
+      container.prepend(filter);
+    }
   }
 
   function includeChange(commit) {
@@ -830,6 +906,7 @@ __ROBOTS_META__
       if (!app.total || ($('public-only').checked && !app.commits?.some(includeChange))) continue;
       lines.push('## '+literal(app.app)+' · '+literal(app.since)+' → '+(app.suggested_version ||
         t('Por revisar','Review required')), '');
+      if (app.security_count) lines.push(t('Revisión de seguridad pendiente antes de publicar.','Security review required before publishing.'),'');
       if (!app.commits?.length) lines.push(t('Detalle pendiente','Details pending'),'');
       for (const [key,title] of Object.entries(kinds())) {
         const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
@@ -854,9 +931,9 @@ __ROBOTS_META__
     const q = $('f-q').value.trim().toLowerCase();
     rows = report.apps.filter(a => a.total >= Number($('f-min').value) &&
       a.user >= Number($('visible').value) && (!$('days').value || (a.oldest_days ?? -1) >= Number($('days').value)) &&
-      (!$('warn').checked || a.stale_tag || !a.has_tag) &&
+      (!$('warn').checked || a.stale_tag || !a.has_tag || a.security_count) &&
       [a.app,a.since,a.branch].join(' ').toLowerCase().includes(q));
-    const priority = a => valid ? limits.filter(n => a.user >= n).length : -1;
+    const priority = a => a.security_count ? 3 : valid ? limits.filter(n => a.user >= n).length : -1;
     const value = a => sortKey === 'priority' ? priority(a) : a[sortKey] ?? -1;
     rows.sort((a,b) => sortDir * String(value(a)).localeCompare(String(value(b)),document.documentElement.lang,{numeric:true}));
     headers.forEach((h,i) => {
@@ -908,18 +985,23 @@ __ROBOTS_META__
       const github = Number.isInteger(a.github_total)
         ? `<small class="comparison">${link(comparison,a.github_total+t(' en GitHub',' on GitHub'))}<br>${a.merges} ${t('fusiones','merges')}</small>`
         : `<small class="comparison">${link(comparison,'GitHub')}</small>`;
-      const reasons = Object.entries(kinds()).map(([kind,label]) =>
-        [label,(a.commits || []).filter(c=>c.kind===kind).length]);
-      const reason = a.suggested_version ? reasons.slice(0,3).find(([,count])=>count) : null;
-      const review = reasons[3][1];
-      const basis = [reason ? reason.join(' · ') : '', review ? t('Por revisar','To review')+' · '+review : '']
+      const changes = a.commits || [];
+      const driver = a.suggested_version && ['breaking','feature','security','fix'].find(key =>
+        changes.some(c=>c.kind===key && c.impact==='user'));
+      const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
+      const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;
+      const examples = evidence.slice(0,3).map(c=>
+        link('commit/'+encodeURIComponent(c.sha),c.subject)).join('<br>');
+      const basis = [driver ? kinds()[driver]+' · '+evidence.length : '',
+        review ? t('Por revisar','To review')+' · '+review : '',
+        examples ? `<details><summary>${t('Motivos','Reasons')}</summary>${examples}</details>` : '']
         .filter(Boolean).join('<br>');
       const dates = a.range?.split(' - ');
       const interval = dates?.length===2
         ? `<span class="date-line">${t('Del','From')} ${esc(dates[0])}</span><span class="date-line">${t('Al','To')} ${esc(dates[1])}</span>` : '—';
       const cells = [
         `<img width="22" height="22" alt="" src="${icons[a.app.toLowerCase()] || 'icons/'+encodeURIComponent(a.app.toLowerCase())+'.png'}">${link('',a.app)}`,
-        `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>`,
+        `<b class="${['low','moderate','medium','high'][level]}">${priorities()[level] || '—'}</b>${a.security_count ? '<br>⚠ '+kinds().security+' · '+a.security_count : ''}`,
         esc(a.branch),
         (a.has_tag ? link('releases/tag/'+tag,a.since)+(a.stale_tag?' ⚠':'') : t('Sin etiqueta','Untagged'))+
           `<span class="suggestion">${suggestion}</span><small class="basis">${basis}</small>`,

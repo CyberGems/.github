@@ -84,12 +84,31 @@ class InsightsTest(unittest.TestCase):
         self.assertEqual(classify("docs: describe usage and fix examples"), "other")
         self.assertEqual(classify("fix: repair export and add tests"), "fix")
 
+    def test_classify_release_evidence(self) -> None:
+        classify = release_backlog_dashboard.classify_change
+        cases = [
+            ("Add donation link", [".github/release-template.md"], ("maintenance", "noise")),
+            ("Add search and update docs", ["README.md", "src/Search.cs"], ("feature", "user")),
+            ("Add coverage", ["tests/KeyboardTests.cs"], ("tests", "noise")),
+            ("Clarify privacy", ["PRIVACY.md"], ("docs", "noise")),
+            ("Security: require signed updates", ["src/Update.cs"], ("security", "user")),
+            ("Reapply language changes to every window", ["src/App.cs"], ("fix", "user")),
+            ("Update logic", ["src/App.cs"], ("other", "user")),
+        ]
+        for subject, paths, expected in cases:
+            with self.subTest(subject=subject):
+                self.assertEqual(classify(subject, False, paths), expected)
+        self.assertEqual(classify("docs: explain contract", True, ["README.md"]), ("breaking", "user"))
+        suggest = release_backlog_dashboard.suggest_version
+        self.assertEqual(suggest("v1.2.3", [{"kind": "security"}], False), "v1.2.4")
+        self.assertIsNone(suggest("v1.2.3", [{"kind": "feature", "impact": "internal"}], False))
+
     def test_commit_details_exclude_bodies_and_detect_breaking_changes(self) -> None:
         log = ("abc\t2026-12-02\tfix: adjust format\t\tfix: adjust format\n\nBREAKING CHANGE: private body\x00"
                "def\t2026-12-01\tfeat: add export\t\tfeat: add export\x00")
         dashboard = release_backlog_dashboard
         with mock.patch.object(dashboard, "default_branch", return_value="main"), mock.patch.object(
-            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "2026-11-30"]
+            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "\x00abc\x00\nsrc/ui.cs\n\x00def\x00\nsrc/app.cs", "2026-11-30"]
         ):
             app = dashboard.collect_app(pathlib.Path("CyberClock"), False)
         self.assertEqual(app["total"], 2)
