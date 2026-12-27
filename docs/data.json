@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T07:00:03+00:00",
+  "generated_at": "2026-12-27T07:38:38+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,21 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 77,
-      "merges": 68,
-      "github_total": 145,
+      "total": 78,
+      "merges": 69,
+      "github_total": 147,
       "commits": [
+        {
+          "sha": "8c8d5db1928c103e44b6ed37062584e88e448080",
+          "date": "2026-12-27",
+          "subject": "Add zoom HUD banner, rounded inline field frames, and E2E check",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "partial_outcomes": [
+            "zoom_tip"
+          ]
+        },
         {
           "sha": "b256a529bb421220e63f4917c3fc316186cb67a9",
           "date": "2026-12-27",
@@ -38,7 +49,11 @@
           "subject": "Add footer fit-mode indicator and live zoom slider drag bubble",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "fit_mode",
+            "zoom_tip"
+          ]
         },
         {
           "sha": "136cd9797c62915fd4f5ba5e8476dcc358f1d5f4",
@@ -46,7 +61,11 @@
           "subject": "Add footer zoom slider, extract Invert preview, and tooltip hardening",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "zoom_slider",
+            "invert_pages"
+          ]
         },
         {
           "sha": "749c39da49b0f362f5a532b459cc7051e0656232",
@@ -55,6 +74,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "page_presets"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -63,7 +85,10 @@
           "subject": "Fix Heart icon, align tooltips to suite style, add page extraction, and align context menus",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "extract_pages"
+          ]
         },
         {
           "sha": "c8535b12940bbf7a4a3a8932f4081161fad1611e",
@@ -97,7 +122,11 @@
           "subject": "Add thumbnail page reordering, Explorer merge panel auto-open, and unsaved close confirmation",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "reorder_pages",
+            "unsaved_close"
+          ]
         },
         {
           "sha": "1fa222da79eda19c66b56aac6ca9e837eba5e9db",
@@ -660,7 +689,7 @@
       "suggested_version": "v0.5.0",
       "review_count": 5,
       "security_count": 1,
-      "user": 53,
+      "user": 54,
       "internal": 2,
       "noise": 22,
       "tag_date": "2026-12-09",
@@ -3428,7 +3457,11 @@
           "subject": "Fix audit findings in native hardening, previews and i18n",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "preview_cleanup",
+            "folder_scan"
+          ]
         },
         {
           "sha": "8be3a30b7bbb67626cecfa9225d0fe5d6fe85bbe",
@@ -3937,10 +3970,18 @@
       "latest_tag": "v0.3.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 36,
-      "merges": 29,
-      "github_total": 65,
+      "total": 37,
+      "merges": 30,
+      "github_total": 67,
       "commits": [
+        {
+          "sha": "20a03baf00c254e79af81a88d293cd4118927ba5",
+          "date": "2026-12-27",
+          "subject": "Run live provider checks on a schedule and manual dispatch",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "378dd5e83adc046624289b27df8051c06badb2e3",
           "date": "2026-12-27",
@@ -3994,6 +4035,10 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "shortcut_status",
+            "translated_errors"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -4256,7 +4301,7 @@
       "security_count": 0,
       "user": 23,
       "internal": 2,
-      "noise": 11,
+      "noise": 12,
       "tag_date": "2026-12-23",
       "tag_days": 4,
       "oldest_days": 4,
@@ -4590,10 +4635,27 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 26,
-      "merges": 26,
-      "github_total": 52,
+      "total": 28,
+      "merges": 27,
+      "github_total": 55,
       "commits": [
+        {
+          "sha": "a43b59f18c60f64f54b888a5a7063c404d3a4b65",
+          "date": "2026-12-27",
+          "subject": "Share roving keyboard navigation for tabs and radiogroups",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "keyboard"
+        },
+        {
+          "sha": "6427af031fb98cacc88247c22a0766201da8a968",
+          "date": "2026-12-27",
+          "subject": "Improve settings panel layout, themes and i18n guards",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "118b8a7cb12e98cf201fb60217f349138cb31889",
           "date": "2026-12-26",
@@ -4828,13 +4890,13 @@
       "suggested_version": "v1.13.0",
       "review_count": 17,
       "security_count": 1,
-      "user": 21,
+      "user": 23,
       "internal": 1,
       "noise": 4,
       "tag_date": "2026-12-19",
       "tag_days": 8,
       "oldest_days": 8,
-      "range": "2026-12-19 - 2026-12-26"
+      "range": "2026-12-19 - 2026-12-27"
     },
     {
       "app": "CyberWall",
@@ -6262,6 +6324,25 @@
         "CyberWords": 36,
         "CyberViewer": 34,
         "CyberTray": 26,
+        "CyberWall": 25,
+        "CyberSnap": 5
+      }
+    },
+    {
+      "at": "2026-12-27T07:38:38+00:00",
+      "totals": {
+        "CyberPDF": 78,
+        "CyberNotes": 49,
+        "CyberGo": 46,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberPaste": 44,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberClock": 38,
+        "CyberWords": 37,
+        "CyberViewer": 34,
+        "CyberTray": 28,
         "CyberWall": 25,
         "CyberSnap": 5
       }
