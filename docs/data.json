@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T20:50:49+00:00",
+  "generated_at": "2026-12-27T21:54:57+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -35,6 +35,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "first_use_help"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -527,6 +530,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "preloader_ready"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -536,6 +542,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "preloader_reuse"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -554,7 +563,10 @@
           "subject": "Add a branded preloader for Settings, About and the Viewer windows",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "loading_routes"
+          ]
         },
         {
           "sha": "be2f4fd2fe575f04cc8667bffe64c0931e01c535",
@@ -1032,7 +1044,10 @@
           "impact": "user",
           "kind": "improvement",
           "review": false,
-          "topic": "layout"
+          "topic": "layout",
+          "partial_outcomes": [
+            "medium_grid"
+          ]
         },
         {
           "sha": "fe2c0db26e1e2ff85aa968c3ca162b7ca0001982",
@@ -1373,7 +1388,10 @@
           "impact": "user",
           "kind": "improvement",
           "review": false,
-          "topic": "settings"
+          "topic": "settings",
+          "partial_outcomes": [
+            "current_step"
+          ]
         },
         {
           "sha": "a562ffa69113371ab7884d5b90f97947b4da55b5",
@@ -6138,6 +6156,25 @@
     },
     {
       "at": "2026-12-27T20:50:49+00:00",
+      "totals": {
+        "CyberNotes": 51,
+        "CyberPaste": 51,
+        "CyberGo": 48,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberFeeds": 43,
+        "CyberFiles": 41,
+        "CyberWords": 40,
+        "CyberClock": 38,
+        "CyberViewer": 34,
+        "CyberTray": 31,
+        "CyberWall": 25,
+        "CyberSnap": 10,
+        "CyberPDF": 0
+      }
+    },
+    {
+      "at": "2026-12-27T21:54:57+00:00",
       "totals": {
         "CyberNotes": 51,
         "CyberPaste": 51,
