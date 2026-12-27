@@ -764,6 +764,15 @@ const evidenceNotes = new Map([
 ]);
 
 const partialNotes = new Map([
+  ['section_intro', ['Each settings section has a title and a short description.', 'Cada sección de configuración tiene un título y una breve descripción.']],
+  ['localized_tips', ['Changing the language dismisses open tooltips in the previous language.', 'Al cambiar de idioma se cierran las ayudas emergentes que seguían en el idioma anterior.']],
+  ['tray_shortcuts', ['Open keyboard shortcuts from the Help menu in the system tray.', 'Abre los atajos de teclado desde el menú Ayuda de la bandeja del sistema.']],
+  ['launch_label', ['The startup lock label tells you whether you will need a PIN or a password.', 'La opción de bloqueo al iniciar indica si se pedirá un PIN o una contraseña.']],
+  ['visible_tabs', ['Use Home and End to reach the first and last visible settings tabs.', 'Usa Inicio y Fin para ir a la primera y la última pestaña visible de configuración.']],
+  ['theme_arrows', ['Use the arrow keys to choose a theme in Settings.', 'Usa las flechas del teclado para elegir un tema en Configuración.']],
+  ['settings_shortcuts', ['Open the keyboard shortcuts list from Settings.', 'Abre la lista de atajos de teclado desde Configuración.']],
+  ['help_flyout', ['In the More menu, press Right Arrow on Help to open its side panel.', 'En el menú Más, pulsa la flecha derecha sobre Ayuda para abrir su panel lateral.']],
+  ['help_return', ['Press Left Arrow in the Help panel to return focus to Help.', 'Pulsa la flecha izquierda en el panel de Ayuda para devolver el foco a Ayuda.']],
   ['fit_mode', ['Switch fit modes from the footer.', 'Cambia el modo de ajuste desde el pie de la ventana.']],
   ['zoom_tip', ['See the zoom percentage as you drag the slider.', 'Consulta el porcentaje de zoom mientras arrastras el control deslizante.']],
   ['zoom_slider', ['Adjust zoom with the slider in the status bar.', 'Ajusta el zoom con el control deslizante de la barra de estado.']],
@@ -777,6 +786,32 @@ const partialNotes = new Map([
   ['shortcut_status', ['Settings show the registration status of lookup and search shortcuts.', 'La configuración muestra el estado de registro de los atajos de consulta y búsqueda.']],
   ['translated_errors', ['Lookup errors use translated messages.', 'Los errores de consulta muestran mensajes traducidos.']]
 ]);
+
+// Combine only when both effects occur in the same app and release range.
+const combinedNotes = [
+  ['help_flyout', 'help_return', [
+    'In the More menu, press Right Arrow on Help to open its side panel and Left Arrow to return to Help.',
+    'En el menú Más, pulsa la flecha derecha sobre Ayuda para abrir su panel lateral y la izquierda para volver a Ayuda.'
+  ]]
+];
+
+function groupPartialDrafts(mixed) {
+  const sources = new Map();
+  for (const {commit,partial} of mixed) {
+    for (const note of partial) {
+      if (!sources.has(note)) sources.set(note,new Map());
+      sources.get(note).set(commit.sha,commit);
+    }
+  }
+  for (const [left,right,combined] of combinedNotes) {
+    const a = partialNotes.get(left), b = partialNotes.get(right);
+    if (!sources.has(a) || !sources.has(b)) continue;
+    sources.set(combined,new Map([...sources.get(a),...sources.get(b)]));
+    sources.delete(a);
+    sources.delete(b);
+  }
+  return sources;
+}
 
 function draftDecision(c) {
   if (c.impact!=='user') return {note:c.kind==='docs' ? matchOutcome(c) : null};
@@ -819,6 +854,11 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
     const commits = (app.commits || []).filter(c=>!publicOnly || c.impact==='user');
     if (!app.total || (publicOnly && !commits.length)) continue;
     // Merge repeated outcomes while keeping every source in the coverage ledger.
+    const reviewText = c => {
+      const hint = hints[c.reason || c.verify] || (c.kind==='security' ? hints.security :
+        c.kind==='breaking' ? hints.contract : c.review ? hints.ambiguous : null);
+      return hint ? hint.join(' / ') : '—';
+    };
     const commitUrl = c => 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
     const groups = new Map();
     const ledger = [];
@@ -896,9 +936,12 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
       lines.push('**Partial drafts / Borradores parciales · '+mixed.length+'**','',
         'Check the remaining changes in each diff before assigning highlight IDs.',
         'Comprueba los demás cambios de cada diff antes de asignar identificadores de novedades.','');
-      for (const {commit,partial} of mixed) {
-        lines.push('['+commit.sha.slice(0,8)+']('+commitUrl(commit)+')','');
-        for (const [english,spanish] of partial) lines.push('- EN · '+english,'- ES · '+spanish);
+      for (const [[english,spanish],sources] of groupPartialDrafts(mixed)) {
+        lines.push('- EN · '+english,'- ES · '+spanish);
+        for (const c of sources.values()) {
+          const review = reviewText(c);
+          lines.push('  - ['+c.sha.slice(0,8)+']('+commitUrl(c)+')'+(review==='—' ? '' : ' · ⚠ '+review));
+        }
         lines.push('');
       }
     }
@@ -921,9 +964,7 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
         const id = audit || ids.get(note) || (c.impact==='user' ? 'Draft / Redactar' :
           c.impact==='internal' ? 'Internal / Interno' : 'Noise / Ruido');
         const url = commitUrl(c);
-        const hint = hints[c.reason || c.verify] || (c.kind==='security' ? hints.security :
-          c.kind==='breaking' ? hints.contract : c.review ? hints.ambiguous : null);
-        const review = hint ? hint.join(' / ') : '—';
+        const review = reviewText(c);
         const category = categoryNames.get(note?.category || c.kind) ||
           (c.kind==='tests' ? 'Tests / Pruebas' : c.kind==='breaking' ? 'Compatibility / Compatibilidad' : 'Review / Revisar');
         lines.push(id+' | '+category+' | ['+c.sha.slice(0,8)+']('+url+') | '+escape(c.subject)+' | '+review);
