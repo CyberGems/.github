@@ -145,6 +145,7 @@ Choose the current selection or all apps and download **Agent draft · EN + ES (
 
 Each app has an English summary and grouped highlights, a Spanish mirror inside `<details>` and a separate audit. Copy the reviewed summaries and lists into the matching fields of the app template. Preserve its summary markers, version variables, links and installation guidance.
 
+- **Awaiting wording** counts missing text independently of review alerts. The audit retains support-only work and exact reversals of a single product file. Check mixed changes and every alert even when a bullet already exists.
 - The browser proposes bilingual wording from recognized commit subjects. Check the linked diffs for omissions, mixed changes, reversals and security implications.
 - H1, H2 and subsequent IDs follow the final bullet order in both languages. Related commits can share an ID. Complete rows marked **Draft** and verify the impact of internal changes before assigning coverage.
 - For an unfamiliar subject the audit retains its original text and link. Check the full inventory, update the audit after editing and validate the rendered release before publishing. Keep the audit outside the release body.
@@ -155,6 +156,7 @@ Elige la selección actual o todas las aplicaciones y descarga **Borrador para e
 
 Cada aplicación tiene un resumen y novedades agrupadas en inglés, la versión en español dentro de `<details>` y una auditoría aparte. Copia los resúmenes y las listas revisados en los campos correspondientes de la plantilla. Conserva los marcadores de resumen, las variables de versión, los enlaces y las instrucciones de instalación.
 
+- **Por redactar** cuenta los textos pendientes por separado de las alertas de revisión. La auditoría conserva los cambios exclusivamente auxiliares y las reversiones exactas de un único archivo de producto. Comprueba los cambios mixtos y cada alerta aunque ya exista una viñeta.
 - El navegador propone textos bilingües a partir de los asuntos de commit que reconoce. Revisa los diffs enlazados para detectar omisiones, cambios mixtos, reversiones e implicaciones de seguridad.
 - H1, H2 y los siguientes identificadores siguen el orden final de las viñetas en ambos idiomas. Los commits relacionados pueden compartir un identificador. Completa las filas marcadas **Redactar** y comprueba el impacto de los cambios internos antes de asignar la cobertura.
 - Si el asunto es desconocido, la auditoría conserva el texto original y su enlace. Revisa el inventario completo, actualiza la auditoría tras editar y valida las notas renderizadas antes de publicar. Deja la auditoría fuera de la publicación.

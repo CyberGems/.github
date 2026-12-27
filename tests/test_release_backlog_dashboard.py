@@ -28,6 +28,30 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_wording_requires_complete_product_scope(self):
+        signal = release_backlog_dashboard.draft_signal
+        self.assertEqual(signal(["tests/x.cs", "scripts/check-ui.mjs"], ""), "support")
+        self.assertIsNone(signal(["tests/x.cs", "src/real.rs"], ""))
+        patch = 'diff --git a/src/ui.tsx b/src/ui.tsx\n+ aria-keyshortcuts="Control+/"'
+        self.assertEqual(signal(["src/ui.tsx", "tests/a.cs"], patch), "accessibility")
+        self.assertIsNone(signal(["src/ui.tsx", "src/other.bin"], patch))
+        self.assertIsNone(signal(["src/ui.tsx"], patch+"\n+other()"))
+        self.assertIsNone(signal([], ""))
+
+    def test_reversal_requires_exact_product_identity_and_preserves_alerts(self):
+        dashboard = release_backlog_dashboard
+        changes = [dict(sha=sha, impact="user", kind="other", review=True) for sha in ("a", "b")]
+        history = {"x": [("b", "1", "1", "new", "old", "M"), ("a", "1", "1", "old", "new", "M")]}
+        paths = {"a": ["x", "tests/a.ts"], "b": ["x", "extra"]}
+        with mock.patch.object(dashboard, "git_ok", return_value=True):
+            dashboard.mark_cancellations(self.root, changes, paths, history)
+            self.assertNotIn("draft_signal", changes[0])
+            paths["b"] = ["x"]
+            dashboard.mark_cancellations(self.root, changes, paths, history)
+        for change in changes:
+            self.assertEqual(change["draft_signal"], "cancelled")
+            self.assertTrue(change["review"])
+
     def test_app_repos_skips_excluded_wiki_and_non_repos(self) -> None:
         self.make_repo("CyberClock")
         for name in release_backlog_dashboard.EXCLUDED_DIRS:
@@ -127,7 +151,7 @@ class InsightsTest(unittest.TestCase):
                "def\t2026-12-01\tfeat: add export\t\tfeat: add export\x00")
         dashboard = release_backlog_dashboard
         with mock.patch.object(dashboard, "default_branch", return_value="main"), mock.patch.object(
-            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "\x00abc\x00\nsrc/ui.cs\n\x00def\x00\nsrc/app.cs", "", "2026-11-30"]
+            dashboard, "git", side_effect=["v1.0.0", "", "3", log, "\x00abc\x00\n:100644 100644 a b M\tsrc/ui.cs\n\x00def\x00\n:100644 100644 c d M\tsrc/app.cs", "", "2026-11-30"]
         ):
             app = dashboard.collect_app(pathlib.Path("CyberClock"), False)
         self.assertEqual(app["total"], 2)

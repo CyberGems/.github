@@ -300,14 +300,41 @@ function matchOutcome(commit) {
   return null;
 }
 
+const evidenceNotes = new Map([
+  ['casing', ['improvement', 'Settings labels keep their original capitalization.', 'Las etiquetas de configuración conservan sus mayúsculas y minúsculas originales.']],
+  ['accessibility', ['improvement', 'Assistive technologies receive more information about menu controls.', 'Las tecnologías de asistencia reciben más información sobre los controles del menú.']],
+  ['installer', ['improvement', 'The installer places the shortcut directly in the Start menu.', 'El instalador coloca el acceso directo en la raíz del menú Inicio.']],
+  ['shadow', ['fix', 'The tray pinning tip shows its full shadow.', 'El aviso para fijar el icono en la bandeja muestra la sombra completa.']],
+  ['notices', ['fix', 'Update notes hide the installation notice even when its heading uses a different icon.', 'Las notas de actualización ocultan el aviso de instalación aunque cambie el icono del encabezado.']],
+  ['sidebar', ['fix', 'The sidebar reappears when you widen the window.', 'La barra lateral vuelve a aparecer al ensanchar la ventana.']],
+  ['onboarding', ['fix', 'The automatic tray pinning tip waits until you finish setup.', 'El aviso automático para fijar el icono en la bandeja espera a que termines la configuración.']],
+  ['star', ['improvement', 'The GitHub star action has moved within the menu.', 'La opción de dar una estrella en GitHub ha cambiado de posición en el menú.']]
+]);
+
+function draftDecision(c) {
+  if (c.impact!=='user') return {note:c.kind==='docs' ? matchOutcome(c) : null};
+  if (c.kind==='breaking' || c.kind==='security') return {note:matchOutcome(c)};
+  if (c.draft_signal==='support') return {audit:'Support files / Archivos auxiliares'};
+  if (c.draft_signal==='cancelled') return {audit:'No net change / Sin cambio neto'};
+  const evidence = evidenceNotes.get(c.draft_signal);
+  if (!evidence) return {note:matchOutcome(c)};
+  const [category,english,spanish] = evidence;
+  return {note:{category,english,spanish}};
+}
+
+function needsWording(c) {
+  const {note,audit} = draftDecision(c);
+  return c.impact==='user' && !note && !audit;
+}
+
 // Indexes follow HIGHLIGHT_GROUPS in check_release_notes.py. Both languages
 // are rendered from the same ordered list so H1..Hn refer to the same changes.
 function buildReleaseDraft(apps, publicOnly, labels, hints) {
   const order = ['feature','improvement','fix','security','maintenance','docs'];
   const lines = ['# Release notes draft / Borrador de notas de publicación','',
-    '> **EN** · This draft uses commit subjects. Treat the original messages as evidence only. Verify each suggested outcome in the diff and write the missing items in English and Spanish.',
+    '> **EN** · This draft uses commit subjects and selected diff patterns. Treat the original messages as evidence only. Verify each suggested outcome in the diff and write the missing items in English and Spanish.',
     '>',
-    '> **ES** · Este borrador parte de los asuntos de los commits. Usa los mensajes originales solo como evidencia. Comprueba cada propuesta en el diff y redacta los cambios pendientes en inglés y español.','',
+    '> **ES** · Este borrador usa los asuntos de los commits y patrones de los cambios de código. Usa los mensajes originales solo como evidencia. Comprueba cada propuesta en el diff y redacta los cambios pendientes en inglés y español.','',
     'Check each tag range and version. Split mixed commits across highlights when necessary.',
     'Comprueba el intervalo y la versión de cada aplicación. Reparte los commits mixtos entre varias viñetas cuando sea necesario.','',
     'Copy the summaries and highlights into the original template. Keep its summary markers, installation instructions and download links. Exclude the audit from the release.',
@@ -322,9 +349,9 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
     const groups = new Map();
     const ledger = [];
     for (const c of commits) {
-      const note = (c.impact==='user' || c.kind==='docs') ? matchOutcome(c) : null;
+      const {note,audit} = draftDecision(c);
       if (note && !groups.has(note.english)) groups.set(note.english,note);
-      ledger.push({commit:c,note:groups.get(note?.english)});
+      ledger.push({commit:c,audit,note:groups.get(note?.english)});
     }
     const entries = order.flatMap(key=>Array.from(groups.values()).filter(note=>note.category===key));
     const version = app.suggested_version ? escape(app.suggested_version) : '[TBD / Por confirmar]';
@@ -388,7 +415,7 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
       'Ejecuta inventory, asigna cobertura a cada commit visible y ejecuta check sobre las notas renderizadas. Agrupa los cambios afines y omite el trabajo interno.','');
     if (publicOnly) lines.push('Partial audit. Run inventory on the full range. / Auditoría parcial. Ejecuta inventory sobre el intervalo completo.','');
     // Keep every source reachable even when there is no safe bilingual wording.
-    const pending = ledger.filter(row=>!row.note && row.commit.impact==='user').length;
+    const pending = ledger.filter(row=>!row.note && !row.audit && row.commit.impact==='user').length;
     if (pending) lines.push('User changes awaiting wording / Cambios de usuario por redactar · '+pending,'');
     if ((app.total>=40 && entries.length<8) || (app.user>=15 && entries.length<6)) {
       lines.push('Check coverage against the full range. / Contrasta la cobertura con el intervalo completo.','');
@@ -405,8 +432,8 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
       lines.push('ID | Category / Categoría | Commit | Original subject / Asunto original | Review / Revisión',
         '--- | --- | --- | --- | ---');
       const ids = new Map(entries.map((note,i)=>[note,'H'+(i+1)]));
-      for (const {commit:c,note} of ledger) {
-        const id = ids.get(note) || (c.impact==='user' ? 'Draft / Redactar' :
+      for (const {commit:c,note,audit} of ledger) {
+        const id = audit || ids.get(note) || (c.impact==='user' ? 'Draft / Redactar' :
           c.impact==='internal' ? 'Internal / Interno' : 'Noise / Ruido');
         const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
         const hint = hints[c.reason || c.verify] || (c.kind==='security' ? hints.security :

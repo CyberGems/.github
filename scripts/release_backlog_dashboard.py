@@ -175,12 +175,90 @@ def classify_change(subject: str, breaking: bool, paths: list[str]) -> tuple[str
     return kind, impact
 
 
-def changed_paths(repo: Path, revision: str) -> dict[str, list[str]]:
-    """Read paths in one pass without fetching blobs from partial clones."""
+def changed_paths(repo: Path, revision: str):
+    """Read paths and mode/blob transitions in one pass, newest first."""
     raw = git(repo, "log", "--no-merges", "--no-renames", "--format=%x00%H%x00",
-              "--name-only", revision)
+              "--raw", "--no-abbrev", revision)
     parts = raw.split("\0")
-    return {sha: names.strip().splitlines() for sha, names in zip(parts[1::2], parts[2::2])}
+    paths, history = {}, {}
+    for sha, records in zip(parts[1::2], parts[2::2]):
+        paths[sha] = []
+        for record in records.strip().splitlines():
+            meta, sep, path = record.partition("\t")
+            if not sep or not meta.startswith(":"):
+                raise ValueError(f"Invalid raw change for {sha}")
+            before, after, old, new, status = meta[1:].split()
+            paths[sha].append(path)
+            history.setdefault(path, []).append((sha, before, after, old, new, status))
+    return paths, history
+
+
+def mark_cancellations(repo, commits, paths, history):
+    """Only pair adjacent edits to one product file with an exact, verified reversal."""
+    by_sha = {c["sha"]: c for c in commits}
+    for path, edits in history.items():
+        for recent, prior in zip(edits, edits[1:]):
+            newer, older = recent[0], prior[0]
+            if recent[5] != "M" or recent[1:5] != (prior[2], prior[1], prior[4], prior[3]):
+                continue
+            pair = [by_sha[newer], by_sha[older]]
+            if any([f for f in paths[c["sha"]] if not support_path(f)] != [path] or c["impact"] != "user" or
+                   c["kind"] in ("breaking", "security") or c.get("draft_signal") in ("support", "cancelled")
+                   for c in pair):
+                continue
+            if (git_ok(repo, "merge-base", "--is-ancestor", older, newer)
+                    and git_ok(repo, "diff", "--quiet", older+"^", newer, "--", path)):
+                for c in pair:
+                    c["draft_signal"] = "cancelled"
+
+
+def support_path(path: str) -> bool:
+    return bool(re.search(
+        r"^(?:tests?/|scripts/(?:e2e[-.]|check-|capture-|smoke\.|Test-DesktopE2E\.ps1$)|"
+        r"docs/screenshots/|readme(?:\.es)?\.md$)|(?:\.test\.|\.spec\.|Tests\.cs$|\.checks\.[mc]js$)",
+        path, re.I))
+
+
+def draft_signal(paths: list[str], patch: str) -> str | None:
+    """Use full file scope for exclusions and only product hunks for suggested copy."""
+    live = {path for path in paths if not support_path(path)}
+    if not live:
+        return "support" if paths else None
+    blocks = re.findall(r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
+    if not live.issubset(path for path, _ in blocks):
+        return None
+    lines = [line for path, block in blocks if path in live for line in block.splitlines()
+             if line.startswith(("+", "-")) and not line.startswith(("+++ ", "--- "))]
+    added = "\n".join(line[1:] for line in lines if line.startswith("+"))
+    removed = "\n".join(line[1:] for line in lines if line.startswith("-"))
+    if not removed and re.fullmatch(r'\s*(?:aria-keyshortcuts|AutomationProperties\.Name)="[^"]+"\s*', added):
+        return "accessibility"
+    casing = r"""text-transform:\s*uppercase;|textTransform: ['"]uppercase['"],|\buppercase\b"""
+    if any("settings" in path.lower() for path in live) and re.search(casing, removed):
+        normalized = re.sub(casing, "", removed)
+        if normalized.split() == added.split() and not re.search(casing, added):
+            return "casing"
+    if len(live) == 1:
+        path = next(iter(live))
+        if (path.endswith(".xaml") and 'x:Name="MoreStarItem"' in added and "GitHubStar" in added
+                and added.split() == removed.split()):
+            return "star"
+        if (path.endswith(".iss") and "{autoprograms}" in added and "{group}" in removed
+                and "DefaultGroupName=" in removed):
+            return "installer"
+        if (path.endswith("TrayPinTipWindow.xaml") and "DropShadowEffect" in added
+                and 'Background="Transparent"' in added and "clipped" in added and "Margin=" in added):
+            return "shadow"
+        if (path.endswith("updates.ts") and ".replace(/^#{2,4}" in added
+                and "Before you install|Antes de instalar" in added and "Before you install" in removed):
+            return "notices"
+        if ("useSyncExternalStore" in added and "matchMedia" in added and "useState" in removed
+                and "sidebar" in added.lower() and "narrowWindow" in added):
+            return "sidebar"
+    if (all(path.endswith(("configEffects.ts", "trayPinTip.ts", "trayPinTipWindow.ts")) for path in live)
+            and "onboardingDone === true" in added and "schedulePinTip:" in added and "shortcuts" in removed):
+        return "onboarding"
+    return None
 
 
 def product_delta(patch: str) -> tuple[str, str, str]:
@@ -285,7 +363,7 @@ def refine_change(commit: dict, patch: str) -> None:
         commit.update(kind="improvement", impact="user", topic="layout")
 
 
-def enrich_commits(repo: Path, commits: list[dict]) -> None:
+def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
     """Batch product patches, including tests, without publishing code or commit bodies."""
     candidates = {c["sha"]: c for c in commits if c["kind"] not in ("maintenance", "docs", "tests")}
     if not candidates:
@@ -293,11 +371,16 @@ def enrich_commits(repo: Path, commits: list[dict]) -> None:
     patches = git(repo, "log", "--no-walk=unsorted", "--stdin", "--format=%x00%H%x00",
                   "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", "-p", "--",
                   "*.cs", "*.xaml", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
-                  "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1",
+                  "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1", "*.iss",
                   stdin_text="\n".join(candidates)+"\n")
     parts = patches.split("\0")
     for sha, patch in zip(parts[1::2], parts[2::2]):
-        refine_change(candidates[sha], patch)
+        commit = candidates[sha]
+        refine_change(commit, patch)
+        if commit["impact"] == "user" and commit["kind"] not in ("security", "breaking"):
+            signal = draft_signal(paths[sha], patch)
+            if signal:
+                commit["draft_signal"] = signal
     for commit in candidates.values():
         commit["review"] = commit["kind"] in ("breaking", "other", "security")
         if commit["review"] and "reason" not in commit:
@@ -391,7 +474,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
         "--pretty=format:%H%x09%ad%x09%s%x09%(trailers:key=BREAKING-CHANGE,valueonly,separator=%x20)%x09%B%x00",
         range_ref,
     )
-    paths = changed_paths(repo, range_ref)
+    paths, history = changed_paths(repo, range_ref)
     commits = []
     for record in log.split("\0"):
         if not record.strip():
@@ -403,7 +486,8 @@ def collect_app(repo: Path, fetch: bool) -> dict:
             "sha": sha, "date": day, "subject": subject,
             "impact": impact, "kind": kind, "review": kind in ("other", "security", "breaking"),
         })
-    enrich_commits(repo, commits)
+    enrich_commits(repo, commits, paths)
+    mark_cancellations(repo, commits, paths, history)
     dates = [commit["date"] for commit in commits]
     impacts = [commit["impact"] for commit in commits]
     counts = {key: impacts.count(key) for key in ("user", "internal", "noise")}
@@ -1021,23 +1105,30 @@ __ROBOTS_META__
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
+    const wording = new Set(app.commits.filter(needsWording));
     const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}${wording.has(c)?t(' · Por redactar',' · Awaiting wording'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
     ).join('')+'</ul>';
-    if (pending.size) {
-      const filter = document.createElement('button');
-      filter.className = 'secondary';
-      filter.setAttribute('aria-pressed','false');
-      filter.textContent = t('Solo pendientes','Pending only')+' · '+pending.size;
-      filter.onclick = () => {
-        const active = filter.getAttribute('aria-pressed') !== 'true';
-        filter.setAttribute('aria-pressed',String(active));
-        filter.textContent = active ? t('Ver todos','Show all') : t('Solo pendientes','Pending only')+' · '+pending.size;
-        container.querySelectorAll('li').forEach((li,i)=>li.hidden=active && !pending.has(app.commits[i]));
+    const filters = [
+      [pending,t('Solo por revisar','Review only')],
+      [wording,t('Solo por redactar','Awaiting wording only')]
+    ];
+    const buttons = [];
+    for (const [set,label] of filters) {
+      if (!set.size) continue;
+      const button = document.createElement('button');
+      button.className = 'secondary';
+      button.setAttribute('aria-pressed','false');
+      button.textContent = label+' · '+set.size;
+      button.onclick = () => {
+        const active = button.getAttribute('aria-pressed') !== 'true';
+        for (const other of buttons) other.setAttribute('aria-pressed',String(active && other===button));
+        container.querySelectorAll('li').forEach((li,i)=>li.hidden=active && !set.has(app.commits[i]));
       };
-      container.prepend(filter);
+      buttons.push(button);
+      container.insertBefore(button,container.querySelector('ul'));
     }
   }
 
@@ -1091,7 +1182,8 @@ __DRAFT_ENGINE__
     $('k-user').textContent = counts[0];
     $('k-top').textContent = rows.length ? rows.reduce((a,b) => a.total>b.total?a:b).app : '—';
     $('summary').textContent = t('Selección','Selection')+' · '+total+' / '+report.apps.reduce((sum,a)=>sum+a.total,0)+
-      t(' commits sin fusiones',' non-merge commits');
+      t(' commits sin fusiones',' non-merge commits')+
+      t(' · Por redactar',' · Awaiting wording')+' · '+rows.reduce((n,a)=>n+(a.commits || []).filter(needsWording).length,0);
     timestamp();
     $('errors').textContent = (report.errors || []).join(' · ');
     $('json').disabled = false;
@@ -1120,10 +1212,12 @@ __DRAFT_ENGINE__
       const driver = a.suggested_version && ['breaking','feature','security','fix','improvement'].find(key =>
         changes.some(c=>c.kind===key && c.impact==='user'));
       const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
+      const wording = changes.filter(needsWording).length;
       const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;
       const examples = evidence.slice(0,3).map(c=>
         link('commit/'+encodeURIComponent(c.sha),c.subject)).join('<br>');
       const basis = [driver ? kinds()[driver]+' · '+evidence.length : '',
+        wording ? t('Por redactar','Awaiting wording')+' · '+wording : '',
         review ? t('Por revisar','To review')+' · '+review : '',
         examples ? `<details><summary>${t('Motivos','Reasons')}</summary>${examples}</details>` : '']
         .filter(Boolean).join('<br>');
