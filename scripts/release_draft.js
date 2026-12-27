@@ -313,6 +313,21 @@ const evidenceNotes = new Map([
   ['star', ['improvement', 'The GitHub star action has moved within the menu.', 'La opción de dar una estrella en GitHub ha cambiado de posición en el menú.']]
 ]);
 
+const partialNotes = new Map([
+  ['fit_mode', ['Switch fit modes from the footer.', 'Cambia el modo de ajuste desde el pie de la ventana.']],
+  ['zoom_tip', ['See the zoom percentage as you drag the slider.', 'Consulta el porcentaje de zoom mientras arrastras el control deslizante.']],
+  ['zoom_slider', ['Adjust zoom with the slider in the status bar.', 'Ajusta el zoom con el control deslizante de la barra de estado.']],
+  ['invert_pages', ['Invert the page selection before extracting pages.', 'Invierte la selección de páginas antes de extraerlas.']],
+  ['page_presets', ['Choose a preset range in the page extraction dialog.', 'Elige un intervalo predefinido en el diálogo de extracción de páginas.']],
+  ['extract_pages', ['Extract selected pages into a separate PDF.', 'Extrae las páginas seleccionadas en un PDF independiente.']],
+  ['reorder_pages', ['Drag thumbnails to reorder pages and save the new order.', 'Arrastra las miniaturas para reordenar las páginas y guarda el nuevo orden.']],
+  ['unsaved_close', ['When closing a modified document, choose whether to save, discard changes or cancel.', 'Al cerrar un documento modificado, puedes guardar, descartar los cambios o cancelar.']],
+  ['preview_cleanup', ['The preview pane releases temporary PDF and media files when you switch items.', 'El panel de vista previa libera los archivos temporales de PDF y multimedia al cambiar de elemento.']],
+  ['folder_scan', ['Folder size calculations indicate when the scan is incomplete.', 'El cálculo del tamaño de una carpeta indica si la exploración quedó incompleta.']],
+  ['shortcut_status', ['Settings show the registration status of lookup and search shortcuts.', 'La configuración muestra el estado de registro de los atajos de consulta y búsqueda.']],
+  ['translated_errors', ['Lookup errors use translated messages.', 'Los errores de consulta muestran mensajes traducidos.']]
+]);
+
 function draftDecision(c) {
   if (c.impact!=='user') return {note:c.kind==='docs' ? matchOutcome(c) : null};
   if (c.kind==='breaking' || c.kind==='security') return {note:matchOutcome(c)};
@@ -320,6 +335,10 @@ function draftDecision(c) {
   if (c.draft_signal==='empty') return {audit:'Empty commit / Commit vacío'};
   if (c.draft_signal==='support') return {audit:'Support files / Archivos auxiliares'};
   if (c.draft_signal==='cancelled') return {audit:'No net change / Sin cambio neto'};
+  if (Array.isArray(c.partial_outcomes)) {
+    const partial = [...new Set(c.partial_outcomes)].map(key=>partialNotes.get(key)).filter(Boolean);
+    if (partial.length) return {partial};
+  }
   const evidence = evidenceNotes.get(c.draft_signal);
   if (!evidence) return {note:matchOutcome(c)};
   const [category,english,spanish] = evidence;
@@ -327,7 +346,7 @@ function draftDecision(c) {
 }
 
 function needsWording(c) {
-  const {note,audit} = draftDecision(c);
+  const {note,audit,partial} = draftDecision(c);
   return c.impact==='user' && !note && !audit;
 }
 
@@ -350,12 +369,13 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
     const commits = (app.commits || []).filter(c=>!publicOnly || c.impact==='user');
     if (!app.total || (publicOnly && !commits.length)) continue;
     // Merge repeated outcomes while keeping every source in the coverage ledger.
+    const commitUrl = c => 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
     const groups = new Map();
     const ledger = [];
     for (const c of commits) {
-      const {note,audit} = draftDecision(c);
+      const {note,audit,partial} = draftDecision(c);
       if (note && !groups.has(note.english)) groups.set(note.english,note);
-      ledger.push({commit:c,audit,note:groups.get(note?.english)});
+      ledger.push({commit:c,audit,partial,note:groups.get(note?.english)});
     }
     const entries = order.flatMap(key=>Array.from(groups.values()).filter(note=>note.category===key));
     const version = app.suggested_version ? escape(app.suggested_version) : '[TBD / Por confirmar]';
@@ -421,6 +441,17 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
     // Keep every source reachable even when there is no safe bilingual wording.
     const pending = ledger.filter(row=>!row.note && !row.audit && row.commit.impact==='user').length;
     if (pending) lines.push('User changes awaiting wording / Cambios de usuario por redactar · '+pending,'');
+    const mixed = ledger.filter(row=>row.partial);
+    if (mixed.length) {
+      lines.push('**Partial drafts / Borradores parciales · '+mixed.length+'**','',
+        'Check the remaining changes in each diff before assigning highlight IDs.',
+        'Comprueba los demás cambios de cada diff antes de asignar identificadores de novedades.','');
+      for (const {commit,partial} of mixed) {
+        lines.push('['+commit.sha.slice(0,8)+']('+commitUrl(commit)+')','');
+        for (const [english,spanish] of partial) lines.push('- EN · '+english,'- ES · '+spanish);
+        lines.push('');
+      }
+    }
     if ((app.total>=40 && entries.length<8) || (app.user>=15 && entries.length<6)) {
       lines.push('Check coverage against the full range. / Contrasta la cobertura con el intervalo completo.','');
     }
@@ -439,7 +470,7 @@ function buildReleaseDraft(apps, publicOnly, labels, hints) {
       for (const {commit:c,note,audit} of ledger) {
         const id = audit || ids.get(note) || (c.impact==='user' ? 'Draft / Redactar' :
           c.impact==='internal' ? 'Internal / Interno' : 'Noise / Ruido');
-        const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
+        const url = commitUrl(c);
         const hint = hints[c.reason || c.verify] || (c.kind==='security' ? hints.security :
           c.kind==='breaking' ? hints.contract : c.review ? hints.ambiguous : null);
         const review = hint ? hint.join(' / ') : '—';
