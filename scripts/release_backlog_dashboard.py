@@ -855,6 +855,80 @@ def reusable_preloader(code):
         and code.count("wait_for_window_preloader_show(preloader_generation).await;") >= 3)
 
 
+def retained_menu_and_settings_changes(additions, read_source):
+    """Check the original behavior, the transition and the surviving UI wiring."""
+    def survives(path, *tokens):
+        return all(all(token in source for token in tokens) for source in read_source(path)[1:])
+
+    def moved(path, before, *after):
+        parent, changed, tip = read_source(path)
+        return (before in parent and after[0] not in parent
+                and all(before not in source and all(token in source for token in after)
+                        for source in (changed, tip)))
+
+    def fuchsia_labels():
+        for lang, label in (("es", "Fucsia"), ("fr", "Fuchsia"), ("it", "Fucsia"), ("pt", "Fúcsia")):
+            try:
+                old, current, tip = [json.loads(source)["tints"]["pink"] for source in
+                                     read_source(f"src/i18n/locales/{lang}.json")]
+            except (ValueError, KeyError, TypeError):
+                return False
+            if old == label or current != label or tip != label:
+                return False
+        return True
+
+    for path, added in additions.items():
+        if path.endswith("/tray-menu.js") and "document.documentElement.lang = htmlLang;" in added:
+            if (moved(path, "document.documentElement.lang = currentState.lang;",
+                      "currentState.htmlLang || currentState.lang", "document.documentElement.lang = htmlLang;")
+                    and survives("electron/main.ts", "htmlLang: htmlLang(lang)")
+                    and survives("shared/languages.ts", "return languageInfo(value).htmlLang;")
+                    and all(re.search(r'"pt":\s*\{[^{}]*"htmlLang":\s*"pt-BR"', source)
+                            for source in read_source("shared/languages.json")[1:])):
+                yield "tray_locale"
+        elif path.endswith("/tints.ts") and "#c723ac" in added:
+            old, current, tip = read_source(path)
+            def pink(source):
+                return re.findall(r"base: '(#[0-9a-f]+)'", source.partition("id: 'pink',")[2].split("},\n  {")[0])[:2]
+
+            if (pink(old) == ["#c23a7d", "#bd3577"] and pink(current) == pink(tip) == ["#c723ac", "#bf22a5"]
+                    and fuchsia_labels() and survives("src/components/SettingsModal.tsx", "TINTS.map((tint)",
+                    "copy.tints[tint.id]", "patch({ tint: tint.id })", "tint.light.base : tint.cybergo.base")):
+                yield "fuchsia_tint"
+        elif path.endswith("/App.tsx") and "menuRect.left - width - gap" in added:
+            if moved(path, "let left = rect.left - width - gap;", "let left = menuRect.left - width - gap;",
+                     "menuRect.right + gap", "moreMenuRef.current?.querySelector<HTMLElement>('[role=\"menu\"]')",
+                     "setHelpSubmenuPos({ top, left })", "left: helpSubmenuPos.left"):
+                yield "help_anchor"
+        elif path.endswith("/TrayIconService.cs") and "_helpMenuItem.Items.Add(_starItem);" in added:
+            old, current, tip = read_source(path)
+            def order(source):
+                return re.findall(r"_helpMenuItem\.Items\.Add\((_\w+)\);", source)
+
+            items = order(old)
+            if (items.count("_starItem") == items.count("_subWebsiteItem") == 1
+                    and items.index("_starItem") + 1 < items.index("_subWebsiteItem")
+                    and all(re.search(r"_helpMenuItem\.Items\.Add\(_starItem\);\s*"
+                                      r"_helpMenuItem\.Items\.Add\(_subWebsiteItem\);", source)
+                            and order(source).count("_starItem") == 1
+                            and "_starItem.Click += async (_, _) => await GitHubStarService.StarAsync();" in source
+                            for source in (current, tip))):
+                yield "tray_star_order"
+        elif path.endswith("/app.js") and "pulseConfigSaveSeparator();" in added:
+            old, current, tip = read_source(path)
+            if ("function setConfigAutosaveState(" in old and "pulseConfigSaveSeparator" not in old
+                    and all(re.search(r"function setConfigAutosaveState\([^)]*\) \{(?:(?!\n\}).)*?if \(!saved\) return;\s*pulseConfigSaveSeparator\(\);", source, re.S)
+                            and "const pulse = $('config-save-pulse')" in source
+                            and "pulse.classList.add('is-active')" in source
+                            and "setConfigAutosaveState(true)" in source for source in (current, tip))
+                    and survives("CyberViewer.html", 'class="config-save-separator-pulse" id="config-save-pulse"')
+                    and all(re.search(r"\.config-save-separator-pulse\.is-active\s*\{\s*animation: configSavePulse", css)
+                            and re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{\s*#modal-config "
+                                          r"\.config-save-separator-pulse\.is-active\s*\{\s*animation: none;", css)
+                            for css in read_source("css/app.css")[1:])):
+                yield "save_pulse"
+
+
 def retained_draft_hints(additions, read_source):
     """Require a control and its effect to agree in the patch and at the release tip."""
     def kept(path, *tokens):
@@ -1108,6 +1182,7 @@ def visible_outcomes(blocks, read_source, asset_present):
     notes.extend(retained_interactions(additions, read_source))
     notes.extend(retained_styles(additions, read_source))
     notes.extend(retained_details(additions, read_source))
+    notes.extend(retained_menu_and_settings_changes(additions, read_source))
     notes.extend(retained_draft_hints(additions, read_source))
     for path, body in additions.items():
         folder, _, name = path.rpartition("/")
