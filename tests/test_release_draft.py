@@ -25,16 +25,34 @@ def export(apps, public=False):
     # Evaluate the exact JavaScript included in both the snapshot and Pages.
     script = (SCRIPTS / "release_draft.js").read_text(encoding="utf-8")
     runner = """
-const {apps,publicOnly,groups} = JSON.parse(require('fs').readFileSync(0,'utf8'));
+const {apps,publicOnly,groups} = __PAYLOAD__;
 const hints = {ambiguous:['Review diff','Revisar diff'],security:['Check packages','Comprobar paquetes']};
 process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 """
     payload = {"apps": apps, "publicOnly": public, "groups": check.HIGHLIGHT_GROUPS}
-    return subprocess.run(["node", "-e", script + runner], input=json.dumps(payload), check=True,
+    source = script + runner.replace("__PAYLOAD__", json.dumps(payload))
+    return subprocess.run(["node", "-"], input=source, check=True,
                           text=True, encoding="utf-8", capture_output=True).stdout
 
 
 class DraftTests(unittest.TestCase):
+    def test_wording_and_alerts_are_independent(self):
+        changes = [
+            commit(1, "Update labels", draft_signal="casing", review=True),
+            commit(2, "Update labels again", draft_signal="casing"),
+            commit(3, "Add settings search", draft_signal="support", review=True),
+            commit(4, "Move controls", draft_signal="cancelled"),
+            commit(5, "Unknown change"),
+            commit(6, "Unknown contract", "breaking", draft_signal="support"),
+        ]
+        notes = export([app("Demo", changes)], public=True)
+        self.assertEqual(notes.count("Draft / Redactar"), 2)
+        self.assertEqual(notes.count("H1 |"), 2)
+        self.assertIn("mayúsculas y minúsculas", notes)
+        self.assertIn("Support files / Archivos auxiliares", notes)
+        self.assertIn("No net change / Sin cambio neto", notes)
+        self.assertEqual(notes.count("Review diff / Revisar diff"), 2)
+
     def test_page_and_offline_report_embed_the_same_engine(self):
         script = (SCRIPTS / "release_draft.js").read_text(encoding="utf-8").strip()
         for web in (True, False):
