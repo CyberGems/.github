@@ -36,6 +36,17 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_repeated_visible_effect_keeps_its_sources_and_alerts_per_app(self):
+        changes = [commit(i, "Style fields", review=True, partial_outcomes=["login_underline"])
+                   for i in range(1, 4)]
+        notes = export([app("One", changes[:2]), app("Two", changes[2:])])
+        self.assertEqual(notes.count("An underline shows"), 2)
+        self.assertEqual(notes.count("Una línea indica"), 2)
+        self.assertEqual(notes.count("Draft / Redactar"), 3)
+        self.assertEqual(notes.count("Review diff / Revisar diff"), 6)
+        for change in changes:
+            self.assertEqual(notes.count("/commit/" + change["sha"]), 2)
+
     def test_settings_group_retains_both_pending_rows_and_one_warning(self):
         changes = [commit(1, "Group settings", review=True, partial_outcomes=["general_groups"]),
                    commit(2, "Explain settings", review=False, partial_outcomes=["settings_explanations"])]

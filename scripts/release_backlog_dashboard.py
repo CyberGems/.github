@@ -691,7 +691,121 @@ def transition_outcomes(blocks, read_source):
     return [key for key, clauses in TRANSITIONS.items() if all(confirmed(*clause) for clause in clauses)]
 
 
-def partial_outcomes(patch: str, read_source=None) -> list[str]:
+def visible_outcomes(blocks, read_source, asset_present):
+    """Follow UI changes from the trigger through the rendered control in both trees."""
+    additions = {path: "\n".join(line[1:] for line in body.splitlines() if line.startswith("+"))
+                 for path, body in blocks}
+
+    def survives(path, *tokens):
+        return all(code and all(token in code for token in tokens) for code in read_source(path)[1:])
+
+    def changed(path, token):
+        return (token in additions.get(path, "") and token not in read_source(path)[0]
+                and survives(path, token))
+
+    def focus_line(path, wrapper, underline):
+        element = f'className="{underline}"'
+        if not changed(path, element):
+            return False
+        style = path
+        if path.endswith("/AppLockScreen.tsx") or underline == "search-underline":
+            style = path.rsplit("/components/", 1)[0] + "/index.css"
+        selector = f".{wrapper}:focus-within .{underline}"
+        if not changed(style, selector):
+            return False
+        field = re.compile(fr'<div className="{wrapper}\b[^"]*"[^>]*>((?:(?!</div>)[\s\S])*?)</div>')
+        for source in read_source(path)[1:]:
+            if not any("<input" in group and "<span " + element in group for group in field.findall(source)):
+                return False
+        for css in read_source(style)[1:]:
+            css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+            base = re.search(r"\." + underline + r"\s*\{([^{}]*)\}", css)
+            focus = re.search(re.escape(selector) + r"\s*\{([^{}]*)\}", css)
+            if not (base and focus and "opacity: 0" in base[1] and "height: 2px" in base[1]
+                    and "opacity: 1" in focus[1] and "scaleX(1)" in focus[1]):
+                return False
+        return True
+
+    def ten_colors(path, sheet):
+        if not changed(sheet, "grid-template-columns: repeat(10, 36px);"):
+            return False
+
+        def seeds(code):
+            preset = re.search(r"const PRESETS = \[(.*?)\];", code, re.S)
+            return re.findall(r'seed:\s*"(#[\da-fA-F]{6})"', preset[1]) if preset else []
+
+        old, current, tip = read_source(path)
+        colors = seeds(current), seeds(tip)
+        if len(seeds(old)) != 11 or any(len(items) != 10 or len(set(map(str.lower, items))) != 10 for items in colors):
+            return False
+        for cols, css in zip((6, 10, 10), read_source(sheet)):
+            rule = re.search(r"\.tint-grid\s*\{([^{}]*)\}", css)
+            if not rule or f"grid-template-columns: repeat({cols}, 36px);" not in rule[1]:
+                return False
+        directory = sheet.rsplit("/", 1)[0]
+        return (survives(path, "window.CCTint = { PRESETS")
+                and survives(directory + "/app.js", 'getElementById("tint-grid")', "window.CCTint.PRESETS.forEach(",
+                             "container.appendChild(sw);", "window.CCTint.normalizeSeed(p.seed)")
+                and survives(directory + "/index.html", 'class="tint-grid" id="tint-grid"'))
+
+    notes = []
+    for path, body in additions.items():
+        folder, _, name = path.rpartition("/")
+        if name == "MainWindow.cs" and changed(path, "ShowHudStatus(hudText, hudIcon);"):
+            if not survives(path, "UpdateStatus(statusMessage);"):
+                continue
+            if all(changed(path, f'hudText: Strings.Format("Page{action}Hud"')
+                   for action in ("Rotated", "Deleted", "Reordered")):
+                notes.append("page_feedback")
+        elif name in ("LockScreen.tsx", "AppLockScreen.tsx"):
+            if focus_line(path, "lock-field", "lock-underline") or focus_line(path, "login-field", "search-underline"):
+                notes.append("login_underline")
+        elif name == "CyberBot.tsx" and changed(path, "avatar.animate(frames, 400)"):
+            if (survives(path, "cyberBotTeleportFrames(previous, previousPlacement.current)",
+                         "idleAway || reducedMotion) return", "if (!frames) return")
+                    and survives(folder + "/cyberBotMotion.ts", "from.settingsVisible === to.settingsVisible",
+                                 "from.hidden || to.hidden) return null")):
+                notes.append("settings_motion")
+        elif name == "ProcessActions.cs" and changed(
+                path, "if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();"):
+            status = "ProcessProtectedSystemUnavailable"
+            ui = folder.rsplit(".Core/", 1)[0] + ".UI/MainWindow.ProcessCommands.cs"
+            if (changed(ui, f'SetStatus(Strings.T("{status}"));')
+                    and survives(ui, "ProcessCommandPolicy.IsProtectedSystemProcess(process)")
+                    and survives(path, "ProcessProtection.IsProtected(pid", "EngineErrorCodes.ProtectedSystemUnavailable")):
+                notes.append("protected_status")
+        elif name == "SettingsWindow.Appearance.cs" and changed(
+                path, "var singleColumn = width < HotkeysTwoColumnMinWidth;"):
+            ui = folder.rsplit("/", 1)[0]
+            if (survives(path, "HotkeysColumnsGrid.ActualWidth", "if (singleColumn)", "HotkeysTwoColumnMinWidth = 800;",
+                         "Grid.SetRow(GlobalShortcutsSection, 0)", "Grid.SetRow(AnnotationShortcutsSection, 1)",
+                         "Grid.SetRow(EditorShortcutsSection, 2)", "Grid.SetColumn(EditorShortcutsSection, 0)",
+                         "Grid.SetColumn(AnnotationShortcutsSection, 0)", "Grid.SetColumn(AnnotationShortcutsSection, 2)")
+                    and survives(ui + "/SettingsWindow.xaml.cs", "HotkeysColumnsGrid.SizeChanged +=",
+                                 "UpdateHotkeysColumnsLayout();")
+                    and survives(ui + "/SettingsWindow.xaml", 'x:Name="HotkeysColumnsGrid"')):
+                notes.append("shortcut_columns")
+        elif name == "tint.js" and "seed:" in body and ten_colors(path, folder.rsplit("/", 1)[0] + "/main/app.css"):
+            notes.append("tint_row")
+        elif asset_present and name == "TrayMenuForm.cs" and changed(path, "g.DrawImage(_suiteBrandLogo, gemRect)"):
+            ui = folder.rsplit("/", 1)[0]
+            if (survives(path, '_suiteBrandLogo = TrayMenuChrome.LoadEmbeddedImage("Assets.cybergems-logo.png")',
+                         "if (_suiteBrandLogo is not null)", "assembly.GetManifestResourceStream(name)",
+                         "IconKind.Gem, gemRect")
+                    and survives(ui + "/" + ui.split("/")[-1] + ".csproj",
+                                  r'EmbeddedResource Include="Assets\cybergems-logo.png"')
+                    and asset_present(ui + "/Assets/cybergems-logo.png")):
+                notes.append("tray_logo")
+        elif asset_present and name == "TrayMenu.tsx" and changed(path, "src={cybergemsLogoSvg}"):
+            if (survives(path, 'className="tray-brand-mark"', "img.src = cybergemsLogoPng",
+                         "import cybergemsLogoSvg from '../../../resources/cybergems-logo.svg'",
+                         "import cybergemsLogoPng from '../../../resources/cybergems-logo.png'")
+                    and all(asset_present(f"resources/cybergems-logo.{ext}") for ext in ("svg", "png"))):
+                notes.append("tray_logo")
+    return list(dict.fromkeys(notes))
+
+
+def partial_outcomes(patch: str, read_source=None, asset_present=None) -> list[str]:
     """Keep legacy code anchors isolated from CSS and compare transitions in product files."""
     product = [(path, block) for path, block in re.findall(
         r"^diff --git a/([^\n]+?) b/[^\n]*\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
@@ -704,6 +818,7 @@ def partial_outcomes(patch: str, read_source=None) -> list[str]:
     if read_source:
         outcomes.extend(transition_outcomes(blocks, read_source))
         outcomes.extend(replacement_outcomes(blocks, read_source))
+        outcomes.extend(visible_outcomes(blocks, read_source, asset_present))
         if any(path.endswith(("/en.json", "/es.json")) for path, _ in product):
             outcomes.extend(localized_outcomes(product, read_source))
     return outcomes
@@ -727,7 +842,7 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict, tip: str) -> No
         return
     patches = git(repo, "log", "--no-walk=unsorted", "--stdin", "--format=%x00%H%x00",
                   "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", "-p", "--",
-                  "*.cs", "*.xaml", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
+                  "*.cs", "*.xaml", "*.csproj", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
                   "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1", "*.iss",
                   "*/Locales/en.json", "*/Locales/es.json", "*/locales/*.json", "*/i18n/identical-values.json",
                   stdin_text="\n".join(candidates)+"\n")
@@ -747,7 +862,14 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict, tip: str) -> No
                         sources[path] = source_versions(repo, sha, tip, path)
                     return sources[path]
 
-                suggestions = partial_outcomes(patch, read_source)
+                def asset_present(path):
+                    for revision in (sha, tip):
+                        entry = git(repo, "ls-tree", "-l", revision, "--", path).split()
+                        if len(entry) < 4 or entry[:2] != ["100644", "blob"] or int(entry[3]) <= 0:
+                            return False
+                    return True
+
+                suggestions = partial_outcomes(patch, read_source, asset_present)
                 if suggestions:
                     commit["partial_outcomes"] = suggestions
     for commit in candidates.values():

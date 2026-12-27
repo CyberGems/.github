@@ -28,6 +28,48 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_login_line_requires_connected_input_and_live_focus_style(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        field = '<div className="lock-field"><input /><span className="lock-underline" /></div>'
+        css = (".lock-underline { height: 2px; opacity: 0; }\n"
+               ".lock-field:focus-within .lock-underline { opacity: 1; transform: scaleX(1); }")
+        ui, style = "src/components/AppLockScreen.tsx", "src/index.css"
+        patch = f"diff --git a/{ui} b/{ui}\n+{field}\ndiff --git a/{style} b/{style}\n+{css.replace(chr(10), chr(10)+'+')}"
+        versions = {ui: ("<input />", field, field), style: ("body {}", css, css)}
+        self.assertEqual(detect(patch, versions.get), ["login_underline"])
+        for old, final in [(css, css), ("", css.replace("opacity: 1", "opacity: 0")),
+                           ("", css.replace("focus-within", "hover")), ("", "/*" + css + "*/"), ("", "")]:
+            versions[style] = (old, css, final)
+            self.assertEqual(detect(patch, versions.get), [])
+        versions[style] = ("", css, css)
+        versions[ui] = ("", field, field.replace("<input />", "</div><input /><div>"))
+        self.assertEqual(detect(patch, versions.get), [])
+
+    def test_tray_logo_requires_both_images_and_a_rendered_element(self):
+        ui = "src/renderer/tray/TrayMenu.tsx"
+        code = ("import cybergemsLogoSvg from '../../../resources/cybergems-logo.svg'\n"
+                "import cybergemsLogoPng from '../../../resources/cybergems-logo.png'\n"
+                '<img className="tray-brand-mark" src={cybergemsLogoSvg} onError={() => img.src = cybergemsLogoPng} />')
+        patch = f"diff --git a/{ui} b/{ui}\n+{code.splitlines()[-1]}"
+        detect = release_backlog_dashboard.partial_outcomes
+        versions = ("<Gem />", code, code)
+        self.assertEqual(detect(patch, lambda path: versions, lambda path: True), ["tray_logo"])
+        self.assertEqual(detect(patch, lambda path: versions, lambda path: path.endswith(".svg")), [])
+        self.assertEqual(detect(patch, lambda path: (code, code, code), lambda path: True), [])
+        self.assertEqual(detect(patch, lambda path: ("", code, "<Gem />"), lambda path: True), [])
+
+    def test_page_feedback_requires_the_display_call_and_all_three_operations(self):
+        lines = ['hudText: Strings.Format("Page' + operation + 'Hud", page),'
+                 for operation in ("Rotated", "Deleted", "Reordered")]
+        lines.append("ShowHudStatus(hudText, hudIcon);")
+        patch = "diff --git a/src/MainWindow.cs b/src/MainWindow.cs\n+" + "\n+".join(lines)
+        old = "UpdateStatus(statusMessage);"
+        new = old + "\n" + "\n".join(lines)
+        detect = release_backlog_dashboard.partial_outcomes
+        self.assertEqual(detect(patch, lambda path: (old, new, new)), ["page_feedback"])
+        for token in lines:
+            self.assertEqual(detect(patch, lambda path: (old, new, new.replace(token, ""))), [])
+
     def test_direct_wheel_requires_removal_and_no_reintroduction(self):
         detect = release_backlog_dashboard.partial_outcomes
         old = "_bodySmooth.AddImpulse(impulse);"
