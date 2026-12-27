@@ -808,6 +808,113 @@ def tray_website_icon(code):
     return ""
 
 
+def intermediate_settings_layout(css):
+    """Compare the effective columns between the old compact and new medium breakpoints."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    selectors = (".themes", ".lock-levels", ".data-action-grid", ".data-transfer-grid")
+    rules = {}
+    # Flatten only simple media blocks. Unknown conditions touching this
+    # layout cannot establish an effect for the full interval.
+    def medium(match):
+        condition, body = match.groups()
+        if not any(key in body for key in selectors):
+            return ""
+        width = re.fullmatch(r"\s*\(max-width:\s*(\d+)px\)\s*", condition)
+        if width and int(width[1]) <= 700:
+            return ""
+        if not width or int(width[1]) < 900:
+            return "UNSUPPORTED_LAYOUT"
+        return body
+
+    css = re.sub(r"@media\b([^{}]*)\{((?:[^{}]|\{[^{}]*\})*)\}", medium, css)
+    if "UNSUPPORTED_LAYOUT" in css or "@media" in css:
+        return None
+    for group, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        for selector in group.split(","):
+            key = selector.strip()
+            if key not in selectors:
+                continue
+            for prop in body.split(";"):
+                name, _, value = prop.partition(":")
+                if name.strip() == "grid-template-columns":
+                    rules[key] = " ".join(value.split())
+    return tuple(rules.get(key) for key in selectors)
+
+
+def loading_routes(code):
+    """Follow the visible creation path or a mounted preloader updated before each build."""
+    return (all(f'show_window_preloader(app, "{target}",' in code for target in ("settings", "about"))
+            and 'show_window_preloader(&app, "image_viewer",' in code and '"preloader.html?target=' in code
+            and (".visible(true)" in code or reusable_preloader(code)))
+
+
+def reusable_preloader(code):
+    return (all(anchor in code for anchor in (
+        "pub async fn warm_window_preloader(", "create_window_preloader_window(", ".visible(visible)",
+        'app.get_webview_window("preloader")', 'win.emit("preloader-update", &update)'))
+        and code.count("wait_for_window_preloader_show(preloader_generation).await;") >= 3)
+
+
+def retained_draft_hints(additions, read_source):
+    """Require a control and its effect to agree in the patch and at the release tip."""
+    def kept(path, *tokens):
+        return all(all(token in code for token in tokens) for code in read_source(path)[1:])
+
+    for path, added in additions.items():
+        folder, _, name = path.rpartition("/")
+        if name == "SettingsCards.tsx" and "settings.inUseSinceTooltip" in added:
+            key = "TRANSLATIONS[language].settings.inUseSinceTooltip"
+            old, current, tip = read_source(path)
+            if "settings.inUseSince}" not in old or key in old:
+                continue
+            if (all(re.search(r"settings\.inUseSince\}\s*<Tooltip\s+label=\{" + re.escape(key)
+                              + r"\}[^<]*<button[^<]*aria-label=\{" + re.escape(key) + r"\}", code)
+                    for code in (current, tip))
+                    and kept(folder.rsplit("/", 1)[0] + "/locales/en.json", "First time you opened CyberNotes on this device")
+                    and kept(folder.rsplit("/", 1)[0] + "/locales/es.json", "Primera vez que abriste CyberNotes en este dispositivo")):
+                yield "first_use_help"
+        elif name == "OnboardingModal.tsx" and "aria-current={index === step" in added:
+            previous, current, tip = read_source(path)
+            if ('<div className="onboarding-steps" aria-hidden="true">' in previous
+                    and "aria-current=" not in previous
+                    and all(re.search(r'<ol className="onboarding-steps">\s*\{steps.map\(\(label, index\) => \(\s*'
+                                      r"<li\s+(?:[^<>]|<\s+step)*?aria-current=\{index === step \? 'step' : undefined\}", code)
+                            and "setStep((current)" in code for code in (current, tip))):
+                yield "current_step"
+        elif name == "index.css" and "@media (max-width: 900px)" in added:
+            before, current, tip = map(intermediate_settings_layout, read_source(path))
+            three = "repeat(3, minmax(0, 1fr))"
+            two = "repeat(2, minmax(0, 1fr))"
+            expected = (two, two, "1fr", "1fr")
+            if (before == (three, three, two, "1fr 1.35fr") and current == tip == expected
+                    and kept(folder + "/components/SettingsModal.tsx", 'className="themes"', 'className="lock-levels"',
+                             'className="data-action-grid"', 'className="data-transfer-grid"')):
+                yield "medium_grid"
+        elif name == "commands.rs" and 'show_window_preloader(app, "settings",' in added:
+            parent, current, tip = read_source(path)
+            if (parent and "fn show_window_preloader(" not in parent and loading_routes(current) and loading_routes(tip)
+                    and kept("frontend/preloader.html", 'src="/src/preloader.tsx"')
+                    and kept("frontend/src/preloader.tsx", "<PreloaderWindow initial={params} />")
+                    and kept("frontend/src/windows/PreloaderWindow.tsx", "window-preloader-bar",
+                             "params.target === 'about'", "params.target === 'image_viewer'")):
+                yield "loading_routes"
+        if name == "commands.rs" and "pub async fn warm_window_preloader(" in added:
+            parent, current, tip = read_source(path)
+            if (loading_routes(parent) and not reusable_preloader(parent)
+                    and all(loading_routes(code) and reusable_preloader(code) for code in (current, tip))):
+                yield "preloader_reuse"
+        elif name == "lib.rs" and "crate::commands::warm_window_preloader(app_warm).await" in added:
+            parent, current, tip = read_source(path)
+            ready = r"pub\(crate\) fn mark_main_window_ready\([^)]*\)\s*\{(?:(?!\n\}).)*?MAIN_WINDOW_READY\.store\(true,"
+            warm = "crate::commands::warm_window_preloader(app_warm).await"
+            if ("commands::warm_window_preloader(app_warm).await" in parent and warm not in parent
+                    and all(re.search(ready + r"(?:(?!\n\}).)*?" + re.escape(warm), code, re.S)
+                            for code in (current, tip))
+                    and all(reusable_preloader(code) and loading_routes(code)
+                            for code in read_source(folder + "/commands.rs")[1:])):
+                yield "preloader_ready"
+
+
 def retained_details(additions, read_source):
     """Compare the affected element, its binding and the style at the end of the release."""
     for path, added in additions.items():
@@ -1001,6 +1108,7 @@ def visible_outcomes(blocks, read_source, asset_present):
     notes.extend(retained_interactions(additions, read_source))
     notes.extend(retained_styles(additions, read_source))
     notes.extend(retained_details(additions, read_source))
+    notes.extend(retained_draft_hints(additions, read_source))
     for path, body in additions.items():
         folder, _, name = path.rpartition("/")
         if name == "MainWindow.cs" and changed(path, "ShowHudStatus(hudText, hudIcon);"):

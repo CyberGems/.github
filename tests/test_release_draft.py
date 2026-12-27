@@ -36,6 +36,22 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_loading_followups_preserve_alerts_and_pending_sources(self):
+        keys = ["loading_routes", "preloader_reuse", "preloader_ready"]
+        changes = [commit(i, "Mixed", review=i > 1, partial_outcomes=[key])
+                   for i, key in enumerate(keys, 1)]
+        for public in (True, False):
+            notes = export([app("Demo", changes)], public)
+            self.assertEqual(notes.count("- EN · "), 1)
+            self.assertEqual(notes.count("- ES · "), 1)
+            self.assertIn("image viewer", notes)
+            self.assertIn("interfaz principal", notes)
+            self.assertEqual(notes.count("Draft / Redactar"), 3)
+            self.assertEqual(notes.count("Review diff / Revisar diff"), 4)
+            for item in changes:
+                self.assertEqual(notes.count("/commit/" + item["sha"]), 2)
+            self.assertNotIn("image viewer", export([app("Demo", changes[1:])], public))
+
     def test_four_partial_changes_keep_their_review_links(self):
         outcomes = ["pin_origin_icon", "theme_labels", "website_diamond", "shortcut_search_line"]
         changes = [commit(i, "UI details", review=i in (2, 3), partial_outcomes=[key])
