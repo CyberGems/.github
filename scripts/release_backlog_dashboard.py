@@ -33,7 +33,7 @@ SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
-from check_release_notes import guess_impact  # noqa: E402
+from check_release_notes import HIGHLIGHT_GROUPS, guess_impact  # noqa: E402
 
 EXCLUDED_DIRS = {
     "_Website",
@@ -467,7 +467,10 @@ def render_html(report: dict | None = None, web: bool = False) -> str:
     else:
         payload = json.dumps(report, ensure_ascii=False, indent=2).replace("</", "<\\/")
     robots = '<meta name="robots" content="noindex, nofollow">' if web else ""
-    template = HTML_TEMPLATE
+    draft = (SCRIPTS / "release_draft.js").read_text(encoding="utf-8")
+    template = HTML_TEMPLATE.replace("__DRAFT_ENGINE__", draft.rstrip()).replace(
+        "__DRAFT_LABELS__", json.dumps(HIGHLIGHT_GROUPS, ensure_ascii=False)
+    )
     if not web:
         import base64
 
@@ -974,9 +977,11 @@ __ROBOTS_META__
     $('chart').scrollLeft = $('chart').scrollWidth;
   }
   function insights() {
-    $('markdown').textContent = t('Notas Markdown','Markdown notes');
+    $('markdown').textContent = t('Borrador para el agente · EN + ES (.md)','Agent draft · EN + ES (.md)');
+    $('markdown').title = t('Incluye los dos idiomas y una auditoría de commits para el agente.',
+      'Includes both languages and a commit audit for the agent.');
     const scope = $('scope').value === 'all' ? report.apps : rows;
-    $('markdown').disabled = !scope.some(a=>a.commits?.some(includeChange));
+    $('markdown').disabled = !draftApps(scope).length;
     $('policy').textContent = t(
       'La sugerencia usa cambios para el usuario. Seguridad requiere revisión y prioridad alta. Una ruptura sube la versión mayor (la menor en 0.x), una función sube la menor y las mejoras, correcciones y cambios de seguridad suben el parche. Revisa los cambios antes de publicar.',
       'Estimates use user-facing changes. Security requires review and high priority. Breaking changes bump major (minor for 0.x), features bump minor and fixes, improvements and security changes bump patch. Review before publishing.');
@@ -995,11 +1000,11 @@ __ROBOTS_META__
   $('public-only').onchange = $('scope').onchange = () => { if (report) insights(); };
   $('series').onchange = $('period').onchange = drawTrend;
 
-  const reviewHints = () => ({
-    render:t('Comprobar visualmente la restauración y el redibujado.','Visually verify window restoration and repainting.'),
-    security:t('Verificar el flujo de seguridad antes de publicar y probar los paquetes afectados.','Verify the security flow and test affected packages before release.'),
-    contract:t('Confirmar compatibilidad y documentar la migración.','Confirm compatibility and document migration.'),
-    ambiguous:t('Confirmar el efecto para el usuario en el diff.','Check the diff for user impact.')
+  const reviewHints = (pick = t) => ({
+    render:pick('Comprobar visualmente la restauración y el redibujado.','Visually verify window restoration and repainting.'),
+    security:pick('Verificar el flujo de seguridad antes de publicar y probar los paquetes afectados.','Verify the security flow and test affected packages before release.'),
+    contract:pick('Confirmar compatibilidad y documentar la migración.','Confirm compatibility and document migration.'),
+    ambiguous:pick('Confirmar el efecto para el usuario en el diff.','Check the diff for user impact.')
   });
   const topics = () => ({
     preferences:t('Preferencias guardadas','Saved preferences'),
@@ -1036,45 +1041,16 @@ __ROBOTS_META__
     }
   }
 
-  function includeChange(commit) {
-    return !$('public-only').checked || commit.impact === 'user';
+  function draftApps(apps) {
+    const visibleOnly = $('public-only').checked;
+    return apps.filter(app=>app.total && (!visibleOnly || app.commits?.some(c=>c.impact==='user')));
   }
 
+__DRAFT_ENGINE__
+
   function releaseNotes(apps) {
-    const lines = ['# '+t('Borrador de notas de publicación','Draft release notes'), '',
-      t('Revisa la clasificación y la versión antes de publicar.','Review classification and version before publishing.'),''];
-    const literal = text => String(text).replace(/[\\`*_{}\[\]()<>#+.!|~@-]/g,'\\$&');
-    for (const app of apps) {
-      if (!app.total || ($('public-only').checked && !app.commits?.some(includeChange))) continue;
-      lines.push('## '+literal(app.app)+' · '+literal(app.since)+' → '+(app.suggested_version ||
-        t('Por revisar','Review required')), '');
-      if (app.security_count) lines.push(t('Revisión de seguridad pendiente antes de publicar.','Security review required before publishing.'),'');
-      if (!app.commits?.length) lines.push(t('Detalle pendiente','Details pending'),'');
-      for (const [key,title] of Object.entries(kinds())) {
-        const changes = (app.commits || []).filter(c=>c.kind===key && includeChange(c));
-        if (!changes.length) continue;
-        lines.push('### '+title,'');
-        const groups = new Map();
-        for (const c of changes) {
-          const group = c.topic || c.sha;
-          if (!groups.has(group)) groups.set(group,[]);
-          groups.get(group).push(c);
-        }
-        for (const group of groups.values()) {
-          const links = group.map(c=>{
-            const url = 'https://github.com/CyberGems/'+encodeURIComponent(app.app)+'/commit/'+encodeURIComponent(c.sha);
-            return `[${c.sha.slice(0,8)}](${url})`;
-          });
-          const topic = group.length>1 ? '**'+topics()[group[0].topic]+'** · ' : '';
-          lines.push('- '+topic+group.map(c=>literal(c.subject)).join(' · ')+' ('+links.join(', ')+')');
-          for (const c of group) {
-            if (c.reason || c.verify) lines.push('  - '+reviewHints()[c.reason || c.verify]);
-          }
-        }
-        lines.push('');
-      }
-    }
-    return lines.join('\n');
+    const hints = reviewHints((es,english)=>[english,es]);
+    return buildReleaseDraft(apps,$('public-only').checked,__DRAFT_LABELS__,hints);
   }
 
   function render() {
@@ -1242,12 +1218,14 @@ __ROBOTS_META__
     const history = (report.history || []).map(point => ({
       at:point.at, totals:Object.fromEntries(Object.entries(point.totals).filter(([name])=>names.has(name)))
     }));
-    const content = markdown ? releaseNotes(apps) : JSON.stringify({...report,apps,history},null,2);
+    const selected = markdown ? draftApps(apps) : [];
+    const content = markdown ? releaseNotes(selected) : JSON.stringify({...report,apps,history},null,2);
     const blob = new Blob([content], {type:markdown?'text/markdown;charset=utf-8':'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = markdown ? 'cybergems-release-notes.md' : 'cybergems-release-backlog.json';
+    const prefix = selected.length===1 ? selected[0].app.toLowerCase().replace(/[^a-z0-9-]/g,'') : 'cybergems';
+    a.download = markdown ? prefix+'-release-notes.md' : 'cybergems-release-backlog.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
