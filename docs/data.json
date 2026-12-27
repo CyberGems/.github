@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T06:38:18+00:00",
+  "generated_at": "2026-12-27T07:00:03+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,26 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 75,
-      "merges": 67,
-      "github_total": 142,
+      "total": 77,
+      "merges": 68,
+      "github_total": 145,
       "commits": [
+        {
+          "sha": "b256a529bb421220e63f4917c3fc316186cb67a9",
+          "date": "2026-12-27",
+          "subject": "Drain initial mouse-move messages before tray tooltip visibility assertion",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "410cc11f3cffcd61a3dac7e8b49a0848227e4800",
+          "date": "2026-12-27",
+          "subject": "Add inline custom zoom input and stabilize tray tooltip test",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "5fb97121d39dbe295378ace0e7bfbb4201f63345",
           "date": "2026-12-27",
@@ -646,7 +662,7 @@
       "security_count": 1,
       "user": 53,
       "internal": 2,
-      "noise": 20,
+      "noise": 22,
       "tag_date": "2026-12-09",
       "tag_days": 18,
       "oldest_days": 16,
@@ -2719,6 +2735,7 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "draft_signal": "formatting",
           "reason": "ambiguous"
         },
         {
@@ -2990,6 +3007,7 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "draft_signal": "formatting",
           "reason": "ambiguous"
         },
         {
@@ -5075,6 +5093,7 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "draft_signal": "empty",
           "reason": "ambiguous"
         },
         {
@@ -5083,7 +5102,8 @@
           "subject": "Add widget capture host for gallery and wiki screenshots",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "draft_signal": "support"
         },
         {
           "sha": "40d543cfb35ab38025092f47a5d0c29fe21e152a",
@@ -6212,6 +6232,25 @@
       "at": "2026-12-27T06:38:18+00:00",
       "totals": {
         "CyberPDF": 75,
+        "CyberNotes": 49,
+        "CyberGo": 46,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberPaste": 44,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberClock": 38,
+        "CyberWords": 36,
+        "CyberViewer": 34,
+        "CyberTray": 26,
+        "CyberWall": 25,
+        "CyberSnap": 5
+      }
+    },
+    {
+      "at": "2026-12-27T07:00:03+00:00",
+      "totals": {
+        "CyberPDF": 77,
         "CyberNotes": 49,
         "CyberGo": 46,
         "CyberLauncher": 46,
