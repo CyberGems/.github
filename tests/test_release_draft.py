@@ -36,6 +36,32 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_grouped_outcome_retains_every_link_and_alert_in_both_scopes(self):
+        changes = [
+            commit(i, "Mixed change", review=True, partial_outcomes=[key])
+            for i, key in enumerate(["help_flyout", "help_return", "help_flyout"], 1)
+        ]
+        for public in (True, False):
+            notes = export([app("Demo", changes)], public)
+            self.assertEqual(notes.count("- EN · "), 1)
+            self.assertEqual(notes.count("- ES · "), 1)
+            self.assertIn("Left Arrow", notes)
+            self.assertIn("flecha derecha", notes)
+            self.assertIn("por redactar · 3", notes)
+            self.assertEqual(notes.count("Draft / Redactar"), 3)
+            self.assertEqual(notes.count("Review diff / Revisar diff"), 6)
+            for item in changes:
+                self.assertEqual(notes.count("/commit/" + item["sha"]), 2)
+
+    def test_partial_grouping_does_not_cross_apps_or_assume_a_second_action(self):
+        opened = commit(1, "Open panel", partial_outcomes=["help_flyout"])
+        closed = commit(2, "Close panel", partial_outcomes=["help_return"])
+        notes = export([app("First", [opened]), app("Second", [closed])])
+        first, second = notes.split("## Second ", 1)
+        self.assertNotIn("Left Arrow", first)
+        self.assertNotIn("Right Arrow", second)
+        self.assertEqual(notes.count("- EN · "), 2)
+
     def test_partial_outcomes_keep_one_pending_commit_and_review(self):
         change = commit(45, "Add settings search", review=True,
                         partial_outcomes=["reorder_pages", "unsaved_close", "reorder_pages"])
@@ -48,7 +74,8 @@ class DraftTests(unittest.TestCase):
             self.assertIn("descartar los cambios", notes)
             self.assertIn("por redactar · 1", notes)
             self.assertNotIn("H1 |", notes)
-            self.assertEqual(notes.count("/commit/" + change["sha"]), 2)
+            # Both distinct outcomes link to the diff, as does the single audit row.
+            self.assertEqual(notes.count("/commit/" + change["sha"]), 3)
 
     def test_audit_only_preserves_review(self):
         changes = [commit(i, "Review source", draft_signal=signal, review=True)

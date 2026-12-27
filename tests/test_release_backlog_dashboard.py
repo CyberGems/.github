@@ -28,6 +28,18 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_shared_keyboard_handler_alone_does_not_prove_new_behavior(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        patch = ("diff --git a/src/menu.js b/src/menu.js\n"
+                 "+const nextTab = rovingTargetId(event.key, SETTINGS_TAB_IDS, settingsTab);\n"
+                 "+if (!nextTab) return;\n")
+        self.assertEqual(detect(patch), [])
+        patch += ('+if (activePanel === "help" && e.key === "ArrowLeft") {\n'
+                  '+closeHelpFlyout(true);\n+focusMenuItemByPanel(activePanel, currentIndex + 1);\n')
+        self.assertEqual(detect(patch), ["help_return"])
+        self.assertEqual(detect(patch.replace("src/", "tests/")), [])
+        self.assertEqual(detect(patch.replace("+closeHelp", "-closeHelp")), [])
+
     def test_partial_outcomes_require_product_additions(self):
         detect = release_backlog_dashboard.partial_outcomes
         patch = ("diff --git a/src/main.cs b/src/main.cs\n+_statusFitButton.Click += ToggleFooterFitMode();\n"

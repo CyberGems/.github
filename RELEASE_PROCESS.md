@@ -145,7 +145,7 @@ Choose the current selection or all apps and download **Agent draft · EN + ES (
 
 Each app has an English summary and grouped highlights, a Spanish mirror inside `<details>` and a separate audit. Copy the reviewed summaries and lists into the matching fields of the app template. Preserve its summary markers, version variables, links and installation guidance.
 
-- **Partial drafts** suggest bilingual bullets linked to the source diff. They count once per commit toward missing wording until the agent covers the remaining effects. Keep review alerts independent of coverage.
+- **Partial drafts** group related outcomes within each app and retain a diff link and review status for each source. They suggest bilingual bullets linked to the source diff. They count once per commit toward missing wording until the agent covers the remaining effects. Keep review alerts independent of coverage.
 - **Awaiting wording** counts missing text independently of review alerts. The audit retains support-only work and exact reversals of a single product file. Check mixed changes and every alert even when a bullet already exists.
 - The browser proposes bilingual wording from recognized commit subjects. Check the linked diffs for omissions, mixed changes, reversals and security implications.
 - H1, H2 and subsequent IDs follow the final bullet order in both languages. Related commits can share an ID. Complete rows marked **Draft** and verify the impact of internal changes before assigning coverage.
@@ -157,7 +157,7 @@ Elige la selección actual o todas las aplicaciones y descarga **Borrador para e
 
 Cada aplicación tiene un resumen y novedades agrupadas en inglés, la versión en español dentro de `<details>` y una auditoría aparte. Copia los resúmenes y las listas revisados en los campos correspondientes de la plantilla. Conserva los marcadores de resumen, las variables de versión, los enlaces y las instrucciones de instalación.
 
-- Los **borradores parciales** sugieren viñetas bilingües con enlace al diff. Cada commit cuenta una vez entre los pendientes de redacción hasta que el agente cubra los efectos restantes. Mantén las alertas de revisión independientes de la cobertura.
+- Los **borradores parciales** agrupan los resultados relacionados de cada app y conservan el enlace al diff y el estado de revisión de cada commit. Proponen viñetas bilingües con enlace al diff. Cada commit cuenta una vez entre los pendientes de redacción hasta que el agente cubra los efectos restantes. Mantén las alertas de revisión independientes de la cobertura.
 - **Por redactar** cuenta los textos pendientes por separado de las alertas de revisión. La auditoría conserva los cambios exclusivamente auxiliares y las reversiones exactas de un único archivo de producto. Comprueba los cambios mixtos y cada alerta aunque ya exista una viñeta.
 - El navegador propone textos bilingües a partir de los asuntos de commit que reconoce. Revisa los diffs enlazados para detectar omisiones, cambios mixtos, reversiones e implicaciones de seguridad.
 - H1, H2 y los siguientes identificadores siguen el orden final de las viñetas en ambos idiomas. Los commits relacionados pueden compartir un identificador. Completa las filas marcadas **Redactar** y comprueba el impacto de los cambios internos antes de asignar la cobertura.

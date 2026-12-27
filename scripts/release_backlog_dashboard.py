@@ -411,6 +411,27 @@ def refine_change(commit: dict, patch: str) -> None:
 # Each independent outcome is provisional. Even multiple matches cannot prove
 # that every user-visible effect of a mixed patch has been accounted for.
 PARTIAL_OUTCOMES = {
+    "section_intro": ('AddSectionIntro(0, "SettingsNavGeneral"', 'AddSectionIntro(1, "SettingsNavAppearance"',
+                      'AddSectionIntro(2, "SettingsNavPerformance"', 'AddSectionIntro(3, "SettingsNavSystem"'),
+    "localized_tips": ("void RefreshLocalization() => Hide();", "_toolTip?.RefreshLocalization();",
+                       "_linkHoverPreview = null;"),
+    "tray_shortcuts": ("action: 'help-shortcuts'", "case 'help-shortcuts':", "send('open-shortcuts')",
+                       "ipcRenderer.on('open-shortcuts'", "onOpenShortcuts?.(", "openShortcuts('app')"),
+    "launch_label": ("settings.authMethod === 'pin' ? copy.lockOnLaunchPin : copy.lockOnLaunchPassword",),
+    "visible_tabs": ("nextSettingsTab(visibleSettingsTabIds, currentTab, event.key)",
+                     "onKeyDown={event => handleSettingsTabKeyDown(event, id)}", "key === 'Home'",
+                     "key === 'End'", "return tabs[tabs.length - 1]", "settings-tab-${next}"),
+    "theme_arrows": ("aria-label={t('settings.themeTitle')}", "onKeyDown={handleRadioGroupKeyDown}",
+                     "const handleRadioGroupKeyDown =", "'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'",
+                     "next.focus();", "next.click();"),
+    "settings_shortcuts": ("onClick={onShowShortcuts}", "onShowShortcuts={() => {",
+                           "setIsSettingsOpen(false);", "setIsShortcutsOpen(true);"),
+    "help_flyout": ("function openHelpFlyout(", "tbarHelpMenu.style.left",
+                    'e.key === "ArrowRight" && document.activeElement === tbarHelpBtn',
+                    "openHelpFlyout(tbarHelpBtn, true);"),
+    "help_return": ('activePanel === "help" && e.key === "ArrowLeft"', "closeHelpFlyout(true);",
+                    "focusMenuItemByPanel(activePanel, currentIndex + 1)"),
+
     "fit_mode": ("ToggleFooterFitMode()", "_statusFitButton.Click"),
     "zoom_tip": ("_zoomSlider.IsDragging", "ShowImmediateRegion(_zoomSlider", "_zoomSlider.DragEnded"),
     "zoom_slider": ("_zoomSlider.ZoomCommitted", "_zoomSlider.Bounds", "class ZoomSlider"),
@@ -435,7 +456,7 @@ def partial_outcomes(patch: str) -> list[str]:
     """Match added product lines only, never examples in tests or deleted behavior."""
     added = "\n".join(line[1:] for path, block in re.findall(
         r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
-        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs"))
+        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs", ".js"))
         for line in block.splitlines() if line.startswith("+") and not line.startswith("+++ "))
     return [key for key, anchors in PARTIAL_OUTCOMES.items() if all(anchor in added for anchor in anchors)]
 
