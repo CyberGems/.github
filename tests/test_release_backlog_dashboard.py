@@ -28,6 +28,72 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_grouped_search_selector_must_still_reveal_the_underline(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        ui, style = "src/components/ShortcutsModal.tsx", "src/index.css"
+        field = '<div className="search-wrap"><input /><span className="search-underline" /></div>'
+        base = ".search-underline { height: 2px; opacity: 0; transform: scaleX(0); }"
+        selector = ".search-wrap:focus-within .search-underline"
+        css = base + "\n" + selector + " { opacity: 1; transform: scaleX(1); }"
+        patch = f"diff --git a/{ui} b/{ui}\n+{field}\ndiff --git a/{style} b/{style}\n+{selector}"
+        sources = {ui: ("<input />", field, field), style: ("body {}", css, css)}
+        for group in (selector, selector + ",\n.login-field:focus-within .search-underline",
+                      ".other,\n" + selector + ", .third"):
+            sources[style] = ("body {}", css, css.replace(selector, group))
+            self.assertEqual(detect(patch, sources.get), ["shortcut_focus"])
+        for tip in (css.replace(selector, ".login-field:focus-within .search-underline"),
+                    css.replace("scaleX(1)", "scaleX(0)"), css + selector + " { opacity: 0; }",
+                    css.replace("height: 2px", "display: none; height: 2px"), "/*" + css + "*/"):
+            sources[style] = ("body {}", css, tip)
+            self.assertEqual(detect(patch, sources.get), [])
+        sources[style] = (css, css, css)
+        self.assertEqual(detect(patch, sources.get), [])
+
+    def test_extraction_shortcut_needs_a_working_binding_and_its_sheet(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        main, sheet = "src/MainWindow.cs", "src/Controls/KeyboardShortcutsSheet.cs"
+        action = "case Keys.E when e.Control: ExtractActiveDocumentPages(_viewer.FirstVisiblePage); e.Handled = true;"
+        label = 'Entry("extract-pages", Strings.Get("ExtractPages"), "Ctrl+E")'
+        previous = "new ExtractPagesDialog(doc);"
+        current = previous + action + 'InputGestureText = "Ctrl+E"'
+        files = {main: (previous, current, current), sheet: ("old", label, label)}
+        patch = f"diff --git a/{main} b/{main}\n+{action}\ndiff --git a/{sheet} b/{sheet}\n+{label}"
+        self.assertEqual(detect(patch, files.get), ["extract_shortcut"])
+        files[main] = (previous, current, current.replace("ExtractActiveDocumentPages", "OpenSearch"))
+        self.assertEqual(detect(patch, files.get), [])
+        files[main] = (previous, current, current)
+        files[sheet] = ("old", label, "removed")
+        self.assertEqual(detect(patch, files.get), [])
+
+    def test_loading_splash_must_wrap_the_about_window(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        code = ("splash = WindowStartupSplash.Show(title, Helpers.WindowIconKind.About, message);"
+                "} catch (Exception ex) { Log(ex); } ShowAboutWindow(); } finally { try { splash?.Dispose(); }")
+        patch = "diff --git a/src/App.Lifecycle.cs b/src/App.Lifecycle.cs\n+" + code
+        self.assertEqual(detect(patch, lambda _: ("ShowAboutWindow();", code, code)), ["about_loading"])
+        for missing in ("ShowAboutWindow();", "splash?.Dispose();", "Helpers.WindowIconKind.About,"):
+            self.assertEqual(detect(patch, lambda _: ("ShowAboutWindow();", code, code.replace(missing, ""))), [])
+
+    def test_zoom_banner_needs_both_animation_and_reserved_width(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        code = ('var maxPercentW = MeasureSingleLine(Strings.Format("ZoomPercent", 888), font); '
+                '_fadeInTimer.Tick += _fadeInStep++; _fadeInTimer.Start(); SetAlpha((byte)Math.Clamp(alpha, 0, 255)); '
+                'var rowContentW = iconGap + maxPercentW + maxBadgeW; Math.Clamp(padX * 2 + rowContentW, 0, 4);')
+        patch = "diff --git a/src/ZoomBanner.cs b/src/ZoomBanner.cs\n+" + code
+        self.assertEqual(detect(patch, lambda _: ("old", code, code)), ["zoom_banner"])
+        for missing in ("_fadeInTimer.Start();", "iconGap + maxPercentW", "Math.Clamp(padX * 2 + rowContentW"):
+            self.assertEqual(detect(patch, lambda _: ("old", code, code.replace(missing, ""))), [])
+
+    def test_success_panel_requires_prior_message_and_current_icon(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        prior = 'Strings.T("UpToDateHeadline")'
+        code = ('SetBannerStyle("SuccessSoftBrush", border, "M 5 13 L 10 18 L 19 7"); '
+                'UpdateStatusTitle.Text = Strings.T("UpToDateHeadline"); SetDetail(Strings.T("UpToDate", version));')
+        patch = "diff --git a/AboutView.xaml.cs b/AboutView.xaml.cs\n+" + code
+        self.assertEqual(detect(patch, lambda _: (prior, code, code)), ["update_success"])
+        self.assertEqual(detect(patch, lambda _: (prior, code, code.replace("SuccessSoftBrush", "Default"))), [])
+        self.assertEqual(detect(patch, lambda _: (code, code, code)), [])
+
     def test_login_line_requires_connected_input_and_live_focus_style(self):
         detect = release_backlog_dashboard.partial_outcomes
         field = '<div className="lock-field"><input /><span className="lock-underline" /></div>'

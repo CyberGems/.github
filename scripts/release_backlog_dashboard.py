@@ -691,6 +691,78 @@ def transition_outcomes(blocks, read_source):
     return [key for key, clauses in TRANSITIONS.items() if all(confirmed(*clause) for clause in clauses)]
 
 
+def search_focus_visible(css: str) -> bool:
+    """A later release may share the focus declarations with other fields."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    properties = {}
+    for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        for selector in selectors.split(","):
+            selector = " ".join(selector.split())
+            if selector in (".search-underline", ".search-wrap:focus-within .search-underline"):
+                for declaration in declarations.split(";"):
+                    key, _, value = declaration.partition(":")
+                    properties[selector, key.strip()] = value.strip()
+    base = ".search-underline"
+    focus = ".search-wrap:focus-within .search-underline"
+    if any(properties.get((selector, "display")) == "none" or properties.get((selector, "visibility")) == "hidden"
+           for selector in (base, focus)):
+        return False
+    return (properties.get((base, "opacity")) == "0" and properties.get((base, "height")) == "2px"
+            and properties.get((base, "transform")) == "scaleX(0)"
+            and properties.get((focus, "opacity")) == "1" and properties.get((focus, "transform")) == "scaleX(1)")
+
+
+def retained_controls(additions, read_source):
+    """Match product controls in their event handlers, not just their labels."""
+    def control(path, marker, pattern):
+        if marker not in additions.get(path, ""):
+            return False
+        parent, current, tip = read_source(path)
+        return (bool(parent) and not re.search(pattern, parent)
+                and all(re.search(pattern, code) for code in (current, tip)))
+
+    for path in additions:
+        directory, _, name = path.rpartition("/")
+        if name == "MainWindow.cs" and control(
+                path, "case Keys.E when e.Control:",
+                r"case Keys\.E when e\.Control:\s*ExtractActiveDocumentPages\(_viewer\.FirstVisiblePage\);\s*e\.Handled = true;"):
+            label = 'Entry("extract-pages", Strings.Get("ExtractPages"), "Ctrl+E")'
+            sheet = directory + "/Controls/KeyboardShortcutsSheet.cs"
+            if (label in additions.get(sheet, "") and all(label in src for src in read_source(sheet)[1:])
+                    and all("new ExtractPagesDialog(" in src for src in read_source(path))
+                    and all('InputGestureText = "Ctrl+E"' in src for src in read_source(path)[1:])):
+                yield "extract_shortcut"
+        elif name == "ZoomBanner.cs" and control(
+                path, "var maxPercentW =", r'var maxPercentW = MeasureSingleLine\(Strings.Format\("ZoomPercent", 888\)'):
+            anchors = ("_fadeInTimer.Tick +=", "_fadeInTimer.Start();", "_fadeInStep++;",
+                       "SetAlpha((byte)Math.Clamp(alpha, 0, 255));", "iconGap + maxPercentW",
+                       " + maxBadgeW;", "Math.Clamp(padX * 2 + rowContentW")
+            if all(all(token in src for token in anchors) for src in read_source(path)[1:]):
+                yield "zoom_banner"
+        elif name == "AboutView.xaml.cs" and control(
+                path, 'UpdateStatusTitle.Text = Strings.T("UpToDateHeadline");',
+                r'SetBannerStyle\("SuccessSoftBrush",[^;]+"M 5 13 L 10 18 L 19 7"\);\s*'
+                r'UpdateStatusTitle.Text = Strings.T\("UpToDateHeadline"\);\s*SetDetail\(Strings.T\("UpToDate",'):
+            if 'Strings.T("UpToDateHeadline")' in read_source(path)[0]:
+                yield "update_success"
+        elif name == "App.Lifecycle.cs" and control(
+                path, "Helpers.WindowIconKind.About,",
+                r"splash = WindowStartupSplash\.Show\([^;]+Helpers\.WindowIconKind\.About,[^;]+;"
+                r"[^{}]*\}\s*catch[^{}]*\{[^{}]*\}\s*ShowAboutWindow\(\);"
+                r"[\s\S]{0,600}?finally\s*\{\s*try\s*\{\s*splash\?\.Dispose\(\);"):
+            if "ShowAboutWindow();" in read_source(path)[0]:
+                yield "about_loading"
+        elif name == "ShortcutsModal.tsx" and control(
+                path, 'className="search-underline"',
+                r'<div className="[^"]*\bsearch-wrap\b[^"]*"[^>]*>(?:(?!</div>)[\s\S])*?<input\b'
+                r'(?:(?!</div>)[\s\S])*?<span className="search-underline"'):
+            style = directory.rsplit("/", 1)[0] + "/index.css"
+            if ".search-wrap:focus-within .search-underline" in additions.get(style, ""):
+                old, current, tip = read_source(style)
+                if old and not search_focus_visible(old) and all(map(search_focus_visible, (current, tip))):
+                    yield "shortcut_focus"
+
+
 def visible_outcomes(blocks, read_source, asset_present):
     """Follow UI changes from the trigger through the rendered control in both trees."""
     additions = {path: "\n".join(line[1:] for line in body.splitlines() if line.startswith("+"))
@@ -749,6 +821,7 @@ def visible_outcomes(blocks, read_source, asset_present):
                 and survives(directory + "/index.html", 'class="tint-grid" id="tint-grid"'))
 
     notes = []
+    notes.extend(retained_controls(additions, read_source))
     for path, body in additions.items():
         folder, _, name = path.rpartition("/")
         if name == "MainWindow.cs" and changed(path, "ShowHudStatus(hudText, hudIcon);"):
