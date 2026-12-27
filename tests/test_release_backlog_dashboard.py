@@ -28,6 +28,39 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_tray_star_requires_a_move_with_a_live_action(self):
+        path = "Services/TrayIconService.cs"
+        star = "_helpMenuItem.Items.Add(_starItem);"
+        site = "_helpMenuItem.Items.Add(_subWebsiteItem);"
+        help_item = "_helpMenuItem.Items.Add(_subHelpItem);"
+        action = "_starItem.Click += async (_, _) => await GitHubStarService.StarAsync();"
+        old = action + star + help_item + site
+        new = action + help_item + star + site
+        for tip, expected in [(new, ["tray_star_order"]), (old, []), (new.replace(action, ""), []),
+                              (new + star, [])]:
+            files = {path: (old, new, tip)}
+            self.assertEqual(list(release_backlog_dashboard.retained_menu_and_settings_changes(
+                {path: star}, files.get)), expected)
+
+    def test_tray_locale_requires_regional_mapping_and_renderer(self):
+        path = "public/tray/tray-menu.js"
+        old = "document.documentElement.lang = currentState.lang;"
+        new = "const htmlLang = currentState.htmlLang || currentState.lang; document.documentElement.lang = htmlLang;"
+        mapping = '{"pt": {"htmlLang": "pt-BR"}}'
+        files = {path: (old, new, new), "electron/main.ts": ("htmlLang: htmlLang(lang)",) * 3,
+                 "shared/languages.ts": ("return languageInfo(value).htmlLang;",) * 3,
+                 "shared/languages.json": (mapping,) * 3}
+
+        def hints():
+            return list(release_backlog_dashboard.retained_menu_and_settings_changes({path: new}, files.get))
+
+        self.assertEqual(hints(), ["tray_locale"])
+        files["shared/languages.json"] = (mapping, mapping, '{"pt": {}, "other": {"htmlLang": "pt-BR"}}')
+        self.assertEqual(hints(), [])
+        files["shared/languages.json"] = (mapping,) * 3
+        files[path] = (old, new, old)
+        self.assertEqual(hints(), [])
+
     def test_medium_columns_require_live_controls_and_surviving_css(self):
         path = "src/index.css"
         controls = ["themes", "lock-levels", "data-action-grid", "data-transfer-grid"]

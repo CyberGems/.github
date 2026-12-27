@@ -36,6 +36,19 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_menu_and_settings_notes_keep_every_pending_link_and_alert(self):
+        keys = ["tray_locale", "fuchsia_tint", "help_anchor", "tray_star_order", "save_pulse"]
+        changes = [commit(i, "Mixed", review=i % 2 == 1, partial_outcomes=[key])
+                   for i, key in enumerate(keys, 1)]
+        for public in (True, False):
+            notes = export([app("Demo", changes)], public)
+            self.assertEqual(notes.count("- EN · "), 5)
+            self.assertEqual(notes.count("- ES · "), 5)
+            self.assertEqual(notes.count("Draft / Redactar"), 5)
+            self.assertEqual(notes.count("Review diff / Revisar diff"), 6)
+            for item in changes:
+                self.assertEqual(notes.count("/commit/" + item["sha"]), 2)
+
     def test_loading_followups_preserve_alerts_and_pending_sources(self):
         keys = ["loading_routes", "preloader_reuse", "preloader_ready"]
         changes = [commit(i, "Mixed", review=i > 1, partial_outcomes=[key])
