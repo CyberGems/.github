@@ -28,6 +28,33 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_preview_border_requires_the_same_selector_and_a_surviving_change(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        old = ".theme-option.is-active .theme-preview { border-color: var(--accent); }"
+        new = old.replace("var(--accent)", "var(--preview-accent, var(--accent))")
+        patch = f"diff --git a/src/global.css b/src/global.css\n@@ -1 +1 @@\n-{old}\n+{new}\n"
+        self.assertEqual(detect(patch, lambda path: (old, new, new)), ["preview_border"])
+        for sources in [(new, new, new), (old, new, old), (old, old, new),
+                        (old, new, new.replace("is-active", "is-disabled")), ("", new, new)]:
+            self.assertEqual(detect(patch, lambda path: sources), [])
+        self.assertEqual(detect(patch.replace("src/", "tests/"), lambda path: (old, new, new)), [])
+        self.assertEqual(detect(patch.replace("+" + new, ""), lambda path: (old, new, new)), [])
+
+    def test_partial_hint_requires_both_controls_to_have_changed(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        patch = ""
+        files = {}
+        for component, key in [("Appearance", "theme"), ("General", "articleTabs")]:
+            path = f"src/{component}SettingsTab.tsx"
+            old = "{t.settings.general." + key + ("Title}" if key == "articleTabs" else "}")
+            new = "{t.settings.general." + key + "Hint}"
+            files[path] = (old, new, new)
+            patch += f"diff --git a/{path} b/{path}\n+{new}\n"
+            result = detect(patch, files.get)
+            self.assertEqual(result, [] if component == "Appearance" else ["settings_hints"])
+        files[path] = (old + new, new, new)
+        self.assertEqual(detect(patch, files.get), [])
+
     def test_shared_keyboard_handler_alone_does_not_prove_new_behavior(self):
         detect = release_backlog_dashboard.partial_outcomes
         patch = ("diff --git a/src/menu.js b/src/menu.js\n"
