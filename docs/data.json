@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T13:17:10+00:00",
+  "generated_at": "2026-12-27T13:20:45+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -5472,10 +5472,18 @@
       "latest_tag": "v1.30.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 9,
-      "merges": 6,
-      "github_total": 15,
+      "total": 10,
+      "merges": 7,
+      "github_total": 17,
       "commits": [
+        {
+          "sha": "92ac51b9e503c8d565b61ecc455680045e90f7dc",
+          "date": "2026-12-27",
+          "subject": "Extend startup splash checks and add About splash theme renders",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "74847d98e13d3e81cec21585225b00e77628a582",
           "date": "2026-12-27",
@@ -5565,7 +5573,7 @@
       "suggested_version": "v1.31.0",
       "review_count": 4,
       "security_count": 0,
-      "user": 5,
+      "user": 6,
       "internal": 0,
       "noise": 4,
       "tag_date": "2026-12-25",
@@ -6828,6 +6836,25 @@
         "CyberTray": 31,
         "CyberWall": 25,
         "CyberSnap": 9
+      }
+    },
+    {
+      "at": "2026-12-27T13:20:45+00:00",
+      "totals": {
+        "CyberPDF": 86,
+        "CyberNotes": 51,
+        "CyberGo": 48,
+        "CyberPaste": 48,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberWords": 40,
+        "CyberClock": 38,
+        "CyberViewer": 34,
+        "CyberTray": 31,
+        "CyberWall": 25,
+        "CyberSnap": 10
       }
     }
   ]
