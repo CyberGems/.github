@@ -314,6 +314,14 @@ const evidenceNotes = new Map([
 ]);
 
 const partialNotes = new Map([
+  ['page_feedback', ['A brief message over the document confirms when you rotate, delete or move a page.', 'Un aviso breve sobre el documento confirma cuándo se gira, elimina o mueve una página.']],
+  ['login_underline', ['An underline shows which sign-in field has keyboard focus.', 'Una línea indica qué campo de acceso tiene el foco del teclado.']],
+  ['settings_motion', ['CyberBot can animate its move when you open or close Settings. The animation respects reduced motion.', 'CyberBot puede cambiar de posición con una animación al abrir o cerrar Configuración. La animación respeta la preferencia de reducir el movimiento.']],
+  ['protected_status', ['The app explains why some actions are unavailable for protected Windows processes.', 'La aplicación explica por qué algunas acciones no están disponibles para procesos protegidos de Windows.']],
+  ['tray_logo', ['The tray menu uses the CyberGems logo in place of the generic gem icon.', 'El menú de la bandeja usa el logotipo de CyberGems en lugar del icono genérico de gema.']],
+  ['tint_row', ['The ten accent colors appear in a single row in Settings.', 'Los diez colores de acento aparecen en una sola fila en Configuración.']],
+  ['shortcut_columns', ['In narrow windows, the three keyboard shortcut sections stack in a single column.', 'En ventanas estrechas, las tres secciones de atajos de teclado se apilan en una columna.']],
+
   ['settings_wheel', ['The mouse wheel scrolls Settings directly without a glide animation.', 'La rueda del ratón desplaza directamente el contenido de Configuración, sin animación de inercia.']],
   ['annotation_copy', ['The welcome guide clarifies that bookmarks are stored in local annotations.', 'La guía de bienvenida aclara que los marcadores se guardan en las anotaciones locales.']],
   ['default_label', ['The button for choosing the default PDF reader now has a shorter label.', 'El botón para elegir el lector de PDF predeterminado tiene un texto más corto.']],
