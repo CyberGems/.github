@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:49:06+00:00",
+  "generated_at": "2026-12-27T13:17:10+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -398,7 +398,10 @@
           "impact": "user",
           "kind": "feature",
           "review": false,
-          "topic": "diagnostics"
+          "topic": "diagnostics",
+          "partial_outcomes": [
+            "restore_maximized"
+          ]
         },
         {
           "sha": "5e9b243b8883bae32ffdca70154449cf251c716b",
@@ -1463,6 +1466,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "donate_color"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -1750,17 +1756,30 @@
       "latest_tag": "v1.36.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 47,
-      "merges": 44,
-      "github_total": 91,
+      "total": 48,
+      "merges": 45,
+      "github_total": 93,
       "commits": [
+        {
+          "sha": "0ddf2d5285d76b8e86720eb6f47059cf383b327c",
+          "date": "2026-12-27",
+          "subject": "Wait for shortcuts sheet entrance animation before capturing",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
         {
           "sha": "35dfdc21454e25fb29c5bfb289987acc53b41427",
           "date": "2026-12-27",
           "subject": "Add a branded preloader for Settings, About and the Viewer windows",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "preload_windows"
+          ]
         },
         {
           "sha": "be2f4fd2fe575f04cc8667bffe64c0931e01c535",
@@ -2172,9 +2191,9 @@
         }
       ],
       "suggested_version": "v1.37.0",
-      "review_count": 30,
+      "review_count": 31,
       "security_count": 1,
-      "user": 35,
+      "user": 36,
       "internal": 3,
       "noise": 9,
       "tag_date": "2026-12-19",
@@ -2304,7 +2323,10 @@
           "subject": "Fix CyberBot avatar inspection findings across toast, marquee, layout, and SVG",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "static_message"
+          ]
         },
         {
           "sha": "20f586c69e6b1b567f3569fd8aa42641960f19f6",
@@ -2560,6 +2582,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "light_card_shadows"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -2930,6 +2955,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "tip_shadow_space"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -5444,10 +5472,28 @@
       "latest_tag": "v1.30.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 7,
-      "merges": 5,
-      "github_total": 12,
+      "total": 9,
+      "merges": 6,
+      "github_total": 15,
       "commits": [
+        {
+          "sha": "74847d98e13d3e81cec21585225b00e77628a582",
+          "date": "2026-12-27",
+          "subject": "Remove unused Settings loading shimmer helper",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e8507779a64aaaf0e8953e613d1edee1e7430694",
+          "date": "2026-12-27",
+          "subject": "Test About startup splash lifecycle in the smoke suite",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "bf8303edd2a70d8f5341da3bdf89a407a900d925",
           "date": "2026-12-27",
@@ -5517,11 +5563,11 @@
         }
       ],
       "suggested_version": "v1.31.0",
-      "review_count": 2,
+      "review_count": 4,
       "security_count": 0,
-      "user": 4,
+      "user": 5,
       "internal": 0,
-      "noise": 3,
+      "noise": 4,
       "tag_date": "2026-12-25",
       "tag_days": 2,
       "oldest_days": 1,
@@ -6763,6 +6809,25 @@
         "CyberTray": 31,
         "CyberWall": 25,
         "CyberSnap": 7
+      }
+    },
+    {
+      "at": "2026-12-27T13:17:10+00:00",
+      "totals": {
+        "CyberPDF": 86,
+        "CyberNotes": 51,
+        "CyberGo": 48,
+        "CyberPaste": 48,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberWords": 40,
+        "CyberClock": 38,
+        "CyberViewer": 34,
+        "CyberTray": 31,
+        "CyberWall": 25,
+        "CyberSnap": 9
       }
     }
   ]
