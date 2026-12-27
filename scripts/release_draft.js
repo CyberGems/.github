@@ -314,6 +314,13 @@ const evidenceNotes = new Map([
 ]);
 
 const partialNotes = new Map([
+  ['restore_maximized', ['When you restore a window minimized while maximized, it returns to its maximized size.', 'Si minimizas una ventana maximizada, vuelve a estar maximizada al restaurarla.']],
+  ['donate_color', ['The Donate heart in the tray menu stays red when you hover over it.', 'El corazón de Donar en el menú de la bandeja se mantiene rojo al pasar el puntero.']],
+  ['preload_windows', ['A loading screen appears while Settings or About opens.', 'Aparece una pantalla de carga mientras se abre Configuración o Acerca de.']],
+  ['static_message', ['With reduced motion enabled, CyberBot displays its message in fixed lines instead of scrolling it.', 'Con el movimiento reducido activado, CyberBot muestra el mensaje en líneas fijas en lugar de desplazarlo.']],
+  ['light_card_shadows', ['Shortcut cards have softer shadows in the light theme, including on hover.', 'En el tema claro, las tarjetas de accesos directos tienen sombras más suaves, también al pasar el puntero.']],
+  ['tip_shadow_space', ['The tip for pinning the tray icon leaves more room around the card for its shadow.', 'El aviso para fijar el icono en la bandeja deja más espacio alrededor de la tarjeta para la sombra.']],
+
   ['extract_shortcut', ['Press Ctrl+E to open the page extraction dialog.', 'Pulsa Ctrl+E para abrir el diálogo de extracción de páginas.']],
   ['zoom_banner', ['The zoom indicator fades in and keeps its width as the percentage changes.', 'El indicador de zoom aparece gradualmente y mantiene su ancho al cambiar el porcentaje.']],
   ['shortcut_focus', ['An underline marks the search field when it has focus in Keyboard Shortcuts.', 'En Atajos de teclado, una línea bajo el campo de búsqueda indica que tiene el foco.']],

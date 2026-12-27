@@ -712,6 +712,112 @@ def search_focus_visible(css: str) -> bool:
             and properties.get((focus, "opacity")) == "1" and properties.get((focus, "transform")) == "scaleX(1)")
 
 
+def retained_interactions(additions, read_source):
+    """Verify both the event that changed and its user-facing result at the range tip."""
+    def introduced(path, marker, effect):
+        if marker not in additions[path]:
+            return False
+        parent, current, tip = read_source(path)
+        return bool(parent) and not effect(parent) and effect(current) and effect(tip)
+
+    def restore(code):
+        return ("_restoreStateBeforeMinimize = _lastWindowState;" in code
+                and "trackedBeforeMinimize == FormWindowState.Maximized || placementRestoreToMaximized" in code
+                and "? FormWindowState.Maximized" in code
+                and re.search(r"if \(wasMinimized\)\s*\{\s*var target = ResolveRestoreWindowState\(\s*"
+                              r"_restoreStateBeforeMinimize,[^;]+;\s*if \(WindowState != target\)\s*"
+                              r"\{\s*WindowState = target;", code))
+
+    def preloader(code):
+        start = code.find("fn show_window_preloader(")
+        if start < 0:
+            return False
+        builder = code[start:].split("\n}", 1)[0]
+        return (all(anchor in builder for anchor in ('"preloader.html?target=', 'WebviewWindowBuilder::new(',
+                                                      '.visible(true)', 'builder.build()'))
+                and all(f'show_window_preloader(app, "{target}",' in code for target in ("about", "settings")))
+
+    def static_message(code):
+        branch = re.search(r"if \(reducedMotion\)\s*\{\s*const layout = approvedStaticMarqueeLayout\(message\);"
+                           r"(.*?)return \(\) => \{ cancelled = true; \};", code, re.S)
+        return (branch and "marquee-text-static" in branch[1] and "layout.lines.forEach(" in branch[1]
+                and "span.textContent = line;" in branch[1] and "text.append(span);" in branch[1]
+                and "group.replaceChildren(text);" in branch[1] and "text.append(animation)" not in branch[1]
+                and "text.append(animation);" in code[branch.end():])
+
+    def shadow_buffer(code, width, margin):
+        window = re.search(r"<Window\b[^>]*>", code)
+        if not window or not all(value in window[0] for value in (
+                f'Width="{width}"', 'SizeToContent="Height"', 'AllowsTransparency="True"', 'Background="Transparent"')):
+            return False
+        return re.search(fr'<Border Margin="{margin}"[^>]*>\s*<Border.Effect>\s*'
+                         r'<DropShadowEffect BlurRadius="18" ShadowDepth="4"', code) is not None
+
+    for path, added in additions.items():
+        folder, _, name = path.rpartition("/")
+        if name == "MainWindow.cs" and introduced(path, "var target = ResolveRestoreWindowState(", restore):
+            if "WindowState = FormWindowState.Normal;" in read_source(path)[0]:
+                yield "restore_maximized"
+        elif name == "commands.rs" and introduced(path, 'show_window_preloader(app, "settings",', preloader):
+            if ('show_window_preloader(app, "about",' in added
+                    and all('src="/src/preloader.tsx"' in code for code in read_source("frontend/preloader.html")[1:])
+                    and all("<PreloaderWindow initial={params} />" in code
+                            for code in read_source("frontend/src/preloader.tsx")[1:])
+                    and all("window-preloader-bar" in code and "params.target" in code
+                            for code in read_source("frontend/src/windows/PreloaderWindow.tsx")[1:])):
+                yield "preload_windows"
+        elif name == "ApprovedCyberBotAvatar.tsx" and introduced(path, "approvedStaticMarqueeLayout(message)", static_message):
+            if "text.append(animation);" in read_source(path)[0]:
+                yield "static_message"
+        elif name == "TrayPinTipWindow.xaml" and '<Border Margin="20"' in added:
+            before, current, tip = read_source(path)
+            if shadow_buffer(before, 380, 10) and all(shadow_buffer(code, 420, 20) for code in (current, tip)):
+                yield "tip_shadow_space"
+
+
+def retained_styles(additions, read_source):
+    """Follow the DOM class binding even when the CSS existed before the commit."""
+    def declaration(css, selector, property_name):
+        value = ""
+        for group, block in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css, flags=re.S)):
+            if selector in [item.strip() for item in group.split(",")]:
+                for line in block.split(";"):
+                    name, _, content = line.partition(":")
+                    if name.strip() == property_name:
+                        value = content.strip()
+        return value
+
+    for path, added in additions.items():
+        folder, _, name = path.rpartition("/")
+        if name == "tray-menu.js" and "def.donate ? ' item-donate'" in added:
+            before, current, tip = read_source(path)
+            link = "def.donate ? ' item-donate'"
+            heart = "action: 'help-donate', icon: 'heart', label: t('donate'), donate: true"
+            if link in before or heart not in before or "item-donate" in before:
+                continue
+            if not all(heart in src and "ico.className = 'item-ico'" in src
+                       and any("btn.className =" in line and link in line for line in src.splitlines())
+                       for src in (current, tip)):
+                continue
+            if all(declaration(css, ".item-donate .item-ico", "color") == "#f87171"
+                   and declaration(css, ".item.item-donate:hover .item-ico", "color") == "#ef4444"
+                   for css in read_source(folder + "/tray-menu.css")):
+                yield "donate_color"
+        elif name == "index.css" and '[data-surface="light"] [data-app-card="true"]' in added:
+            selector = '[data-surface="light"] [data-app-card="true"]'
+            before, current, tip = read_source(path)
+            if not before or selector in before:
+                continue
+            if not all('data-app-card="true"' in ui and "document.documentElement.dataset.surface = surfaceTheme;" in ui
+                       and "handleLaunchApp(app)" in ui for ui in read_source(folder + "/App.tsx")):
+                continue
+            if all(declaration(css, selector, "box-shadow") == "0 1px 2px rgb(31 41 51 / 0.06), 0 4px 12px rgb(31 41 51 / 0.08)"
+                   and declaration(css, selector + ":hover", "box-shadow") ==
+                   "0 2px 6px rgb(31 41 51 / 0.08), 0 8px 20px rgb(31 41 51 / 0.10)"
+                   for css in (current, tip)):
+                yield "light_card_shadows"
+
+
 def retained_controls(additions, read_source):
     """Match product controls in their event handlers, not just their labels."""
     def control(path, marker, pattern):
@@ -822,6 +928,8 @@ def visible_outcomes(blocks, read_source, asset_present):
 
     notes = []
     notes.extend(retained_controls(additions, read_source))
+    notes.extend(retained_interactions(additions, read_source))
+    notes.extend(retained_styles(additions, read_source))
     for path, body in additions.items():
         folder, _, name = path.rpartition("/")
         if name == "MainWindow.cs" and changed(path, "ShowHudStatus(hudText, hudIcon);"):
@@ -891,7 +999,9 @@ def partial_outcomes(patch: str, read_source=None, asset_present=None) -> list[s
     if read_source:
         outcomes.extend(transition_outcomes(blocks, read_source))
         outcomes.extend(replacement_outcomes(blocks, read_source))
-        outcomes.extend(visible_outcomes(blocks, read_source, asset_present))
+        # Keep markup out of the generic added-code matchers.
+        controls = blocks + [(path, body) for path, body in product if path.endswith(".xaml")]
+        outcomes.extend(visible_outcomes(controls, read_source, asset_present))
         if any(path.endswith(("/en.json", "/es.json")) for path, _ in product):
             outcomes.extend(localized_outcomes(product, read_source))
     return outcomes
