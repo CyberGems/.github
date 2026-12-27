@@ -28,6 +28,20 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_settings_and_tray_copy_require_matching_removals(self):
+        signal = release_backlog_dashboard.draft_signal
+        css = "src/index.css"
+        title = "Remove uppercase styling from settings labels"
+        patch = f"diff --git a/{css} b/{css}\n- text-transform: uppercase;"
+        self.assertEqual(signal([css], patch, title), "casing")
+        self.assertIsNone(signal([css], patch, "Edit navigation"))
+        self.assertIsNone(signal([css], patch + "\n+ text-transform: uppercase;", title))
+        tip = "public/tray/tray-pin-tip.css"
+        patch = f"diff --git a/{tip} b/{tip}\n- background: var(--pin-bg);\n- border: 1px solid rgba(var(--pin-accent-rgb), .5);"
+        self.assertEqual(signal([tip], patch, "Remove highlight behind dragged icon"), "drag_icon")
+        self.assertIsNone(signal([tip], patch + "\n+ background: red;", "Update dragged icon"))
+        self.assertIsNone(signal([tip], patch.split("\n- border")[0], "Update dragged icon"))
+
     def test_wording_requires_complete_product_scope(self):
         signal = release_backlog_dashboard.draft_signal
         self.assertEqual(signal(["tests/x.cs", "scripts/check-ui.mjs"], ""), "support")
