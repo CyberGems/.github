@@ -764,6 +764,13 @@ const evidenceNotes = new Map([
 ]);
 
 const partialNotes = new Map([
+  ['first_use_help', ['In Statistics, the help beside the start date explains when you first opened the app on this device.', 'En Estadísticas, la ayuda junto a la fecha de inicio aclara que corresponde a la primera vez que abriste la aplicación en este dispositivo.']],
+  ['current_step', ['The welcome guide identifies the current step for screen readers.', 'La guía de inicio identifica el paso actual para los lectores de pantalla.']],
+  ['medium_grid', ['At intermediate window widths, Settings shows themes and lock levels in two columns and stacks data actions vertically.', 'En ventanas de ancho intermedio, Configuración muestra los temas y los niveles de bloqueo en dos columnas y apila las acciones de datos.']],
+  ['loading_routes', ['A loading screen can appear while Settings, About or the image viewer opens.', 'Puede aparecer una pantalla de carga mientras se abre Configuración, Acerca de o el visor de imágenes.']],
+  ['preloader_reuse', ['The app can reuse the loading window when opening Settings, About or the image viewer.', 'La aplicación puede reutilizar la ventana de carga al abrir Configuración, Acerca de o el visor de imágenes.']],
+  ['preloader_ready', ['The app prepares the loading window when the main interface is ready.', 'La aplicación prepara la ventana de carga cuando la interfaz principal está lista.']],
+
   ['pin_origin_icon', ['The tray pinning guide also shows the app icon at the starting point of the animation.', 'La guía para fijar el icono en la bandeja también muestra el icono de la aplicación en el punto de partida de la animación.']],
   ['theme_labels', ['Theme names on the selection cards are slightly larger.', 'Los nombres de los temas se ven un poco más grandes en las tarjetas de selección.']],
   ['website_diamond', ['In the tray menu, a diamond replaces the globe next to the website link.', 'En el menú de la bandeja, un diamante sustituye al globo junto al enlace al sitio web.']],
@@ -852,6 +859,24 @@ function groupPartialDrafts(mixed) {
       if (!sources.has(note)) sources.set(note,new Map());
       sources.get(note).set(commit.sha,commit);
     }
+  }
+  // A follow-up may fall after the last tag. Only describe the effects in this range.
+  const loading = ['loading_routes','preloader_reuse','preloader_ready'].map(key=>partialNotes.get(key));
+  const present = loading.filter(note=>sources.has(note));
+  if (present.length > 1) {
+    const linked = new Map();
+    for (const note of present) {
+      for (const [sha,commit] of sources.get(note)) linked.set(sha,commit);
+      sources.delete(note);
+    }
+    const [screen, reuse, ready] = loading;
+    let note = present.includes(screen) ? screen : reuse;
+    if (present.includes(ready)) {
+      note = present.includes(screen)
+        ? ['When opening Settings, About or the image viewer, you may see a loading screen prepared after the main interface is ready.', 'Al abrir Configuración, Acerca de o el visor de imágenes, puede aparecer una pantalla de carga que la aplicación prepara cuando la interfaz principal está lista.']
+        : ['The app prepares a reusable loading window when the main interface is ready.', 'La aplicación prepara una ventana de carga reutilizable cuando la interfaz principal está lista.'];
+    }
+    sources.set(note,linked);
   }
   for (const [left,right,combined] of combinedNotes) {
     const a = partialNotes.get(left), b = partialNotes.get(right);

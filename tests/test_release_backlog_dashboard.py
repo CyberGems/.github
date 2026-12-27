@@ -28,6 +28,39 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_medium_columns_require_live_controls_and_surviving_css(self):
+        path = "src/index.css"
+        controls = ["themes", "lock-levels", "data-action-grid", "data-transfer-grid"]
+        markup = " ".join(f'className="{name}"' for name in controls)
+        three = "repeat(3, minmax(0, 1fr))"
+        two = "repeat(2, minmax(0, 1fr))"
+        before = (".themes, .lock-levels {grid-template-columns:" + three + "}"
+                  ".data-action-grid {grid-template-columns:" + two + "}"
+                  ".data-transfer-grid {grid-template-columns:1fr 1.35fr}")
+        added = ("@media (max-width: 900px) {.themes, .lock-levels {grid-template-columns:"
+                 + two + "}.data-action-grid, .data-transfer-grid {grid-template-columns:1fr}}")
+        current = before + added
+        files = {"src/components/SettingsModal.tsx": ("", markup, markup)}
+
+        def hints(tip):
+            files[path] = (before, current, tip)
+            return list(release_backlog_dashboard.retained_draft_hints({path: added}, files.get))
+
+        self.assertEqual(hints(current), ["medium_grid"])
+        self.assertEqual(hints(current + ".themes {grid-template-columns:1fr}"), [])
+        self.assertEqual(hints(before), [])
+        files["src/components/SettingsModal.tsx"] = ("", markup, "")
+        self.assertEqual(hints(current), [])
+
+    def test_current_step_requires_retained_dynamic_list(self):
+        old = '<div className="onboarding-steps" aria-hidden="true">'
+        new = ("""<ol className="onboarding-steps">{steps.map((label, index) => ("""
+               """<li className={index < step ? 1 : 0} aria-current={index === step ? 'step' : undefined}>""")
+        path = "OnboardingModal.tsx"
+        for tip, expected in [(new, ["current_step"]), (old, []), (new.replace("=== step", "=== 1"), [])]:
+            files = {path: (old, new + "setStep((current)", tip + "setStep((current)")}
+            self.assertEqual(list(release_backlog_dashboard.retained_draft_hints({path: new}, files.get)), expected)
+
     def test_search_line_requires_shared_focus_group_and_active_scale(self):
         detect = release_backlog_dashboard.retained_details
         path = "src/KeyboardShortcutsModal.tsx"
