@@ -36,6 +36,20 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_six_retained_changes_are_provisional_and_review_is_independent(self):
+        outcomes = ["restore_maximized", "donate_color", "preload_windows", "static_message",
+                    "light_card_shadows", "tip_shadow_space"]
+        changes = [commit(i, "Mixed changes", review=i in (2, 5, 6), partial_outcomes=[key])
+                   for i, key in enumerate(outcomes, 1)]
+        for public in (True, False):
+            notes = export([app("Demo", changes)], public)
+            self.assertEqual(notes.count("Draft / Redactar"), 6)
+            self.assertEqual(notes.count("- EN · "), 6)
+            self.assertEqual(notes.count("- ES · "), 6)
+            self.assertEqual(notes.count("Review diff / Revisar diff"), 6)
+            for change in changes:
+                self.assertEqual(notes.count("/commit/" + change["sha"]), 2)
+
     def test_repeated_visible_effect_keeps_its_sources_and_alerts_per_app(self):
         changes = [commit(i, "Style fields", review=True, partial_outcomes=["login_underline"])
                    for i in range(1, 4)]

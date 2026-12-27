@@ -28,6 +28,90 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_restore_must_use_the_previous_state_and_apply_the_target(self):
+        old = "WindowState = FormWindowState.Normal;"
+        code = ("_restoreStateBeforeMinimize = _lastWindowState;\n"
+                "trackedBeforeMinimize == FormWindowState.Maximized || placementRestoreToMaximized "
+                "? FormWindowState.Maximized : FormWindowState.Normal;\n"
+                "if (wasMinimized) { var target = ResolveRestoreWindowState(_restoreStateBeforeMinimize, flag); "
+                "if (WindowState != target) { WindowState = target; } }")
+        changes = {"MainWindow.cs": code}
+        detect = release_backlog_dashboard.retained_interactions
+        self.assertEqual(list(detect(changes, lambda _: (old, code, code))), ["restore_maximized"])
+        for token in ("WindowState = target;", "_restoreStateBeforeMinimize = _lastWindowState;", "if (wasMinimized)"):
+            self.assertFalse(list(detect(changes, lambda _: (old, code, code.replace(token, "")))))
+        self.assertFalse(list(detect(changes, lambda _: (code, code, code))))
+
+    def test_preloader_requires_both_routes_and_the_rendered_card(self):
+        code = ('fn show_window_preloader() { "preloader.html?target="; WebviewWindowBuilder::new().visible(true); '
+                'builder.build();\n}\nshow_window_preloader(app, "about", monitor); '
+                'show_window_preloader(app, "settings", monitor);')
+        files = {"commands.rs": code, "frontend/preloader.html": 'src="/src/preloader.tsx"',
+                 "frontend/src/preloader.tsx": "<PreloaderWindow initial={params} />",
+                 "frontend/src/windows/PreloaderWindow.tsx": "params.target window-preloader-bar"}
+        detect = release_backlog_dashboard.retained_interactions
+        for deleted in (None, *files):
+            def source(path):
+                return ("old", files[path], "" if path == deleted else files[path])
+            self.assertEqual(list(detect({"commands.rs": code}, source)), [] if deleted else ["preload_windows"])
+        for token in ('"settings"', '"about"', '.visible(true)'):
+            self.assertFalse(list(detect({"commands.rs": code}, lambda _: ("old", code, code.replace(token, "")))))
+
+    def test_static_message_must_render_and_exit_before_animation(self):
+        old = "text.append(animation);"
+        code = ("if (reducedMotion) { const layout = approvedStaticMarqueeLayout(message); "
+                "class: 'marquee-text-static'; layout.lines.forEach(line => { span.textContent = line; "
+                "text.append(span); }); group.replaceChildren(text); return () => { cancelled = true; }; } " + old)
+        detect = release_backlog_dashboard.retained_interactions
+        changes = {"ApprovedCyberBotAvatar.tsx": code}
+        self.assertEqual(list(detect(changes, lambda _: (old, code, code))), ["static_message"])
+        for token in ("if (reducedMotion)", "group.replaceChildren(text);", "return () =>", "span.textContent = line;"):
+            self.assertFalse(list(detect(changes, lambda _: (old, code, code.replace(token, "")))))
+
+    def test_tray_shadow_needs_the_same_effect_on_the_padded_border(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        new = ('<Window Width="420" SizeToContent="Height" AllowsTransparency="True" Background="Transparent">'
+               '<Border Margin="20"><Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4"/>'
+               '</Border.Effect></Border></Window>')
+        old = new.replace('Width="420"', 'Width="380"').replace('Margin="20"', 'Margin="10"')
+        patch = "diff --git a/TrayPinTipWindow.xaml b/TrayPinTipWindow.xaml\n+" + new
+        self.assertEqual(detect(patch, lambda _: (old, new, new)), ["tip_shadow_space"])
+        for tip in (old, new.replace("DropShadowEffect", "Other"), new.replace('Margin="20"', 'Margin="10"')):
+            self.assertEqual(detect(patch, lambda _: (old, new, tip)), [])
+
+    def test_donation_color_can_activate_existing_styles(self):
+        detect = release_backlog_dashboard.retained_styles
+        before = ("makeItem({ action: 'help-donate', icon: 'heart', label: t('donate'), donate: true });\n"
+                  "ico.className = 'item-ico';")
+        link = "btn.className = 'item' + (def.donate ? ' item-donate' : '');"
+        after = before + "\n" + link
+        css = ".item-donate .item-ico { color: #f87171; } .item.item-donate:hover .item-ico { color: #ef4444; }"
+        files = {"ui/tray-menu.js": (before, after, after), "ui/tray-menu.css": (css, css, css)}
+        changes = {"ui/tray-menu.js": link}
+        self.assertEqual(list(detect(changes, files.get)), ["donate_color"])
+        files["ui/tray-menu.css"] = (css, css, css + ".item.item-donate:hover .item-ico {color: blue;}")
+        self.assertFalse(list(detect(changes, files.get)))
+        files["ui/tray-menu.css"] = (css, css, css)
+        for versions in [(before, after, before), (after, after, after), (before, after, after.replace("heart", "star"))]:
+            files["ui/tray-menu.js"] = versions
+            self.assertFalse(list(detect(changes, files.get)))
+
+    def test_light_card_shadows_require_theme_binding_and_hover(self):
+        detect = release_backlog_dashboard.retained_styles
+        card = '[data-surface="light"] [data-app-card="true"]'
+        style = (card + " { box-shadow: 0 1px 2px rgb(31 41 51 / 0.06), 0 4px 12px rgb(31 41 51 / 0.08); }\n"
+                 + card + ":hover { box-shadow: 0 2px 6px rgb(31 41 51 / 0.08), 0 8px 20px rgb(31 41 51 / 0.10); }")
+        ui = 'document.documentElement.dataset.surface = surfaceTheme; <div data-app-card="true" onClick={handleLaunchApp(app)}>'
+        files = {"src/App.tsx": (ui, ui, ui), "src/index.css": ("body {}", style, style)}
+        changes = {"src/index.css": style}
+        self.assertEqual(list(detect(changes, files.get)), ["light_card_shadows"])
+        for tip in (style.replace(":hover", ":active"), style.replace("light", "dark"), "/*" + style + "*/"):
+            files["src/index.css"] = ("body {}", style, tip)
+            self.assertFalse(list(detect(changes, files.get)))
+        files["src/index.css"] = ("body {}", style, style)
+        files["src/App.tsx"] = (ui, ui, "")
+        self.assertFalse(list(detect(changes, files.get)))
+
     def test_grouped_search_selector_must_still_reveal_the_underline(self):
         detect = release_backlog_dashboard.partial_outcomes
         ui, style = "src/components/ShortcutsModal.tsx", "src/index.css"
