@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T07:38:38+00:00",
+  "generated_at": "2026-12-27T08:01:55+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,18 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 78,
-      "merges": 69,
-      "github_total": 147,
+      "total": 79,
+      "merges": 70,
+      "github_total": 149,
       "commits": [
+        {
+          "sha": "948763d638d775a5ff4d0d00b661a6b5e24c2e8f",
+          "date": "2026-12-27",
+          "subject": "Center ZoomBanner HUD, add DWM rounding and fade-out, show rotate and view-mode pills",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "8c8d5db1928c103e44b6ed37062584e88e448080",
           "date": "2026-12-27",
@@ -274,7 +282,10 @@
           "impact": "user",
           "kind": "improvement",
           "review": false,
-          "topic": "settings"
+          "topic": "settings",
+          "partial_outcomes": [
+            "section_intro"
+          ]
         },
         {
           "sha": "8f0745ee03cf27e4885cf554504bb618588d5406",
@@ -553,7 +564,10 @@
           "subject": "Add a title and short description to each settings section",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "section_intro"
+          ]
         },
         {
           "sha": "3fc425926bd444b0ebebc7bd97ce932c68fd1224",
@@ -626,7 +640,10 @@
           "subject": "Drop translated hover caches when the language changes",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "localized_tips"
+          ]
         },
         {
           "sha": "13126f784dc0fb8a152be4962e490280afa89319",
@@ -689,7 +706,7 @@
       "suggested_version": "v0.5.0",
       "review_count": 5,
       "security_count": 1,
-      "user": 54,
+      "user": 55,
       "internal": 2,
       "noise": 22,
       "tag_date": "2026-12-09",
@@ -706,10 +723,19 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 49,
-      "merges": 46,
-      "github_total": 95,
+      "total": 50,
+      "merges": 47,
+      "github_total": 97,
       "commits": [
+        {
+          "sha": "5f440df1208db2639386d76de8c76f9e48e42a70",
+          "date": "2026-12-27",
+          "subject": "Merge statistics header with toggle and persist first open date",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "c10fc2340cf646764a51c459541ab9ffd393e7f1",
           "date": "2026-12-26",
@@ -1106,7 +1132,10 @@
           "subject": "Add Keyboard shortcuts to the tray Help menu",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "tray_shortcuts"
+          ]
         },
         {
           "sha": "a5361e7841c59662313aa318a5be92de5e1291ae",
@@ -1143,15 +1172,15 @@
         }
       ],
       "suggested_version": "v1.22.0",
-      "review_count": 30,
+      "review_count": 31,
       "security_count": 0,
-      "user": 39,
+      "user": 40,
       "internal": 1,
       "noise": 9,
       "tag_date": "2026-12-17",
       "tag_days": 10,
       "oldest_days": 10,
-      "range": "2026-12-17 - 2026-12-26"
+      "range": "2026-12-17 - 2026-12-27"
     },
     {
       "app": "CyberGo",
@@ -1162,10 +1191,19 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 46,
-      "merges": 44,
-      "github_total": 90,
+      "total": 47,
+      "merges": 45,
+      "github_total": 92,
       "commits": [
+        {
+          "sha": "bee7309105ca3dd9dcce76840d21fa853e031021",
+          "date": "2026-12-27",
+          "subject": "Standardize search field highlight on the CyberTray pattern",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "c45f92d87d63e872af751eebf12ea8ffbf9c138b",
           "date": "2026-12-26",
@@ -1173,6 +1211,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "launch_label"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -1568,15 +1609,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 22,
+      "review_count": 23,
       "security_count": 0,
-      "user": 35,
+      "user": 36,
       "internal": 0,
       "noise": 11,
       "tag_date": "2026-12-16",
       "tag_days": 11,
       "oldest_days": 11,
-      "range": "2026-12-16 - 2026-12-26"
+      "range": "2026-12-16 - 2026-12-27"
     },
     {
       "app": "CyberLauncher",
@@ -1623,6 +1664,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "visible_tabs"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -2486,7 +2530,10 @@
           "subject": "Improve settings theme tokens, accessibility and search coverage",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "theme_arrows"
+          ]
         },
         {
           "sha": "c09092c80891713b469439c2bca8aa5ab6a4a85e",
@@ -3288,6 +3335,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "settings_shortcuts"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -3763,6 +3813,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "help_return"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -3772,6 +3825,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "help_flyout"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -3970,10 +4026,18 @@
       "latest_tag": "v0.3.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 37,
-      "merges": 30,
-      "github_total": 67,
+      "total": 38,
+      "merges": 31,
+      "github_total": 69,
       "commits": [
+        {
+          "sha": "48c34eda3a21aae7fe4e45cf156c02f2520fbcee",
+          "date": "2026-12-27",
+          "subject": "Build the frontend before live provider tests compile",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
         {
           "sha": "20a03baf00c254e79af81a88d293cd4118927ba5",
           "date": "2026-12-27",
@@ -4301,7 +4365,7 @@
       "security_count": 0,
       "user": 23,
       "internal": 2,
-      "noise": 12,
+      "noise": 13,
       "tag_date": "2026-12-23",
       "tag_days": 4,
       "oldest_days": 4,
@@ -4635,10 +4699,28 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 28,
-      "merges": 27,
-      "github_total": 55,
+      "total": 30,
+      "merges": 28,
+      "github_total": 58,
       "commits": [
+        {
+          "sha": "f9b183bf29eb3fde74e954b8537eb5971d86a02e",
+          "date": "2026-12-27",
+          "subject": "Pin the shortcuts search highlight in the modal test",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6015d08037914e63498145f474c3de2250993c81",
+          "date": "2026-12-27",
+          "subject": "Align shortcuts sheet search with the search highlight pattern",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
+        },
         {
           "sha": "a43b59f18c60f64f54b888a5a7063c404d3a4b65",
           "date": "2026-12-27",
@@ -4888,11 +4970,11 @@
         }
       ],
       "suggested_version": "v1.13.0",
-      "review_count": 17,
+      "review_count": 18,
       "security_count": 1,
-      "user": 23,
+      "user": 24,
       "internal": 1,
-      "noise": 4,
+      "noise": 5,
       "tag_date": "2026-12-19",
       "tag_days": 8,
       "oldest_days": 8,
@@ -6343,6 +6425,25 @@
         "CyberWords": 37,
         "CyberViewer": 34,
         "CyberTray": 28,
+        "CyberWall": 25,
+        "CyberSnap": 5
+      }
+    },
+    {
+      "at": "2026-12-27T08:01:55+00:00",
+      "totals": {
+        "CyberPDF": 79,
+        "CyberNotes": 50,
+        "CyberGo": 47,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberPaste": 44,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberClock": 38,
+        "CyberWords": 38,
+        "CyberViewer": 34,
+        "CyberTray": 30,
         "CyberWall": 25,
         "CyberSnap": 5
       }
