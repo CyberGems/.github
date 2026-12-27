@@ -314,6 +314,16 @@ const evidenceNotes = new Map([
 ]);
 
 const partialNotes = new Map([
+  ['settings_wheel', ['The mouse wheel scrolls Settings directly without a glide animation.', 'La rueda del ratón desplaza directamente el contenido de Configuración, sin animación de inercia.']],
+  ['annotation_copy', ['The welcome guide clarifies that bookmarks are stored in local annotations.', 'La guía de bienvenida aclara que los marcadores se guardan en las anotaciones locales.']],
+  ['default_label', ['The button for choosing the default PDF reader now has a shorter label.', 'El botón para elegir el lector de PDF predeterminado tiene un texto más corto.']],
+  ['pin_window', ['The guide to pinning the tray icon opens in a separate window.', 'La guía para fijar el icono en la bandeja se abre en una ventana independiente.']],
+  ['general_groups', ['Headings group related options in General settings.', 'Los encabezados agrupan opciones relacionadas en la configuración general.']],
+  ['settings_explanations', ['Settings adds explanations for accent intensity, the editor and floating notes.', 'Configuración añade explicaciones sobre la intensidad del color de acento, el editor y las notas flotantes.']],
+  ['tray_preference', ['Choose in Settings whether the tray menu recommends other apps.', 'Elige en Configuración si el menú de la bandeja recomienda otras aplicaciones.']],
+  ['launcher_hints', ['Settings explains the interface language, global shortcut and launch screen options.', 'Configuración explica las opciones de idioma, atajo global y pantalla de apertura.']],
+  ['article_menu', ['Pressing Down Arrow inside a menu no longer changes the selected article.', 'Al pulsar la flecha abajo dentro de un menú se mantiene seleccionado el mismo artículo.']],
+
   ['cumulative_words', ['With usage statistics enabled, the word counter tracks words written over time.', 'Con las estadísticas de uso activadas, el contador acumula las palabras escritas a lo largo del tiempo.']],
   ['save_error', ['You see a warning in Settings if a change cannot be saved.', 'Configuración muestra un aviso si no se puede guardar un cambio.']],
   ['automatic_pin_tip', ['Opening and closing the tray pinning tutorial manually leaves your automatic reminder preference unchanged.', 'Si abres manualmente el tutorial para fijar el icono en la bandeja y lo cierras, se mantiene tu preferencia de avisos automáticos.']],
@@ -349,6 +359,10 @@ const partialNotes = new Map([
 
 // Combine only when both effects occur in the same app and release range.
 const combinedNotes = [
+  ['general_groups', 'settings_explanations', [
+    'Headings group related options in General settings, and short descriptions explain accent intensity, the editor and floating notes.',
+    'La configuración general agrupa opciones bajo encabezados y otras secciones explican la intensidad del color de acento, el editor y las notas flotantes.'
+  ]],
   ['help_flyout', 'help_return', [
     'In the More menu, press Right Arrow on Help to open its side panel and Left Arrow to return to Help.',
     'En el menú Más, pulsa la flecha derecha sobre Ayuda para abrir su panel lateral y la izquierda para volver a Ayuda.'

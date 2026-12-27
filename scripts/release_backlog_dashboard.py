@@ -499,6 +499,172 @@ TRANSITIONS = {
 }
 
 
+# Compare the old control with the new execution path. A removal is required
+# when both behaviors would otherwise be able to coexist in the same file.
+REPLACEMENTS = {
+    "settings_wheel": (
+        ("SettingsDialog.cs", ("_bodySmooth.AddImpulse(",),
+         ("SetBodyScrollOffset(_bodyScrollOffset + deltaPx);", "WheelDeltaToPixels(e.Delta, S(60))")),
+    ),
+    "pin_window": (
+        ("MainApp.tsx", ("<TrayPinModal",), ()),
+        ("main.ts", (), ("trayPinTipWin = win;", "win.loadFile(path.join(app.getAppPath(), 'dist', 'tray-pin-tip.html'))")),
+    ),
+    "tray_preference": (
+        ("SettingsModal.tsx", (), ("checked={settings.showSuiteRecommendations}", "patch({ showSuiteRecommendations:")),
+        ("main.ts", (), ("showSuiteRecommendations: settings.showSuiteRecommendations,",)),
+        ("db.ts", (), ("show_suite_recommendations: patch.showSuiteRecommendations",)),
+    ),
+    "article_menu": (
+        ("ArticleList.tsx", (), ("""if (e.target instanceof Element && e.target.closest('[role="menu"]')) return""",)),
+    ),
+}
+
+# Component extraction can move a rendered translation between tabs. Verify
+# the specific destination rather than searching the whole tree for a key.
+SETTINGS_COPY = {
+    "general_groups": ("SettingsModal.tsx", "settings.", {
+        "SettingsGeneralTab.tsx": ("groupLanguageName", "groupWindowTrayStartup",
+                                   "groupUpdatesShortcuts", "groupSessionEditing"),
+    }),
+    "settings_explanations": ("SettingsModal.tsx", "settings.", {
+        "SettingsAppearanceTab.tsx": ("intensityDescription", "editorDescription"),
+        "SettingsFloatingTab.tsx": ("floatingNotesBehaviorDescription",),
+    }),
+    "launcher_hints": ("App.tsx", "", {
+        "App.tsx": ("general_languageSectionDesc", "general_shortcutSectionDesc", "general_monitorSectionDesc"),
+    }),
+}
+
+# Match the old and replacement values by key and locale, independent of JSON order.
+LABEL_EDITS = {
+    "annotation_copy": ("OnboardingTipAnnotateDesc", {
+        "en": ("inline notes that save into the PDF", "bookmarks saved in CyberPDF's local annotations"),
+        "es": ("notas guardadas en el PDF", "marcadores guardados en las anotaciones locales de CyberPDF"),
+    }),
+    "default_label": ("SetDefaultPdf", {
+        "en": ("Set CyberPDF as default PDF reader", "Set as default"),
+        "es": ("Establecer CyberPDF como lector predeterminado", "Establecer como predeterminado"),
+    }),
+}
+
+
+def localized_outcomes(blocks, read_source):
+    """Check each translation independently, including a key's nesting and locale directory."""
+    locales = {}
+    for path, block in blocks:
+        folder, _, filename = path.rpartition("/")
+        if folder.lower().endswith("/locales") and filename in ("en.json", "es.json"):
+            locales.setdefault(folder, {})[filename[:-5]] = (path, block)
+
+    def verified(files, keys, section="", replacements=None):
+        def matches(locale, path, block):
+            added = "\n".join(line for line in block.splitlines() if line.startswith("+"))
+            if not all(f'"{key}"' in added for key in keys):
+                return False
+            try:
+                versions = [json.loads(raw.lstrip("\ufeff")) for raw in read_source(path)]
+                if section:
+                    versions = [obj[section] for obj in versions]
+                for key in keys:
+                    old, new, final = [obj.get(key) for obj in versions]
+                    if not isinstance(new, str) or not new.strip() or new != final or old == new:
+                        return False
+                    if replacements:
+                        previous, replacement = replacements[locale]
+                        if not isinstance(old, str) or previous not in old or replacement not in new or previous in new:
+                            return False
+                    elif old is not None:
+                        return False
+                return True
+            except (ValueError, KeyError, AttributeError, TypeError):
+                return False
+
+        return len(files) == 2 and all(matches(lang, *files[lang]) for lang in ("en", "es"))
+
+    outcomes = []
+    for key, (label, edits) in LABEL_EDITS.items():
+        # A catalog entry alone does not mean the dialog still displays it.
+        suffix = ".Common/I18n/Locales"
+        for folder, files in locales.items():
+            if not folder.endswith(suffix) or not verified(files, [label], replacements=edits):
+                continue
+            control = folder[:-len(suffix)] + ".UI/Controls/OnboardingDialog.cs"
+            if all(f'"{label}"' in source for source in read_source(control)):
+                outcomes.append(key)
+                break
+    for key, (name, prefix, targets) in SETTINGS_COPY.items():
+        def reference(label):
+            if prefix:
+                return "TRANSLATIONS[language].settings." + label + "}"
+            return f"t('{label}')"
+
+        for path, body in blocks:
+            if path.rsplit("/", 1)[-1] != name:
+                continue
+            labels = [label for group in targets.values() for label in group]
+            additions = [line[1:].strip() for line in body.splitlines() if line.startswith("+")
+                         and not line[1:].strip().startswith(("//", "/*", "{/*"))]
+            if not all(any(reference(label) in line for line in additions) for label in labels):
+                continue
+            if not any(verified(files, labels, prefix.rstrip(".")) for files in locales.values()):
+                continue
+            before, current, tip = read_source(path)
+            if not before or any(reference(label) in before or reference(label) not in current for label in labels):
+                continue
+            for component, group in targets.items():
+                if all(reference(label) in tip for label in group):
+                    continue
+                destination = path.rsplit("/", 1)[0] + "/" + component
+                extracted = read_source(destination)[2]
+                if (component == name or "<" + component[:-4] not in tip
+                        or not all(reference(label) in extracted for label in group)):
+                    break
+            else:
+                outcomes.append(key)
+                break
+    return outcomes
+
+
+def replacement_outcomes(blocks, read_source):
+    def confirmed(name, removed, introduced):
+        matches = [(path, body) for path, body in blocks if path.rsplit("/", 1)[-1] == name]
+        if len(matches) != 1:
+            return False
+        path, body = matches[0]
+        deleted, added = [
+            "\n".join(line[1:] for line in body.splitlines()
+                      if line.startswith(sign) and not line[1:].strip().startswith(("//", "/*", "{/*")))
+            for sign in ("-", "+")
+        ]
+        if not all(token in deleted for token in removed) or not all(token in added for token in introduced):
+            return False
+        before, current, tip = read_source(path)
+        if not before or not current or not tip:
+            return False
+        if any(token not in before or token in current or token in tip for token in removed):
+            return False
+        if any(token in before or token not in current or token not in tip for token in introduced):
+            return False
+        if name == "main.ts" and "trayPinTipWin = win;" in introduced:
+            return all("const win = new BrowserWindow(" in code and "showTrayPinTip(false);" in code
+                       for code in (current, tip))
+        if name == "ArticleList.tsx":
+            # The menu must consume the key before article navigation handles it.
+            arrow = "const isNext = e.key === 'ArrowDown'"
+            return arrow in before and all(0 <= code.find(introduced[0]) < code.find(arrow)
+                                           for code in (current, tip))
+        return True
+
+    results = [key for key, clauses in REPLACEMENTS.items() if all(confirmed(*clause) for clause in clauses)]
+    if "tray_preference" in results:
+        # The menu already understood the flag. Only the setting and its wiring changed.
+        if not all("currentState.showSuiteRecommendations !== false" in code
+                   for code in read_source("public/tray/tray-menu.js")):
+            results.remove("tray_preference")
+    return results
+
+
 def transition_outcomes(blocks, read_source):
     """Require a real change of behavior in the same files, not merely a new identifier."""
     def confirmed(name, previous, introduced):
@@ -527,14 +693,19 @@ def transition_outcomes(blocks, read_source):
 
 def partial_outcomes(patch: str, read_source=None) -> list[str]:
     """Keep legacy code anchors isolated from CSS and compare transitions in product files."""
-    blocks = [(path, block) for path, block in re.findall(
-        r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
-        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs", ".js", ".css"))]
+    product = [(path, block) for path, block in re.findall(
+        r"^diff --git a/([^\n]+?) b/[^\n]*\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
+        if not support_path(path)]
+    blocks = [(path, block) for path, block in product
+              if path.endswith((".cs", ".ts", ".tsx", ".rs", ".js", ".css"))]
     added = "\n".join(line[1:] for path, block in blocks if not path.endswith(".css")
                       for line in block.splitlines() if line.startswith("+") and not line.startswith("+++ "))
     outcomes = [key for key, anchors in PARTIAL_OUTCOMES.items() if all(anchor in added for anchor in anchors)]
     if read_source:
         outcomes.extend(transition_outcomes(blocks, read_source))
+        outcomes.extend(replacement_outcomes(blocks, read_source))
+        if any(path.endswith(("/en.json", "/es.json")) for path, _ in product):
+            outcomes.extend(localized_outcomes(product, read_source))
     return outcomes
 
 
@@ -543,8 +714,9 @@ def source_versions(repo, sha, tip, path):
     versions = []
     for revision in (sha + "^", sha, tip):
         if not git(repo, "ls-tree", revision, "--", path):
-            return "", "", ""
-        versions.append(git(repo, "show", f"{revision}:{path}"))
+            versions.append("")
+        else:
+            versions.append(git(repo, "show", f"{revision}:{path}"))
     return tuple(versions)
 
 
@@ -557,7 +729,7 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict, tip: str) -> No
                   "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", "-p", "--",
                   "*.cs", "*.xaml", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
                   "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1", "*.iss",
-                  "*/locales/*.json", "*/i18n/identical-values.json",
+                  "*/Locales/en.json", "*/Locales/es.json", "*/locales/*.json", "*/i18n/identical-values.json",
                   stdin_text="\n".join(candidates)+"\n")
     parts = patches.split("\0")
     for sha, patch in zip(parts[1::2], parts[2::2]):
@@ -568,7 +740,14 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict, tip: str) -> No
             if signal:
                 commit["draft_signal"] = signal
             else:
-                suggestions = partial_outcomes(patch, lambda path: source_versions(repo, sha, tip, path))
+                sources = {}
+
+                def read_source(path):
+                    if path not in sources:
+                        sources[path] = source_versions(repo, sha, tip, path)
+                    return sources[path]
+
+                suggestions = partial_outcomes(patch, read_source)
                 if suggestions:
                     commit["partial_outcomes"] = suggestions
     for commit in candidates.values():
