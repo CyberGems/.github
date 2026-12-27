@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T10:45:07+00:00",
+  "generated_at": "2026-12-27T12:15:07+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,18 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 85,
-      "merges": 75,
-      "github_total": 160,
+      "total": 86,
+      "merges": 76,
+      "github_total": 162,
       "commits": [
+        {
+          "sha": "d83c3ba98847b9ddbab2004d1b1d321764c6eda2",
+          "date": "2026-12-27",
+          "subject": "Add Ctrl+E extract shortcut, symmetric export menus, and open-after-save settings",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "6fbcad0c77fa5c2d498b04cff8671eb021d99463",
           "date": "2026-12-27",
@@ -38,7 +46,10 @@
           "subject": "Add page-edit HUD pills and color-tinted highlight icon",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "page_feedback"
+          ]
         },
         {
           "sha": "2eab3e6faeb225e1d56ba2c8363e6552e4f29406",
@@ -440,7 +451,10 @@
           "subject": "Show the real CyberGems logo in the tray suite header",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "tray_logo"
+          ]
         },
         {
           "sha": "05c59b95554c535cb1070a62e022d3ceaf784c73",
@@ -763,7 +777,7 @@
       "suggested_version": "v0.5.0",
       "review_count": 5,
       "security_count": 1,
-      "user": 58,
+      "user": 59,
       "internal": 2,
       "noise": 25,
       "tag_date": "2026-12-09",
@@ -791,6 +805,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "login_underline"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -1280,6 +1297,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "login_underline"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -2068,6 +2088,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "settings_motion"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -2176,6 +2199,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "login_underline"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -2638,7 +2664,10 @@
           "subject": "Fix confirmed operations center audit findings",
           "impact": "user",
           "kind": "fix",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "protected_status"
+          ]
         },
         {
           "sha": "7b684d659661f8d5865dc54c75a4af4b826b17e8",
@@ -3113,6 +3142,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "tray_logo"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -4468,6 +4500,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "tint_row"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -5389,10 +5424,18 @@
       "latest_tag": "v1.30.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 6,
-      "merges": 4,
-      "github_total": 10,
+      "total": 7,
+      "merges": 5,
+      "github_total": 12,
       "commits": [
+        {
+          "sha": "bf8303edd2a70d8f5341da3bdf89a407a900d925",
+          "date": "2026-12-27",
+          "subject": "Add About startup splash and update-check shimmer",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "dd92f12f6b6f88d23c40ebbd0b119665df8114fb",
           "date": "2026-12-27",
@@ -5400,7 +5443,10 @@
           "impact": "user",
           "kind": "improvement",
           "review": false,
-          "topic": "layout"
+          "topic": "layout",
+          "partial_outcomes": [
+            "shortcut_columns"
+          ]
         },
         {
           "sha": "acc2a3c6e28116bdbbab9f23a7cbf420268a8b4a",
@@ -5450,7 +5496,7 @@
       "suggested_version": "v1.31.0",
       "review_count": 2,
       "security_count": 0,
-      "user": 3,
+      "user": 4,
       "internal": 0,
       "noise": 3,
       "tag_date": "2026-12-25",
@@ -6656,6 +6702,25 @@
         "CyberTray": 31,
         "CyberWall": 25,
         "CyberSnap": 6
+      }
+    },
+    {
+      "at": "2026-12-27T12:15:07+00:00",
+      "totals": {
+        "CyberPDF": 86,
+        "CyberNotes": 51,
+        "CyberGo": 48,
+        "CyberLauncher": 46,
+        "CyberPaste": 46,
+        "CyberManager": 45,
+        "CyberFeeds": 42,
+        "CyberFiles": 41,
+        "CyberWords": 40,
+        "CyberClock": 38,
+        "CyberViewer": 34,
+        "CyberTray": 31,
+        "CyberWall": 25,
+        "CyberSnap": 7
       }
     }
   ]
