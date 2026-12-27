@@ -452,16 +452,103 @@ PARTIAL_OUTCOMES = {
 }
 
 
-def partial_outcomes(patch: str) -> list[str]:
-    """Match added product lines only, never examples in tests or deleted behavior."""
-    added = "\n".join(line[1:] for path, block in re.findall(
+# Each clause names a product file, evidence in the parent, and new code that
+# must survive at the release tip. Paths are relative to any suite repository.
+TRANSITIONS = {
+    "cumulative_words": (
+        ("main.ts", ("stripHtmlToWords(n.content).length",),
+         ("incrementUsageCounter('words_written_total'", "wordsWrittenTotal: totalValue('words_written_total')",
+          "ensureWordsWrittenBaseline();")),
+        ("SettingsCards.tsx", ("stats.avgWords",), ("fmt(stats.wordsWrittenTotal)",)),
+    ),
+    "save_error": (
+        ("SettingsModal.tsx", ('className="settings-saved"',),
+         ("showSaveFailed();", "setNotice(copy.settingsSaveError);", "setSaveError(true);")),
+    ),
+    "automatic_pin_tip": (
+        ("main.ts", ("if (dontShowAgain) {", "setSeenTrayPinTip(true);"),
+         ("showTrayPinTip(undefined, true);", "if (trayPinTipAutomatic && dontShowAgain) {")),
+    ),
+    "preview_border": (
+        ("global.css", (".theme-option.is-active .theme-preview", "border-color: var(--accent);"),
+         ("border-color: var(--preview-accent, var(--accent));",)),
+    ),
+    "settings_hints": (
+        ("AppearanceSettingsTab.tsx", ("t.settings.general.theme}",), ("t.settings.general.themeHint}",)),
+        ("GeneralSettingsTab.tsx", ("t.settings.general.articleTabsTitle}",), ("t.settings.general.articleTabsHint}",)),
+    ),
+    "windows_sessions": (
+        ("main.rs", (r"Local\\com.cybergems.cyberfiles.single-instance",
+                     r"Local\\com.cybergems.cyberfiles.portable.single-instance"),
+         (r"Global\com.cybergems.cyberfiles.single-instance", r"Global\com.cybergems.cyberfiles.portable.single-instance",
+          "let mutex_name = single_instance_mutex_name(portable);")),
+    ),
+    "suite_visibility": (
+        ("main.rs", ("struct ",), ("show_suite_recommendations: preferences.show_suite_recommendations,",)),
+        ("TrayMenu.tsx", ("ref={suiteTriggerRef}", "ref={suiteFlyoutRef}"), ("{showSuiteRecommendations && (",)),
+    ),
+    "definition_entities": (
+        ("providers.rs", ("pub fn strip_html(input: &str)", "strip_html(&definition.definition)"),
+         ('let without_blocks = remove_html_blocks(input);', 'let decoded = decode_html_entities(&without_tags);',
+          'const BLOCKS: [&str; 2] = ["style", "script"];')),
+    ),
+    "narrow_flyout": (
+        ("lib.rs", ("reserve_px =",), ("let narrow = reserve_px > 0.0 && side_room < reserve_px;",)),
+        ("TrayMenuView.tsx", ("tray-flyout-slot",), ("placement.narrow && 'is-narrow'",)),
+    ),
+}
+
+
+def transition_outcomes(blocks, read_source):
+    """Require a real change of behavior in the same files, not merely a new identifier."""
+    def confirmed(name, previous, introduced):
+        matches = [(path, body) for path, body in blocks if path.rsplit("/", 1)[-1] == name]
+        if len(matches) != 1:
+            return False
+        path, body = matches[0]
+        added = "\n".join(line[1:] for line in body.splitlines() if line.startswith("+"))
+        if not all(token in added for token in introduced):
+            return False
+        before, current, tip = read_source(path)
+        if not before or not all(token in before for token in previous):
+            return False
+        if not all(token not in before and token in current and token in tip for token in introduced):
+            return False
+        if name == "global.css":
+            def active_border(css):
+                match = re.search(r"\.theme-option\.is-active \.theme-preview\s*\{([^{}]+)\}", css)
+                return match[1] if match else ""
+            return (previous[1] in active_border(before)
+                    and all(introduced[0] in active_border(css) for css in (current, tip)))
+        return True
+
+    return [key for key, clauses in TRANSITIONS.items() if all(confirmed(*clause) for clause in clauses)]
+
+
+def partial_outcomes(patch: str, read_source=None) -> list[str]:
+    """Keep legacy code anchors isolated from CSS and compare transitions in product files."""
+    blocks = [(path, block) for path, block in re.findall(
         r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
-        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs", ".js"))
-        for line in block.splitlines() if line.startswith("+") and not line.startswith("+++ "))
-    return [key for key, anchors in PARTIAL_OUTCOMES.items() if all(anchor in added for anchor in anchors)]
+        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs", ".js", ".css"))]
+    added = "\n".join(line[1:] for path, block in blocks if not path.endswith(".css")
+                      for line in block.splitlines() if line.startswith("+") and not line.startswith("+++ "))
+    outcomes = [key for key, anchors in PARTIAL_OUTCOMES.items() if all(anchor in added for anchor in anchors)]
+    if read_source:
+        outcomes.extend(transition_outcomes(blocks, read_source))
+    return outcomes
 
 
-def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
+def source_versions(repo, sha, tip, path):
+    """Read immutable Git trees only for candidates with all the required added lines."""
+    versions = []
+    for revision in (sha + "^", sha, tip):
+        if not git(repo, "ls-tree", revision, "--", path):
+            return "", "", ""
+        versions.append(git(repo, "show", f"{revision}:{path}"))
+    return tuple(versions)
+
+
+def enrich_commits(repo: Path, commits: list[dict], paths: dict, tip: str) -> None:
     """Batch product patches, including tests, without publishing code or commit bodies."""
     candidates = {c["sha"]: c for c in commits if c["kind"] not in ("maintenance", "docs", "tests")}
     if not candidates:
@@ -480,8 +567,10 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
             signal = draft_signal(paths[sha], patch, commit["subject"])
             if signal:
                 commit["draft_signal"] = signal
-            elif suggestions := partial_outcomes(patch):
-                commit["partial_outcomes"] = suggestions
+            else:
+                suggestions = partial_outcomes(patch, lambda path: source_versions(repo, sha, tip, path))
+                if suggestions:
+                    commit["partial_outcomes"] = suggestions
     for commit in candidates.values():
         files = paths[commit["sha"]]
         if commit["impact"] == "user" and commit["kind"] not in ("security", "breaking"):
@@ -593,7 +682,7 @@ def collect_app(repo: Path, fetch: bool) -> dict:
             "sha": sha, "date": day, "subject": subject,
             "impact": impact, "kind": kind, "review": kind in ("other", "security", "breaking"),
         })
-    enrich_commits(repo, commits, paths)
+    enrich_commits(repo, commits, paths, ref)
     mark_cancellations(repo, commits, paths, history)
     dates = [commit["date"] for commit in commits]
     impacts = [commit["impact"] for commit in commits]
