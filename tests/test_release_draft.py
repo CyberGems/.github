@@ -36,6 +36,18 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_settings_group_retains_both_pending_rows_and_one_warning(self):
+        changes = [commit(1, "Group settings", review=True, partial_outcomes=["general_groups"]),
+                   commit(2, "Explain settings", review=False, partial_outcomes=["settings_explanations"])]
+        notes = export([app("Example", changes)])
+        self.assertEqual(notes.count("Draft / Redactar"), 2)
+        self.assertEqual(notes.count("- EN · "), 1)
+        self.assertEqual(notes.count("- ES · "), 1)
+        self.assertIn("notas flotantes", notes)
+        self.assertEqual(notes.count("Review diff / Revisar diff"), 2)
+        for change in changes:
+            self.assertEqual(notes.count("/commit/" + change["sha"]), 2)
+
     def test_grouped_outcome_retains_every_link_and_alert_in_both_scopes(self):
         changes = [
             commit(i, "Mixed change", review=True, partial_outcomes=[key])

@@ -28,6 +28,67 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_direct_wheel_requires_removal_and_no_reintroduction(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        old = "_bodySmooth.AddImpulse(impulse);"
+        new = ("WheelDeltaToPixels(e.Delta, S(60))\n"
+               "SetBodyScrollOffset(_bodyScrollOffset + deltaPx);")
+        patch = ("diff --git a/ui/SettingsDialog.cs b/ui/SettingsDialog.cs\n-"
+                 + old + "\n+" + new.replace("\n", "\n+"))
+        self.assertEqual(detect(patch, lambda path: (old, new, new)), ["settings_wheel"])
+        for versions in [(old, new, old), (old, old + new, new), (old, new, new + old),
+                         (old, new, ""), (new, new, new)]:
+            self.assertEqual(detect(patch, lambda path: versions), [])
+        self.assertEqual(detect(patch.replace("-" + old, ""), lambda path: (old, new, new)), [])
+
+    def test_menu_guard_must_precede_the_existing_navigation(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        guard = release_backlog_dashboard.REPLACEMENTS["article_menu"][0][2][0]
+        navigation = "const isNext = e.key === 'ArrowDown'"
+        patch = "diff --git a/src/ArticleList.tsx b/src/ArticleList.tsx\n+" + guard
+        new = guard + "\n" + navigation
+        self.assertEqual(detect(patch, lambda path: (navigation, new, new)), ["article_menu"])
+        self.assertEqual(detect(patch, lambda path: (navigation, new, navigation + guard)), [])
+        self.assertEqual(detect(patch, lambda path: (new, new, new)), [])
+
+    def test_copy_needs_both_languages_same_key_and_live_consumer(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        label, edits = release_backlog_dashboard.LABEL_EDITS["default_label"]
+        files = {}
+        patch = ""
+        for lang, (old, new) in edits.items():
+            path = f"src/Reader.Common/I18n/Locales/{lang}.json"
+            files[path] = tuple(json.dumps({label: v}) for v in [old, new, new])
+            patch += f"diff --git a/{path} b/{path}\n-{files[path][0]}\n+{files[path][1]}\n"
+        consumer = "src/Reader.UI/Controls/OnboardingDialog.cs"
+        files[consumer] = (f'Get("{label}")',) * 3
+        self.assertEqual(detect(patch, files.get), ["default_label"])
+        self.assertEqual(detect(patch.replace("/es.json", "/de.json"), files.get), [])
+        files[consumer] = ("", "", "")
+        self.assertEqual(detect(patch, files.get), [])
+        files[consumer] = (f'Get("{label}")',) * 3
+        old, new, tip = files[path]
+        for final in (old, "{}", "invalid", json.dumps({"nested": {label: edits["es"][1]}})):
+            files[path] = (old, new, final)
+            self.assertEqual(detect(patch, files.get), [])
+
+    def test_extracted_tab_must_still_render_the_added_descriptions(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        name, _, groups = release_backlog_dashboard.SETTINGS_COPY["general_groups"]
+        component, keys = next(iter(groups.items()))
+        refs = "\n".join("{TRANSLATIONS[language].settings." + key + "}" for key in keys)
+        files = {"src/" + name: ("old", refs, "<SettingsGeneralTab />"),
+                 "src/" + component: ("", "", refs)}
+        patch = f"diff --git a/src/{name} b/src/{name}\n+" + refs.replace("\n", "\n+") + "\n"
+        for lang in ("en", "es"):
+            catalog = json.dumps({"settings": dict.fromkeys(keys, lang)})
+            path = f"src/locales/{lang}.json"
+            files[path] = ('{"settings":{}}', catalog, catalog)
+            patch += f"diff --git a/{path} b/{path}\n+{catalog}\n"
+        self.assertEqual(detect(patch, files.get), ["general_groups"])
+        files["src/" + component] = ("", "", "unrelated")
+        self.assertEqual(detect(patch, files.get), [])
+
     def test_preview_border_requires_the_same_selector_and_a_surviving_change(self):
         detect = release_backlog_dashboard.partial_outcomes
         old = ".theme-option.is-active .theme-preview { border-color: var(--accent); }"
