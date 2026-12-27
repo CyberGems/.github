@@ -36,6 +36,20 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_partial_outcomes_keep_one_pending_commit_and_review(self):
+        change = commit(45, "Add settings search", review=True,
+                        partial_outcomes=["reorder_pages", "unsaved_close", "reorder_pages"])
+        for public in (True, False):
+            notes = export([app("Demo", [change])], public)
+            self.assertEqual(notes.count("Draft / Redactar"), 1)
+            self.assertIn("Review diff / Revisar diff", notes)
+            self.assertIn("Borradores parciales · 1", notes)
+            self.assertEqual(notes.count("Drag thumbnails"), 1)
+            self.assertIn("descartar los cambios", notes)
+            self.assertIn("por redactar · 1", notes)
+            self.assertNotIn("H1 |", notes)
+            self.assertEqual(notes.count("/commit/" + change["sha"]), 2)
+
     def test_audit_only_preserves_review(self):
         changes = [commit(i, "Review source", draft_signal=signal, review=True)
                    for i, signal in enumerate(("formatting", "empty", "support"), 1)]

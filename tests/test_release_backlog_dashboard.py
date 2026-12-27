@@ -28,6 +28,15 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_partial_outcomes_require_product_additions(self):
+        detect = release_backlog_dashboard.partial_outcomes
+        patch = ("diff --git a/src/main.cs b/src/main.cs\n+_statusFitButton.Click += ToggleFooterFitMode();\n"
+                 "+_zoomSlider.IsDragging\n+ShowImmediateRegion(_zoomSlider, bounds);\n+_zoomSlider.DragEnded\n")
+        self.assertEqual(detect(patch), ["fit_mode", "zoom_tip"])
+        self.assertEqual(detect(patch.replace("src/", "tests/")), [])
+        self.assertEqual(detect(patch.replace("\n+", "\n-")), [])
+        self.assertEqual(detect(patch.replace("DragEnded", "Move")), ["fit_mode"])
+
     def test_line_wrap_requires_exact_jsx_and_every_file(self):
         signal = release_backlog_dashboard.draft_signal
         path = "src/Settings.tsx"

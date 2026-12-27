@@ -408,6 +408,38 @@ def refine_change(commit: dict, patch: str) -> None:
         commit.update(kind="improvement", impact="user", topic="layout")
 
 
+# Each independent outcome is provisional. Even multiple matches cannot prove
+# that every user-visible effect of a mixed patch has been accounted for.
+PARTIAL_OUTCOMES = {
+    "fit_mode": ("ToggleFooterFitMode()", "_statusFitButton.Click"),
+    "zoom_tip": ("_zoomSlider.IsDragging", "ShowImmediateRegion(_zoomSlider", "_zoomSlider.DragEnded"),
+    "zoom_slider": ("_zoomSlider.ZoomCommitted", "_zoomSlider.Bounds", "class ZoomSlider"),
+    "invert_pages": ("PdfPageRangeParser.InvertRange(", "ExtractRangePreset.Invert"),
+    "page_presets": ("chip.Click +=", "ApplyPreset(preset)", "CreatePresetChip("),
+    "extract_pages": ("PageExtractRequested +=", "ExtractActiveDocumentPages(", "_engine.ExtractPages("),
+    "reorder_pages": ("PageReorderRequested +=", "ReorderActiveDocumentPages(", "_engine.ReorderPages(",
+                      "session.HasUnsavedChanges = true"),
+    "unsaved_close": ("ConfirmAndResolveUnsavedBeforeClose(", "UnsavedDocumentChoice.Discard => true",
+                      "UnsavedDocumentChoice.Save =>", "SaveSessionAs("),
+    "preview_cleanup": ("loadNativePdfPreviewUrl(", "loadNativeMediaPreviewUrl(", "handle.release()",
+                        "invoke('release_preview_file'", "fn release_preview_file("),
+    "folder_scan": ("entries_scanned >= MAX_FOLDER_SIZE_SCAN_ENTRIES", "depth >= MAX_FOLDER_SIZE_SCAN_DEPTH",
+                    "folderSize.complete === false"),
+    "shortcut_status": ("get_shortcut_report", "shortcutStatusKey(status)", "status={shortcutReport.lookup}",
+                        "status={shortcutReport.search}"),
+    "translated_errors": ("localizeAppError(t, error)", "function localizeAppError(", "failure: unknown"),
+}
+
+
+def partial_outcomes(patch: str) -> list[str]:
+    """Match added product lines only, never examples in tests or deleted behavior."""
+    added = "\n".join(line[1:] for path, block in re.findall(
+        r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
+        if not support_path(path) and path.endswith((".cs", ".ts", ".tsx", ".rs"))
+        for line in block.splitlines() if line.startswith("+") and not line.startswith("+++ "))
+    return [key for key, anchors in PARTIAL_OUTCOMES.items() if all(anchor in added for anchor in anchors)]
+
+
 def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
     """Batch product patches, including tests, without publishing code or commit bodies."""
     candidates = {c["sha"]: c for c in commits if c["kind"] not in ("maintenance", "docs", "tests")}
@@ -427,6 +459,8 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
             signal = draft_signal(paths[sha], patch, commit["subject"])
             if signal:
                 commit["draft_signal"] = signal
+            elif suggestions := partial_outcomes(patch):
+                commit["partial_outcomes"] = suggestions
     for commit in candidates.values():
         files = paths[commit["sha"]]
         if commit["impact"] == "user" and commit["kind"] not in ("security", "breaking"):
@@ -1154,14 +1188,17 @@ __ROBOTS_META__
     dialogs:t('Diálogos','Dialogs')
   });
 
+  const hasPartialDraft = c => Boolean(draftDecision(c).partial?.length);
+
   function commitList(app,container) {
     const repo = 'https://github.com/CyberGems/'+encodeURIComponent(app.app);
     const impact = {user:labels()[6],internal:labels()[7],noise:labels()[8]};
     const wording = new Set(app.commits.filter(needsWording));
+    const partial = new Set(app.commits.filter(hasPartialDraft));
     const pending = new Set(app.commits.filter(c=>c.review ?? c.kind==='other'));
     container.innerHTML = '<ul class="commit-list">'+app.commits.map(c =>
       `<li><small><a href="${repo}/commit/${encodeURIComponent(c.sha)}" target="_blank" rel="noopener">${esc(c.sha.slice(0,8))}</a>
-      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}${wording.has(c)?t(' · Por redactar',' · Awaiting wording'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
+      · ${esc(c.date)} · ${esc(kinds()[c.kind])} · ${esc(impact[c.impact])}${c.topic?' · '+esc(topics()[c.topic]):''}${pending.has(c)?t(' · Por revisar',' · To review'):''}${wording.has(c)?t(' · Por redactar',' · Awaiting wording'):''}${partial.has(c)?t(' · Borrador parcial',' · Partial draft'):''}</small>${esc(c.subject)}${(c.reason||c.verify)?'<small>⚠ '+esc(reviewHints()[c.reason||c.verify])+'</small>':''}</li>`
     ).join('')+'</ul>';
     const filters = [
       [pending,t('Solo por revisar','Review only')],
@@ -1235,7 +1272,8 @@ __DRAFT_ENGINE__
     $('k-top').textContent = rows.length ? rows.reduce((a,b) => a.total>b.total?a:b).app : '—';
     $('summary').textContent = t('Selección','Selection')+' · '+total+' / '+report.apps.reduce((sum,a)=>sum+a.total,0)+
       t(' commits sin fusiones',' non-merge commits')+
-      t(' · Por redactar',' · Awaiting wording')+' · '+rows.reduce((n,a)=>n+(a.commits || []).filter(needsWording).length,0);
+      t(' · Por redactar',' · Awaiting wording')+' · '+rows.reduce((n,a)=>n+(a.commits || []).filter(needsWording).length,0)+
+      t(' · Con borrador parcial',' · With a partial draft')+' · '+rows.reduce((n,a)=>n+(a.commits || []).filter(hasPartialDraft).length,0);
     timestamp();
     $('errors').textContent = (report.errors || []).join(' · ');
     $('json').disabled = false;
@@ -1265,11 +1303,13 @@ __DRAFT_ENGINE__
         changes.some(c=>c.kind===key && c.impact==='user'));
       const evidence = changes.filter(c=>c.kind===driver && c.impact==='user');
       const wording = changes.filter(needsWording).length;
+      const partial = changes.filter(hasPartialDraft).length;
       const review = a.review_count ?? changes.filter(c=>c.kind==='other').length;
       const examples = evidence.slice(0,3).map(c=>
         link('commit/'+encodeURIComponent(c.sha),c.subject)).join('<br>');
       const basis = [driver ? kinds()[driver]+' · '+evidence.length : '',
         wording ? t('Por redactar','Awaiting wording')+' · '+wording : '',
+        partial ? t('Con borrador parcial','With a partial draft')+' · '+partial : '',
         review ? t('Por revisar','To review')+' · '+review : '',
         examples ? `<details><summary>${t('Motivos','Reasons')}</summary>${examples}</details>` : '']
         .filter(Boolean).join('<br>');
