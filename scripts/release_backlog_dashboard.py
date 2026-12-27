@@ -215,8 +215,34 @@ def mark_cancellations(repo, commits, paths, history):
 def support_path(path: str) -> bool:
     return bool(re.search(
         r"^(?:tests?/|scripts/(?:e2e[-.]|check-|capture-|smoke\.|Test-DesktopE2E\.ps1$)|"
+        r"scripts/(?:widget|main|tray)-capture/(?:Program\.cs|(?:Widget|Main|Tray)Capture\.csproj)$|"
         r"docs/screenshots/|readme(?:\.es)?\.md$)|(?:\.test\.|\.spec\.|Tests\.cs$|\.checks\.[mc]js$)",
         path, re.I))
+
+
+def jsx_wrap_only(block: str) -> bool:
+    """Accept complete static opening tags or single translation nodes per hunk."""
+    hunks = re.split(r"^@@ .*?@@[^\n]*\n", block, flags=re.M)
+    if len(hunks) < 2 or " mode " in hunks[0]:
+        return False
+    for hunk in hunks[1:]:
+        lines = hunk.splitlines()
+        if not lines or any(not line.startswith(("+", "-")) for line in lines):
+            return False
+        before, after = ["\n".join(line[1:].strip() for line in lines if line.startswith(sign))
+                         for sign in ("-", "+")]
+        if not before or not after or ("\n" in before) == ("\n" in after):
+            return False
+        wrapped, flat = (before, after) if "\n" in before else (after, before)
+        if any(line.count('"') % 2 or line.count("'") % 2 for line in wrapped.splitlines()):
+            return False
+        normalized = re.sub(r"\n(?=>)|(?<=>)\n(?=\{)|(?<=\})\n(?=</)", "", wrapped).replace("\n", " ")
+        if normalized != flat or not re.fullmatch(
+                r'<(span|label|div|Tooltip)(?: [a-zA-Z]+=(?:"[^"]*"|\{(?:tint\.id|t\(\x60settings\.tints\.\$\{tint\.id\}\x60\)|'
+                r"\{ marginTop: \d+, (?:display: 'block'|wordBreak: 'break-all') \})\}))+>"
+                r"(?:\{t\.[\w.]+\}</\1>)?", flat):
+            return False
+    return True
 
 
 def draft_signal(paths: list[str], patch: str, subject: str = "") -> str | None:
@@ -227,6 +253,9 @@ def draft_signal(paths: list[str], patch: str, subject: str = "") -> str | None:
     blocks = re.findall(r"^diff --git a/(.*?) b/.*?\n(.*?)(?=^diff --git |\Z)", patch, re.M | re.S)
     if not live.issubset(path for path, _ in blocks):
         return None
+    if (len(blocks) == len(paths) and all(path.endswith(".tsx") for path in paths)
+            and all(jsx_wrap_only(block) for _, block in blocks)):
+        return "formatting"
     lines = [line for path, block in blocks if path in live for line in block.splitlines()
              if line.startswith(("+", "-")) and not line.startswith(("+++ ", "--- "))]
     added = "\n".join(line[1:] for line in lines if line.startswith("+"))
@@ -399,6 +428,12 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
             if signal:
                 commit["draft_signal"] = signal
     for commit in candidates.values():
+        files = paths[commit["sha"]]
+        if commit["impact"] == "user" and commit["kind"] not in ("security", "breaking"):
+            if not files:
+                commit["draft_signal"] = "empty"
+            elif all(support_path(f) for f in files):
+                commit["draft_signal"] = "support"
         commit["review"] = commit["kind"] in ("breaking", "other", "security")
         if commit["review"] and "reason" not in commit:
             commit["reason"] = {"breaking": "contract", "security": "security"}.get(commit["kind"], "ambiguous")
