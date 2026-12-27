@@ -219,7 +219,7 @@ def support_path(path: str) -> bool:
         path, re.I))
 
 
-def draft_signal(paths: list[str], patch: str) -> str | None:
+def draft_signal(paths: list[str], patch: str, subject: str = "") -> str | None:
     """Use full file scope for exclusions and only product hunks for suggested copy."""
     live = {path for path in paths if not support_path(path)}
     if not live:
@@ -234,6 +234,22 @@ def draft_signal(paths: list[str], patch: str) -> str | None:
     if not removed and re.fullmatch(r'\s*(?:aria-keyshortcuts|AutomationProperties\.Name)="[^"]+"\s*', added):
         return "accessibility"
     casing = r"""text-transform:\s*uppercase;|textTransform: ['"]uppercase['"],|\buppercase\b"""
+    if (re.search(r"remove uppercase styling from settings labels", subject, re.I)
+            and all(path.endswith((".css", ".tsx")) or ("/locales/" in path and path.endswith(".json"))
+                    or path.endswith("/i18n/identical-values.json") for path in live)
+            and re.search(r"text-transform:\s*uppercase;|className=.*\buppercase\b", removed)
+            and not re.search(casing, added)):
+        return "casing"
+    if (len(live) == 1 and next(iter(live)).endswith(("/tray-pin-tip.css", "/tray-pin.css"))
+            and "dragged icon" in subject.lower()
+            and re.search(r"background:\s*(?:var\(--pin-|rgba\(var\(--accent-rgb)", removed)
+            and re.search(r"border:\s*1px solid rgba\(var\(--(?:pin-)?accent-rgb", removed)
+            and not re.search(r"background|border:|accent-rgb", re.sub(r"/\*.*?\*/", "", added, flags=re.S))):
+        return "drag_icon"
+    if (all(path.endswith(("MainWindow.cs", "KeyboardShortcutsSheet.cs")) for path in live)
+            and re.search(r"case Keys\.Y when e\.Control:\s*RedoPageEdit\(\);", added)
+            and 'Entry("redo-page-edit"' in added and '"Ctrl+Y"' in added and '"Ctrl+Shift+Z"' in added):
+        return "redo_pages"
     if any("settings" in path.lower() for path in live) and re.search(casing, removed):
         normalized = re.sub(casing, "", removed)
         if normalized.split() == added.split() and not re.search(casing, added):
@@ -372,13 +388,14 @@ def enrich_commits(repo: Path, commits: list[dict], paths: dict) -> None:
                   "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", "-p", "--",
                   "*.cs", "*.xaml", "*.js", "*.jsx", "*.ts", "*.tsx", "*.css", "*.html",
                   "*.rs", "*.cpp", "*.h", "*.py", "*.mjs", "*.vue", "*.svelte", "*.ps1", "*.iss",
+                  "*/locales/*.json", "*/i18n/identical-values.json",
                   stdin_text="\n".join(candidates)+"\n")
     parts = patches.split("\0")
     for sha, patch in zip(parts[1::2], parts[2::2]):
         commit = candidates[sha]
         refine_change(commit, patch)
         if commit["impact"] == "user" and commit["kind"] not in ("security", "breaking"):
-            signal = draft_signal(paths[sha], patch)
+            signal = draft_signal(paths[sha], patch, commit["subject"])
             if signal:
                 commit["draft_signal"] = signal
     for commit in candidates.values():
