@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T22:19:29+00:00",
+  "generated_at": "2026-12-27T22:44:44+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -1108,7 +1108,10 @@
           "subject": "Extend the Help E2E matrix to all themes and languages",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "tray_locale"
+          ]
         },
         {
           "sha": "c5559eb1b3cd3d4c5d6ded4d8407b84a9ee70321",
@@ -1325,6 +1328,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "fuchsia_tint"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -1547,7 +1553,10 @@
           "subject": "Extend the Help E2E matrix to themes",
           "impact": "user",
           "kind": "feature",
-          "review": false
+          "review": false,
+          "partial_outcomes": [
+            "help_anchor"
+          ]
         },
         {
           "sha": "860aa5e77a102c9882abeb1e11d9bb48c06dfcb3",
@@ -2095,6 +2104,9 @@
           "impact": "user",
           "kind": "other",
           "review": true,
+          "partial_outcomes": [
+            "tray_star_order"
+          ],
           "reason": "ambiguous"
         },
         {
@@ -4112,7 +4124,10 @@
           "impact": "user",
           "kind": "improvement",
           "review": false,
-          "topic": "layout"
+          "topic": "layout",
+          "partial_outcomes": [
+            "save_pulse"
+          ]
         },
         {
           "sha": "9693a4f22cf365ca5d58c3804f16128efd0f985e",
@@ -6203,6 +6218,25 @@
     },
     {
       "at": "2026-12-27T22:19:29+00:00",
+      "totals": {
+        "CyberPaste": 52,
+        "CyberNotes": 51,
+        "CyberGo": 48,
+        "CyberLauncher": 46,
+        "CyberManager": 45,
+        "CyberFeeds": 43,
+        "CyberFiles": 41,
+        "CyberWords": 40,
+        "CyberClock": 38,
+        "CyberViewer": 34,
+        "CyberTray": 31,
+        "CyberWall": 25,
+        "CyberSnap": 10,
+        "CyberPDF": 0
+      }
+    },
+    {
+      "at": "2026-12-27T22:44:44+00:00",
       "totals": {
         "CyberPaste": 52,
         "CyberNotes": 51,
