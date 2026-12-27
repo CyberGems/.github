@@ -28,6 +28,27 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_line_wrap_requires_exact_jsx_and_every_file(self):
+        signal = release_backlog_dashboard.draft_signal
+        path = "src/Settings.tsx"
+        patch = (f"diff --git a/{path} b/{path}\n@@ -1,3 +1 @@\n"
+                 '-<span className="label">\n- {t.settings.name}\n-</span>\n'
+                 '+<span className="label">{t.settings.name}</span>\n')
+        self.assertEqual(signal([path], patch), "formatting")
+        self.assertIsNone(signal([path, "other.tsx"], patch))
+        self.assertIsNone(signal([path], patch.replace("name", "title", 1)))
+        self.assertIsNone(signal([path], patch.replace("label", "heading", 1)))
+        self.assertIsNone(signal([path], patch + "@@ -6 +4 @@\n-old()\n+new()"))
+        self.assertIsNone(signal([path], patch.replace("{t.settings.name}", "Visible text")))
+
+    def test_capture_host_is_scoped_to_tool_sources(self):
+        signal = release_backlog_dashboard.draft_signal
+        paths = ["scripts/capture-widget.ps1", "scripts/widget-capture/Program.cs",
+                 "scripts/widget-capture/WidgetCapture.csproj"]
+        self.assertEqual(signal(paths, ""), "support")
+        self.assertIsNone(signal(paths + ["src/Widget.cs"], ""))
+        self.assertIsNone(signal(["scripts/widget-capture/Product.cs"], ""))
+
     def test_settings_and_tray_copy_require_matching_removals(self):
         signal = release_backlog_dashboard.draft_signal
         css = "src/index.css"

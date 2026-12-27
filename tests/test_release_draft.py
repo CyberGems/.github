@@ -36,6 +36,15 @@ process.stdout.write(buildReleaseDraft(apps,publicOnly,groups,hints));
 
 
 class DraftTests(unittest.TestCase):
+    def test_audit_only_preserves_review(self):
+        changes = [commit(i, "Review source", draft_signal=signal, review=True)
+                   for i, signal in enumerate(("formatting", "empty", "support"), 1)]
+        notes = export([app("Demo", changes)])
+        self.assertEqual(notes.count("Review diff / Revisar diff"), 3)
+        self.assertNotIn("Draft / Redactar", notes)
+        self.assertIn("Line wrapping", notes)
+        self.assertIn("Empty commit", notes)
+
     def test_wording_and_alerts_are_independent(self):
         changes = [
             commit(1, "Update labels", draft_signal="casing", review=True),

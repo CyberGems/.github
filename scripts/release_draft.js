@@ -316,6 +316,8 @@ const evidenceNotes = new Map([
 function draftDecision(c) {
   if (c.impact!=='user') return {note:c.kind==='docs' ? matchOutcome(c) : null};
   if (c.kind==='breaking' || c.kind==='security') return {note:matchOutcome(c)};
+  if (c.draft_signal==='formatting') return {audit:'Line wrapping / Ajuste de líneas'};
+  if (c.draft_signal==='empty') return {audit:'Empty commit / Commit vacío'};
   if (c.draft_signal==='support') return {audit:'Support files / Archivos auxiliares'};
   if (c.draft_signal==='cancelled') return {audit:'No net change / Sin cambio neto'};
   const evidence = evidenceNotes.get(c.draft_signal);
