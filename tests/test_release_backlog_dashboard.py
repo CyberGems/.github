@@ -28,6 +28,64 @@ class AppReposTest(unittest.TestCase):
         (repo / ".git").mkdir(parents=True)
         return repo
 
+    def test_search_line_requires_shared_focus_group_and_active_scale(self):
+        detect = release_backlog_dashboard.retained_details
+        path = "src/KeyboardShortcutsModal.tsx"
+        field = '<input type="search" placeholder={t("shortcuts_sheet_search")} />'
+        old = field + ' className="focus:border-blue"'
+        effects = "group-focus-within:scale-x-100 group-focus-within:opacity-100"
+        line = f'<span className="bg-[linear-gradient(blue,red)] h-[2px] scale-x-0 opacity-0 {effects}" />'
+        current = '<div className="group relative">' + field + line + '</div>'
+        self.assertEqual(list(detect({path: line}, lambda _: (old, current, current))), ["shortcut_search_line"])
+        for final in (old, current.replace("group relative", "relative"), current.replace("scale-x-100", "scale-x-0"),
+                      current.replace("opacity-100", "opacity-0"), current.replace(line, "</div><div>" + line)):
+            self.assertFalse(list(detect({path: line}, lambda _: (old, current, final))))
+        self.assertFalse(list(detect({path: line}, lambda _: (old + current, current, current))))
+
+    def test_diamond_must_replace_the_globe_on_the_website_control(self):
+        detect = release_backlog_dashboard.retained_details
+        path = "TrayIconService.cs"
+        globe = "M 12 2 A 10 10 0 1 0 12 22"
+        diamond = "M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22"
+        old = (f'other.Icon = CreatePathIcon("{diamond}");\n'
+               f'_subWebsiteItem = new MenuItem {{ Icon = CreatePathIcon("{globe}") }};\n'
+               '_helpMenuItem.Items.Add(_subWebsiteItem);\n_subWebsiteItem.Header = Strings.T("Website");\n'
+               '_subWebsiteItem.Click += (_, _) => OpenUrl("https://example.org");')
+        current = old.replace(globe, diamond)
+        self.assertEqual(list(detect({path: current}, lambda _: (old, current, current))), ["website_diamond"])
+        for final in (old, current.replace("Website", "Donate"), current.replace("Items.Add", "Items.Remove")):
+            self.assertFalse(list(detect({path: current}, lambda _: (old, current, final))))
+        self.assertFalse(list(detect({path: current}, lambda _: (current, current, current))))
+
+    def test_tray_pin_origin_requires_the_image_in_a_visible_phase(self):
+        path = "src/TrayPinAnimation.tsx"
+        old = '<div className="tray-pin-anim-source-ghost" /><img src={iconSrc} />'
+        new = old + ('<div className="tray-pin-anim-source-icon">'
+                     '<img src={iconSrc} className="tray-pin-anim-app-img"/></div>')
+        css = (".tray-pin-anim-source-icon {animation: tray-pin-source-icon 5.2s linear infinite;}"
+               "@keyframes tray-pin-source-icon {0%, 33% {opacity: 1;} 100% {opacity: 0;}}")
+        files = {path: (old, new, new), "src/TrayPinAnimation.css": ("", css, css)}
+        detect = release_backlog_dashboard.retained_details
+        self.assertEqual(list(detect({path: new}, files.get)), ["pin_origin_icon"])
+        for final in ("", css.replace("opacity: 1", "opacity: 0"), css.replace("animation:", "other:")):
+            files["src/TrayPinAnimation.css"] = ("", css, final)
+            self.assertFalse(list(detect({path: new}, files.get)))
+
+    def test_theme_labels_require_live_component_and_inherited_font_size(self):
+        detect = release_backlog_dashboard.retained_styles
+        path = "src/index.css"
+        old = ".theme-card { font-size: 12px; }"
+        new = ".theme-card { font-size: 13px; }"
+        ui = '<button className="theme-card settings.theme === id"><ThemePreview /><strong>{label}</strong></button>'
+        files = {path: (old, new, new), "src/components/SettingsModal.tsx": (ui, ui, ui)}
+        self.assertEqual(list(detect({path: new}, files.get)), ["theme_labels"])
+        for final in (old, new + ".theme-card strong { font-size: 12px; }", new.replace(".theme-card", ".other")):
+            files[path] = (old, new, final)
+            self.assertFalse(list(detect({path: new}, files.get)))
+        files[path] = (old, new, new)
+        files["src/components/SettingsModal.tsx"] = (ui, ui, ui.replace("{label}", "{other}"))
+        self.assertFalse(list(detect({path: new}, files.get)))
+
     def test_restore_must_use_the_previous_state_and_apply_the_target(self):
         old = "WindowState = FormWindowState.Normal;"
         code = ("_restoreStateBeforeMinimize = _lastWindowState;\n"
