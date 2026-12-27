@@ -775,6 +775,66 @@ def retained_interactions(additions, read_source):
                 yield "tip_shadow_space"
 
 
+def shortcut_search_line(source):
+    """Require the input and the underline to share the same Tailwind focus group."""
+    source = re.sub(r"\{/\*.*?\*/\}", "", source, flags=re.S)
+    groups = re.findall(r'<div className="([^"]*)"[^>]*>((?:(?!</?div\b)[\s\S])*?)</div>', source)
+    needed = {"opacity-0", "scale-x-0", "group-focus-within:opacity-100", "group-focus-within:scale-x-100"}
+    for classes, children in groups:
+        if "group" not in classes.split() or "hidden" in classes.split():
+            continue
+        field = re.search(r'<input\b[^<]*?type="search"[^<]*?shortcuts_sheet_search', children)
+        if not field:
+            continue
+        for span in re.findall(r'<span\b[^<]*?className="([^"]*)"', children[field.end():]):
+            tokens = set(span.split())
+            if (needed <= tokens and "bg-[linear-gradient(" in span and "h-[2px]" in tokens
+                    and tokens.isdisjoint({"hidden", "invisible", "group-focus-within:hidden"})):
+                return True
+    return False
+
+
+def tray_website_icon(code):
+    """Scope the vector to the website row. Other entries already use diamonds."""
+    item = re.search(r"_subWebsiteItem\s*=\s*new MenuItem\s*\{([^{}]*)\};", code)
+    if (not item or "_helpMenuItem.Items.Add(_subWebsiteItem);" not in code
+            or '_subWebsiteItem.Header = Strings.T("Website")' not in code
+            or '_subWebsiteItem.Click += (_, _) => OpenUrl("https://' not in code):
+        return ""
+    if 'Icon = CreatePathIcon("M 12 2 A 10 10 0 1 0 12 22' in item[1]:
+        return "globe"
+    if 'Icon = CreatePathIcon("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22' in item[1]:
+        return "diamond"
+    return ""
+
+
+def retained_details(additions, read_source):
+    """Compare the affected element, its binding and the style at the end of the release."""
+    for path, added in additions.items():
+        folder, _, name = path.rpartition("/")
+        if name == "KeyboardShortcutsModal.tsx" and "group-focus-within:scale-x-100" in added:
+            old, current, tip = read_source(path)
+            if ('type="search"' in old and "focus:border-" in old and not shortcut_search_line(old)
+                    and shortcut_search_line(current) and shortcut_search_line(tip)):
+                yield "shortcut_search_line"
+        elif name == "TrayIconService.cs" and 'CreatePathIcon("M 6 3 H 18' in added:
+            if tuple(map(tray_website_icon, read_source(path))) == ("globe", "diamond", "diamond"):
+                yield "website_diamond"
+        elif name == "TrayPinAnimation.tsx" and 'className="tray-pin-anim-source-icon"' in added:
+            old, current, tip = read_source(path)
+            if ("tray-pin-anim-source-ghost" not in old or "tray-pin-anim-source-icon" in old
+                    or "src={iconSrc}" not in old):
+                continue
+            image = r'<div className="tray-pin-anim-source-icon">\s*<img src=\{iconSrc\}[^>]*tray-pin-anim-app-img'
+            if not all(re.search(image, code) and code.count("src={iconSrc}") >= 2 for code in (current, tip)):
+                continue
+            css = read_source(folder + "/TrayPinAnimation.css")
+            if all(re.search(r"\.tray-pin-anim-source-icon\s*\{[^}]*animation:\s*tray-pin-source-icon\b", code)
+                   and re.search(r"@keyframes tray-pin-source-icon\s*\{\s*0%,\s*33%\s*\{\s*opacity: 1;", code)
+                   for code in css[1:]):
+                yield "pin_origin_icon"
+
+
 def retained_styles(additions, read_source):
     """Follow the DOM class binding even when the CSS existed before the commit."""
     def declaration(css, selector, property_name):
@@ -789,7 +849,17 @@ def retained_styles(additions, read_source):
 
     for path, added in additions.items():
         folder, _, name = path.rpartition("/")
-        if name == "tray-menu.js" and "def.donate ? ' item-donate'" in added:
+        if name == "index.css" and "font-size: 13px;" in added:
+            sizes = [declaration(css, ".theme-card", "font-size") for css in read_source(path)]
+            if sizes != ["12px", "13px", "13px"]:
+                continue
+            settings = read_source(folder + "/components/SettingsModal.tsx")
+            if all(re.search(r'theme-card [^\n]*settings\.theme === id[^<]*<ThemePreview[^<]*<strong>\{label\}</strong>',
+                             code) for code in settings) and all(
+                    not declaration(css, selector, "font-size")
+                    for css in read_source(path) for selector in (".theme-card strong", ".theme-card.on strong")):
+                yield "theme_labels"
+        elif name == "tray-menu.js" and "def.donate ? ' item-donate'" in added:
             before, current, tip = read_source(path)
             link = "def.donate ? ' item-donate'"
             heart = "action: 'help-donate', icon: 'heart', label: t('donate'), donate: true"
@@ -930,6 +1000,7 @@ def visible_outcomes(blocks, read_source, asset_present):
     notes.extend(retained_controls(additions, read_source))
     notes.extend(retained_interactions(additions, read_source))
     notes.extend(retained_styles(additions, read_source))
+    notes.extend(retained_details(additions, read_source))
     for path, body in additions.items():
         folder, _, name = path.rpartition("/")
         if name == "MainWindow.cs" and changed(path, "ShowHudStatus(hudText, hudIcon);"):
