@@ -1,6 +1,6 @@
 {
   "CyberClock": {
-    "announced": 9,
+    "announced": 10,
     "duplicated": [
       "Alt+F4",
       "Ctrl+Space",
@@ -13,7 +13,7 @@
       "Space",
       "Up"
     ],
-    "resolved": 33,
+    "resolved": 32,
     "unannounced": [
       "Backspace",
       "C",
@@ -28,7 +28,6 @@
       "M",
       "PageDown",
       "PageUp",
-      "R",
       "Right",
       "Shift+,",
       "Shift+Enter",
