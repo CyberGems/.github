@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T06:38:00+00:00",
+  "generated_at": "2026-12-28T22:31:27+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -1016,10 +1016,36 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 48,
-      "merges": 46,
-      "github_total": 94,
+      "total": 51,
+      "merges": 48,
+      "github_total": 99,
       "commits": [
+        {
+          "sha": "f12501182f4290a8f0140f0653803e1e95a178cf",
+          "date": "2026-12-28",
+          "subject": "Select the focused row on the first arrow when nothing is selected",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "34695172fc9c98f4c0f46849df11794ee77f8f57",
+          "date": "2026-12-28",
+          "subject": "Fix the security, data and interface findings from the review",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "026d60819f09b809567bb5b5315c12c7308a3f72",
+          "date": "2026-12-27",
+          "subject": "Blink the tray icon while a reminder is waiting",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "e936ed06f5ca2491df27c29ed4084ba0df39fe6c",
           "date": "2026-12-27",
@@ -1473,15 +1499,474 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 24,
+      "review_count": 26,
       "security_count": 0,
-      "user": 37,
+      "user": 40,
       "internal": 0,
       "noise": 11,
       "tag_date": "2026-12-16",
       "tag_days": 12,
       "oldest_days": 12,
-      "range": "2026-12-16 - 2026-12-27"
+      "range": "2026-12-16 - 2026-12-28"
+    },
+    {
+      "app": "CyberTray",
+      "url": "https://github.com/CyberGems/CyberTray",
+      "branch": "main",
+      "since": "v1.12.0",
+      "has_tag": true,
+      "latest_tag": "v1.12.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 49,
+      "merges": 37,
+      "github_total": 86,
+      "commits": [
+        {
+          "sha": "93c636432b3067449ae0a5e01ee81761da04d36e",
+          "date": "2026-12-28",
+          "subject": "Extend auxiliary e2e render matrix to every accent tint",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "85cb6bfe9e12ce719d5eac18396d3e6316b7c7ce",
+          "date": "2026-12-28",
+          "subject": "Move renderer hex colors to tokens and guard them",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1c3ec86556ccc7e454a1aa2feebbfb6b58f373fc",
+          "date": "2026-12-28",
+          "subject": "Add rendered e2e checks for auxiliary windows across themes",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "8b8410e309a6b27ab19a223027e7174542fa37e3",
+          "date": "2026-12-28",
+          "subject": "Tokenize auxiliary window literals and fix light contrast",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "367b917d5e64ba00017954ffb8ecda637df3ade0",
+          "date": "2026-12-28",
+          "subject": "Migrate auxiliary windows to shared theme tokens",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "da74a447ecd249edb7643e5a7bd976d438589937",
+          "date": "2026-12-28",
+          "subject": "Guard surface token parity across themes",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "39892e4bfca12f3e735f3a6e932af6d5e86f97fd",
+          "date": "2026-12-28",
+          "subject": "Complete theme token migration for accent colors",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2776d10085b8e53d0c2f62862b94094dbd8bd8fd",
+          "date": "2026-12-28",
+          "subject": "Stabilize e2e launch and upload failure artifacts",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "042362f39e6112223bcef4f5f106cd41dff7d917",
+          "date": "2026-12-28",
+          "subject": "Add e2e startup diagnostics and install Electron explicitly in CI",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "37272d3365a897a715fc0fca0cbfd92843cc86f1",
+          "date": "2026-12-28",
+          "subject": "Migrate text, borders and white tints to surface tokens",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7e1526f35cd6cb061b724c108932e031fb565731",
+          "date": "2026-12-28",
+          "subject": "Migrate surface backgrounds to semantic --ct-* tokens",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "90019c7762f3fc80a59206c0a8f6b09d27ff2e93",
+          "date": "2026-12-28",
+          "subject": "Isolate shortcut grid renders from unrelated App updates",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "072a2f499a536c27a1ce290b02969b1027976091",
+          "date": "2026-12-28",
+          "subject": "Add release verify gates, CI keyboard job and architecture docs",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "cc219d3d9a21e951ae11297ba6a0b2713b50dfba",
+          "date": "2026-12-28",
+          "subject": "Extract shared badges, close theme gaps and warn on missing translations",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7c8e6f8dbca758f29b25f8933ffcf159b98f5663",
+          "date": "2026-12-28",
+          "subject": "Harden native dialogs, updater, telemetry and local-resource handling",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "d8ca6a81e2f17acb364cc41f0a53fb0120cea14b",
+          "date": "2026-12-28",
+          "subject": "Improve keyboard access and modal semantics in the renderer",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "keyboard"
+        },
+        {
+          "sha": "3053a823cccbbd6bcd26fc8dd94a6c386aaa99ba",
+          "date": "2026-12-28",
+          "subject": "Harden launch allowlist, IPC sender checks and hotkey registration",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "22b36060266e1bf2347a7a83a6cac4fcb862664b",
+          "date": "2026-12-28",
+          "subject": "Capture the Settings General panel for gallery and wiki",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "0fa221f3e4558d7186b7ccc9aff16ddcde268560",
+          "date": "2026-12-27",
+          "subject": "Cover the main and settings search highlights with component tests",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "f9b183bf29eb3fde74e954b8537eb5971d86a02e",
+          "date": "2026-12-27",
+          "subject": "Pin the shortcuts search highlight in the modal test",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6015d08037914e63498145f474c3de2250993c81",
+          "date": "2026-12-27",
+          "subject": "Align shortcuts sheet search with the search highlight pattern",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings",
+          "partial_outcomes": [
+            "shortcut_search_line"
+          ]
+        },
+        {
+          "sha": "a43b59f18c60f64f54b888a5a7063c404d3a4b65",
+          "date": "2026-12-27",
+          "subject": "Share roving keyboard navigation for tabs and radiogroups",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "keyboard"
+        },
+        {
+          "sha": "6427af031fb98cacc88247c22a0766201da8a968",
+          "date": "2026-12-27",
+          "subject": "Improve settings panel layout, themes and i18n guards",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "118b8a7cb12e98cf201fb60217f349138cb31889",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "a63d66ddf168870cff4aa5e3eb8b53b5ff6c4f92",
+          "date": "2026-12-25",
+          "subject": "Align the Italian and French Help labels with the suite",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "27cd57be0240b2b1bb9def0f125fae2790d150d1",
+          "date": "2026-12-25",
+          "subject": "Give the Help flyout test its own timeout",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "b1888545619fc59ae19b0c303a6970ca99fd5ccc",
+          "date": "2026-12-25",
+          "subject": "Standardize the tray and More Help menus",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
+        },
+        {
+          "sha": "2414a3ed414d6f50f6a3543de7c82e8ae5c36ed7",
+          "date": "2026-12-25",
+          "subject": "Open the More Help submenu as a side flyout",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "775037506e73bd628c8df24f0f9171bf2a6f7393",
+          "date": "2026-12-25",
+          "subject": "Rename the introduction to Quick setup",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9b1d089254db5b0f9c31f4149bc6963b33029b29",
+          "date": "2026-12-24",
+          "subject": "Tray: right-align suite brand header, neutral text",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e5a6d92768249a76567d74f2b0d96020723f6fd1",
+          "date": "2026-12-24",
+          "subject": "Tray: add More from CyberGems flyout",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e7196bd968835fdb488e3144a1234c73b42faaf7",
+          "date": "2026-12-23",
+          "subject": "Use white ink on readable accent fill in tray pin tip",
+          "impact": "user",
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
+        },
+        {
+          "sha": "f3d2eec09e18e2be5b553b6eb5782f71f509c5ed",
+          "date": "2026-12-23",
+          "subject": "Normalize tray header to CyberLauncher canonical style",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "49d74f2b339a6737645942b3b60453ad0b41b55e",
+          "date": "2026-12-23",
+          "subject": "Grant pull-requests write in translation guidance workflow",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "8c5958c8853ed6beac0ac8f5131e7e93ce7f8aa6",
+          "date": "2026-12-23",
+          "subject": "Pin release actions, attest build provenance and publish an SBOM",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "533d78c35b6148805877b19c4aef095d92fd35f9",
+          "date": "2026-12-22",
+          "subject": "Sync official PNG icon across tray, taskbar and menu brand assets",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "aebeffa4599d7a4657dbce78d0b2d664047afac1",
+          "date": "2026-12-22",
+          "subject": "Security: guard launch-app to the shelf window and sandbox all windows",
+          "impact": "user",
+          "kind": "security",
+          "review": true,
+          "reason": "security"
+        },
+        {
+          "sha": "ac868fa310c4a8e95480d75a4504af9b065d6126",
+          "date": "2026-12-22",
+          "subject": "Adopt suite adaptive branding across in-app CyberTray surfaces",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "774e6f51542293b3a20b3a2cf72b42385119be36",
+          "date": "2026-12-22",
+          "subject": "Capture the unified appearance card and refresh README shots",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "aeb73e742a9686be3bd951bc48882151b56ca4b2",
+          "date": "2026-12-22",
+          "subject": "Require the explicit onboarding flag for the automatic tray pin tip",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "onboarding",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2a43a5d2793ab4610f08c4c9e4255829a8a0fb61",
+          "date": "2026-12-22",
+          "subject": "Anchor the tray pin tip to the tray display",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "f957ad67a0c394beb98ad434c483aab045a40ea6",
+          "date": "2026-12-21",
+          "subject": "Unify theme and accent tint picker in CyberTray",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "f2b4e706cd7a0dac4f328c6eedfffc30ab0c1e13",
+          "date": "2026-12-21",
+          "subject": "Tint settings saved LED and separator pulse with active accent",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "39f87f2cd4883357dda997f067432c207cc45af0",
+          "date": "2026-12-21",
+          "subject": "Keep the language chips on one line",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "b62224aa61d1252bc5e28699fc6e1ca4a3367ef1",
+          "date": "2026-12-21",
+          "subject": "Widen the Settings panel and finish the micro scale",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "58e6a0d1af37f495c158f533c0158e56a2d113c4",
+          "date": "2026-12-21",
+          "subject": "Align the Settings text scale",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c05d4468f054dab219e2ed03a2c5722f72a13663",
+          "date": "2026-12-19",
+          "subject": "Increase settings sidebar text size",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "0bf4566438bfb556f5e5f39d9ef0e51d653d83c8",
+          "date": "2026-12-19",
+          "subject": "Remove uppercase styling from settings labels",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "casing",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "5da0f1bf86341622c466fdf51dc9f2deaf5b5bfc",
+          "date": "2026-12-19",
+          "subject": "Add stable React keys to ShortcutGrid list items",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        }
+      ],
+      "suggested_version": "v1.13.0",
+      "review_count": 30,
+      "security_count": 1,
+      "user": 34,
+      "internal": 6,
+      "noise": 9,
+      "tag_date": "2026-12-19",
+      "tag_days": 9,
+      "oldest_days": 9,
+      "range": "2026-12-19 - 2026-12-28"
     },
     {
       "app": "CyberLauncher",
@@ -1941,6 +2426,439 @@
       "range": "2026-12-16 - 2026-12-27"
     },
     {
+      "app": "CyberFeeds",
+      "url": "https://github.com/CyberGems/CyberFeeds",
+      "branch": "main",
+      "since": "v1.35.1",
+      "has_tag": true,
+      "latest_tag": "v1.35.1",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 45,
+      "merges": 44,
+      "github_total": 89,
+      "commits": [
+        {
+          "sha": "be1d2d019fc8ed66f2eaa502fcc2dd01cd47b812",
+          "date": "2026-12-28",
+          "subject": "Reduce startup database scans and consolidate feed refreshes",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "0bab64fd8ece361b671941be09d72729da0d1a71",
+          "date": "2026-12-28",
+          "subject": "Align search fields with the suite highlight pattern",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
+        },
+        {
+          "sha": "e4bb8eb83f850ca58ce2ba72a9f68e2aa55cd3ee",
+          "date": "2026-12-27",
+          "subject": "Assert Settings appearance capture scene before saving",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "a07cb783af8939ea9af9c99affdb74416a233561",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "1c5ecf6624b0a91368d2552f2b18cc6723b4c79b",
+          "date": "2026-12-26",
+          "subject": "fix(settings): accessibility, i18n, layout and validation fixes from panel review",
+          "impact": "internal",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "d2fcb5ba3fbae19c324752d83e8823154819c20e",
+          "date": "2026-12-26",
+          "subject": "Format the Help E2E helper",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "fee2aabcba73adb36027cd8a9f7f1894544a9dcb",
+          "date": "2026-12-26",
+          "subject": "Cover the Help flyouts in every language and theme in the Electron E2E",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "3a147aadc2bf971dd6f6ad38fbc69736299b7bb6",
+          "date": "2026-12-25",
+          "subject": "Open the More Help submenu as a side flyout",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
+        },
+        {
+          "sha": "05cbee8bf61cd606fca022ee0f5ea0b622ea9178",
+          "date": "2026-12-25",
+          "subject": "Rename the welcome wizard to Quick setup",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "b416307c770cd21793621425c2108933c98f7675",
+          "date": "2026-12-24",
+          "subject": "Add Copy diagnostic info to tray and More Help",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
+        },
+        {
+          "sha": "e6f28a1359e12cb4aed0b52849e652c1e5a9c9fc",
+          "date": "2026-12-24",
+          "subject": "Normalize CyberFeeds Help submenus to the suite standard",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7733398114b23c5df125645aa15285eb63560566",
+          "date": "2026-12-24",
+          "subject": "Use white ink on readable accent fill in tray pin tip",
+          "impact": "user",
+          "kind": "fix",
+          "review": false,
+          "topic": "accessibility"
+        },
+        {
+          "sha": "8fc42b2d9a6b189d50f34ff2ca46371506067bc2",
+          "date": "2026-12-24",
+          "subject": "Tray: build suite flyout from suite.json in main process",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e789a9f42c6d4286e362d5edd06bc251ef511d7d",
+          "date": "2026-12-23",
+          "subject": "Normalize tray header to CyberLauncher style",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "d2d488407c96d97d553b89348bf18312ce95d4f9",
+          "date": "2026-12-23",
+          "subject": "Grant pull-requests write in translation guidance workflow",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "98a38769d9cc75e489cc8da492af40a197147e5e",
+          "date": "2026-12-23",
+          "subject": "Use the real CyberGems logo in the Feeds tray suite header",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "partial_outcomes": [
+            "tray_logo"
+          ],
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "98037802b0f6072f52b677dcbb95dbdeccad9774",
+          "date": "2026-12-23",
+          "subject": "Make CyberFeeds tray icons sober like CyberLauncher",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9533e582a563d2c5f8c74ca0a55792ded1f569f2",
+          "date": "2026-12-23",
+          "subject": "Pin release actions, attest build provenance and publish an SBOM",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "03b9cacf222c9d48d1e03ff6381c44d0bbb573b9",
+          "date": "2026-12-23",
+          "subject": "Sync official PNG icon across taskbar, menu brand and installer assets",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "f5b5ccd21b2408160a5149c5c7f4f6cbea0cd173",
+          "date": "2026-12-22",
+          "subject": "Set sandbox: true on every BrowserWindow",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "231447f9c43b6e39dd1451e34ab600cc54d1546e",
+          "date": "2026-12-22",
+          "subject": "fix(settings): tint theme preview border and panel icons, refresh icon.ico and screenshots",
+          "impact": "user",
+          "kind": "fix",
+          "review": false,
+          "partial_outcomes": [
+            "preview_border"
+          ]
+        },
+        {
+          "sha": "50ad59ca46d461bc7304fcec2406805bd97bbac6",
+          "date": "2026-12-22",
+          "subject": "feat(branding): adopt suite adaptive branding across CyberFeeds",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "34fc2e9b40f79f4be8203d4c7886c06cec3a5c3e",
+          "date": "2026-12-21",
+          "subject": "Tint settings saved LED and separator pulse with active accent",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "87cf44789c7e4cc8cd072487d1965f8231edbf06",
+          "date": "2026-12-21",
+          "subject": "Preview each theme card and give the settings room",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "94dff07a299b2fda3bf7113bf0c9b41cfa0f5f27",
+          "date": "2026-12-21",
+          "subject": "Complete the ten-tint standard and merge the appearance card",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "28a956175e1f9038350d46569b9cd6940fe36bd0",
+          "date": "2026-12-20",
+          "subject": "Format the converted settings text",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "formatting",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "270881c635545fa9833a454d865a08e6255b0df0",
+          "date": "2026-12-20",
+          "subject": "Enlarge the Settings sidebar labels and reuse the text classes",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "572ac991c743bbf9623cca38008d1771362d332f",
+          "date": "2026-12-20",
+          "subject": "Align the Settings text scale",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
+        },
+        {
+          "sha": "e410cb9b6d632a7d187e07b2acde9a6fe65b0018",
+          "date": "2026-12-20",
+          "subject": "Describe the current tray menu in READMEs",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "c2be3c9764b9c7a896af51d5fb876542a09085b7",
+          "date": "2026-12-19",
+          "subject": "Remove uppercase styling from settings labels",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "casing",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2da84b90814c808460f3f0df7b9b3b6aa3aa9c97",
+          "date": "2026-12-18",
+          "subject": "Capture the keyboard shortcuts sheet across all themes",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "3a5e5ae93b0f849dc7614ae0b1cd7fb259b67a4c",
+          "date": "2026-12-18",
+          "subject": "Announce the shortcuts sheet shortcut on its Help menu item",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "accessibility",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1251cc2eb4a43e58307a652e322a8f7198c04af6",
+          "date": "2026-12-18",
+          "subject": "Add searchable keyboard shortcuts sheet with Help and tray entry points",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "272673e69300e09318878e58b0703e0a05f020f0",
+          "date": "2026-12-18",
+          "subject": "fix(db): create pinnedAt index only after migration adds the column",
+          "impact": "internal",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "4c551ac594c036894c65adfe68b5e6d8e626cd04",
+          "date": "2026-12-18",
+          "subject": "Add hints to settings cards that had none",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "partial_outcomes": [
+            "settings_hints"
+          ]
+        },
+        {
+          "sha": "5598ebd21261a410d3f37b38bd007f0a7c650560",
+          "date": "2026-12-17",
+          "subject": "Document standardized system requirements",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "3368bb7ab8aa879ad0143ae135c97c2466fc1b62",
+          "date": "2026-12-16",
+          "subject": "feat(reader): export articles to PDF",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "89ebc997541b6266afef3346c3c2d202d56d197f",
+          "date": "2026-12-16",
+          "subject": "fix(ui): keep sidebar visible when window grows past narrow width",
+          "impact": "user",
+          "kind": "fix",
+          "review": false,
+          "draft_signal": "sidebar"
+        },
+        {
+          "sha": "f0f943f40c5413d3cc44b5a46e67f68f33c30efb",
+          "date": "2026-12-17",
+          "subject": "feat(favorites): allow pinning favorite articles to the top of Favorites",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "8a5541a58c64f77a70c5e80b0be840c432bccab3",
+          "date": "2026-12-17",
+          "subject": "Remove the accent highlight behind the dragged icon in the pin tip",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "drag_icon",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "f4aab5a41dec4b2560b7e91ef6ef01f8745c49e5",
+          "date": "2026-12-16",
+          "subject": "Remove obsolete CyberTray vault claim from README tables",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "7467b3dc5463daf36a9fda3c8a6dc999c8b089a4",
+          "date": "2026-12-16",
+          "subject": "feat(appearance): allow accent tints on Gray theme and add Silver tint",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "fb75d979708e3641d6e92d366b921b2237b9fad7",
+          "date": "2026-12-16",
+          "subject": "Add donation link to release notes footer",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "77902935926243341c5e236d9e74b64e8a08fb8a",
+          "date": "2026-12-15",
+          "subject": "Add Keyboard Everywhere pilot and fix reader, menu and modal focus paths",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "keyboard",
+          "partial_outcomes": [
+            "article_menu"
+          ]
+        },
+        {
+          "sha": "99ea9f0c85587a13253d614aa350fa8278a362e5",
+          "date": "2026-12-13",
+          "subject": "ci: run the licence check when its own workflow changes",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        }
+      ],
+      "suggested_version": "v1.36.0",
+      "review_count": 21,
+      "security_count": 0,
+      "user": 33,
+      "internal": 4,
+      "noise": 8,
+      "tag_date": "2026-12-13",
+      "tag_days": 15,
+      "oldest_days": 15,
+      "range": "2026-12-13 - 2026-12-28"
+    },
+    {
       "app": "CyberManager",
       "url": "https://github.com/CyberGems/CyberManager",
       "branch": "main",
@@ -2365,22 +3283,56 @@
       "range": "2026-12-20 - 2026-12-26"
     },
     {
-      "app": "CyberFeeds",
-      "url": "https://github.com/CyberGems/CyberFeeds",
-      "branch": "main",
-      "since": "v1.35.1",
+      "app": "CyberClock",
+      "url": "https://github.com/CyberGems/CyberClock",
+      "branch": "master",
+      "since": "v1.19.0",
       "has_tag": true,
-      "latest_tag": "v1.35.1",
+      "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
       "total": 43,
-      "merges": 42,
-      "github_total": 85,
+      "merges": 30,
+      "github_total": 73,
       "commits": [
         {
-          "sha": "e4bb8eb83f850ca58ce2ba72a9f68e2aa55cd3ee",
-          "date": "2026-12-27",
-          "subject": "Assert Settings appearance capture scene before saving",
+          "sha": "978c35d223922f0ed9efc79e829639205cd26dd2",
+          "date": "2026-12-28",
+          "subject": "Add Rust tests for settings ranges and backup limits",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "3da52239b2b307f17a63bdc12462b20c06839ae9",
+          "date": "2026-12-28",
+          "subject": "Use div_ceil in PowerShell command encoder",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c307c1bad00e3d732e1ed489ef0360bcc948fd7a",
+          "date": "2026-12-28",
+          "subject": "Format Rust changes with cargo fmt",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "3001916099a51297e0140356fcba81707d71d383",
+          "date": "2026-12-28",
+          "subject": "Fix security, robustness and accessibility findings from review",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "6d40226e0cebc2f0074eaa0316c7275cce55fe75",
+          "date": "2026-12-28",
+          "subject": "Capture the Settings General panel for gallery and wiki",
           "impact": "user",
           "kind": "other",
           "review": true,
@@ -2388,7 +3340,7 @@
           "reason": "ambiguous"
         },
         {
-          "sha": "a07cb783af8939ea9af9c99affdb74416a233561",
+          "sha": "7f3e19cf69338a22d26e480a4bd86ddbf621c5e1",
           "date": "2026-12-26",
           "subject": "Group bilingual release highlights while keeping updater lists readable",
           "impact": "noise",
@@ -2396,53 +3348,41 @@
           "review": false
         },
         {
-          "sha": "1c5ecf6624b0a91368d2552f2b18cc6723b4c79b",
+          "sha": "083abd67ce917dc95c83d8d7c6209b8635fcf309",
           "date": "2026-12-26",
-          "subject": "fix(settings): accessibility, i18n, layout and validation fixes from panel review",
-          "impact": "internal",
+          "subject": "Fix settings panel accessibility and styling issues",
+          "impact": "user",
           "kind": "fix",
           "review": false
         },
         {
-          "sha": "d2fcb5ba3fbae19c324752d83e8823154819c20e",
-          "date": "2026-12-26",
-          "subject": "Format the Help E2E helper",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "fee2aabcba73adb36027cd8a9f7f1894544a9dcb",
-          "date": "2026-12-26",
-          "subject": "Cover the Help flyouts in every language and theme in the Electron E2E",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "3a147aadc2bf971dd6f6ad38fbc69736299b7bb6",
+          "sha": "8e051bcb102101a34fb41bdcad8108e912b65b6c",
           "date": "2026-12-25",
-          "subject": "Open the More Help submenu as a side flyout",
+          "subject": "Rename the welcome guide to Quick setup",
           "impact": "user",
           "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
+          "review": false
         },
         {
-          "sha": "05cbee8bf61cd606fca022ee0f5ea0b622ea9178",
-          "date": "2026-12-25",
-          "subject": "Rename the welcome wizard to Quick setup",
-          "impact": "internal",
+          "sha": "0aab2d8ea2ddf905793f39cace396cb15ff4e417",
+          "date": "2026-12-24",
+          "subject": "Align local tray check runner with CI WebView2 hook",
+          "impact": "noise",
           "kind": "other",
           "review": true,
           "reason": "ambiguous"
         },
         {
-          "sha": "b416307c770cd21793621425c2108933c98f7675",
+          "sha": "654014ed8b52339798c4aeb50c319fad4bf93884",
+          "date": "2026-12-24",
+          "subject": "Keep the More Help flyout above the footer tab bar",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "f2f02e0c95ede02df526d2642094a275692e25c0",
           "date": "2026-12-24",
           "subject": "Add Copy diagnostic info to tray and More Help",
           "impact": "user",
@@ -2451,17 +3391,148 @@
           "topic": "diagnostics"
         },
         {
-          "sha": "e6f28a1359e12cb4aed0b52849e652c1e5a9c9fc",
+          "sha": "1b51a9bf07e8444da8574788bcf5c4ca100438fb",
           "date": "2026-12-24",
-          "subject": "Normalize CyberFeeds Help submenus to the suite standard",
+          "subject": "Disarm the flyout close timer while measuring its geometry",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2f5b4f224d098808fd5f68bcd481e2b97ebc24e2",
+          "date": "2026-12-24",
+          "subject": "Report computed position for the flyout probe",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1503ebf8e5a9f1f7e418c91a2762b24ae2b1d33f",
+          "date": "2026-12-24",
+          "subject": "Report flyout placement inputs in the tray check",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7180bdb5e98fded722795ba8b24a1135af62e592",
+          "date": "2026-12-24",
+          "subject": "Place the flyout probe from its measured rect",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8a5fe5dfbc8dcb66d4a30722137d5dc3d7cde17e",
+          "date": "2026-12-24",
+          "subject": "Size the flyout probe from the measured panel width",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7b304ca2fbfa2e48c8a2d1a79143746a3418f359",
+          "date": "2026-12-24",
+          "subject": "Force reflow before measuring the flyout in the tray check",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "410d5acd715849a64a2c8b3a284f30eecc091d1c",
+          "date": "2026-12-24",
+          "subject": "Keep the flipped Help flyout 6px off its row",
           "impact": "user",
           "kind": "other",
           "review": true,
           "reason": "ambiguous"
         },
         {
-          "sha": "7733398114b23c5df125645aa15285eb63560566",
+          "sha": "9f305e887937a2d0198437a29cdd48ead0b8dbb3",
           "date": "2026-12-24",
+          "subject": "Nudge the flyout probe after reflow in the tray check",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "5b19bd6bf19b721875dfa5d3d0dba219e2bfbc60",
+          "date": "2026-12-24",
+          "subject": "Compare flyout distance with a 1px tolerance in the tray check",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "88a7af6c89fbef52523a53b669e035e592122d98",
+          "date": "2026-12-24",
+          "subject": "Settle the Help flyout before measuring it in the tray check",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "239a1b0dc88cc0cabfaaf1bb1f7ca924451801c0",
+          "date": "2026-12-24",
+          "subject": "Route More and Help flyout keyboard navigation through one branch",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "partial_outcomes": [
+            "help_return"
+          ],
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c23e1ac7478260a01e2e76aafe05d101324c6b0d",
+          "date": "2026-12-24",
+          "subject": "Convert the More Help submenu into a side flyout",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "partial_outcomes": [
+            "help_flyout"
+          ],
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e82f34b9797fbfecf81552920be286f6bd9544c0",
+          "date": "2026-12-24",
+          "subject": "Normalize CyberClock Help submenus to the suite standard",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "4765a82bb229ae699d5a333eaeab82be6e160ec8",
+          "date": "2026-12-23",
+          "subject": "Tray: add diamond fallback for missing suite icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "aa11462fb725de036c5d90b41223cc18eaeb2100",
+          "date": "2026-12-23",
           "subject": "Use white ink on readable accent fill in tray pin tip",
           "impact": "user",
           "kind": "fix",
@@ -2469,16 +3540,7 @@
           "topic": "accessibility"
         },
         {
-          "sha": "8fc42b2d9a6b189d50f34ff2ca46371506067bc2",
-          "date": "2026-12-24",
-          "subject": "Tray: build suite flyout from suite.json in main process",
-          "impact": "internal",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e789a9f42c6d4286e362d5edd06bc251ef511d7d",
+          "sha": "3adbeaf98577482847fe9ab76cc171eb28b8ea0f",
           "date": "2026-12-23",
           "subject": "Normalize tray header to CyberLauncher style",
           "impact": "user",
@@ -2487,7 +3549,7 @@
           "reason": "ambiguous"
         },
         {
-          "sha": "d2d488407c96d97d553b89348bf18312ce95d4f9",
+          "sha": "e164c66cb9a4e444858bf92983d475acedd48d21",
           "date": "2026-12-23",
           "subject": "Grant pull-requests write in translation guidance workflow",
           "impact": "noise",
@@ -2495,28 +3557,16 @@
           "review": false
         },
         {
-          "sha": "98a38769d9cc75e489cc8da492af40a197147e5e",
+          "sha": "b7a1b9736270e4fe5301499bc0bb536a47693e26",
           "date": "2026-12-23",
-          "subject": "Use the real CyberGems logo in the Feeds tray suite header",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "tray_logo"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "98037802b0f6072f52b677dcbb95dbdeccad9774",
-          "date": "2026-12-23",
-          "subject": "Make CyberFeeds tray icons sober like CyberLauncher",
+          "subject": "Make CyberClock tray icons sober like CyberLauncher",
           "impact": "user",
           "kind": "other",
           "review": true,
           "reason": "ambiguous"
         },
         {
-          "sha": "9533e582a563d2c5f8c74ca0a55792ded1f569f2",
+          "sha": "4f3930f0d7d7cce9b1aa218aac02eca5c18ea45e",
           "date": "2026-12-23",
           "subject": "Pin release actions, attest build provenance and publish an SBOM",
           "impact": "noise",
@@ -2524,260 +3574,133 @@
           "review": false
         },
         {
-          "sha": "03b9cacf222c9d48d1e03ff6381c44d0bbb573b9",
+          "sha": "80b3d120c5720280b57bd10d26d7cdab90f08ea4",
           "date": "2026-12-23",
-          "subject": "Sync official PNG icon across taskbar, menu brand and installer assets",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "f5b5ccd21b2408160a5149c5c7f4f6cbea0cd173",
-          "date": "2026-12-22",
-          "subject": "Set sandbox: true on every BrowserWindow",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "231447f9c43b6e39dd1451e34ab600cc54d1546e",
-          "date": "2026-12-22",
-          "subject": "fix(settings): tint theme preview border and panel icons, refresh icon.ico and screenshots",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "partial_outcomes": [
-            "preview_border"
-          ]
-        },
-        {
-          "sha": "50ad59ca46d461bc7304fcec2406805bd97bbac6",
-          "date": "2026-12-22",
-          "subject": "feat(branding): adopt suite adaptive branding across CyberFeeds",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "34fc2e9b40f79f4be8203d4c7886c06cec3a5c3e",
-          "date": "2026-12-21",
-          "subject": "Tint settings saved LED and separator pulse with active accent",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "87cf44789c7e4cc8cd072487d1965f8231edbf06",
-          "date": "2026-12-21",
-          "subject": "Preview each theme card and give the settings room",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "94dff07a299b2fda3bf7113bf0c9b41cfa0f5f27",
-          "date": "2026-12-21",
-          "subject": "Complete the ten-tint standard and merge the appearance card",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "28a956175e1f9038350d46569b9cd6940fe36bd0",
-          "date": "2026-12-20",
-          "subject": "Format the converted settings text",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "formatting",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "270881c635545fa9833a454d865a08e6255b0df0",
-          "date": "2026-12-20",
-          "subject": "Enlarge the Settings sidebar labels and reuse the text classes",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "572ac991c743bbf9623cca38008d1771362d332f",
-          "date": "2026-12-20",
-          "subject": "Align the Settings text scale",
-          "impact": "user",
-          "kind": "improvement",
-          "review": false,
-          "topic": "layout"
-        },
-        {
-          "sha": "e410cb9b6d632a7d187e07b2acde9a6fe65b0018",
-          "date": "2026-12-20",
-          "subject": "Describe the current tray menu in READMEs",
+          "subject": "Gate releases on signing secrets and verify the published .sig",
           "impact": "noise",
-          "kind": "docs",
+          "kind": "maintenance",
           "review": false
         },
         {
-          "sha": "c2be3c9764b9c7a896af51d5fb876542a09085b7",
-          "date": "2026-12-19",
-          "subject": "Remove uppercase styling from settings labels",
+          "sha": "2195d4224c3a1b6bf322d2810bcdff09100fb21c",
+          "date": "2026-12-23",
+          "subject": "Complete the CSP with object, base and form directives",
           "impact": "user",
           "kind": "other",
           "review": true,
-          "draft_signal": "casing",
           "reason": "ambiguous"
         },
         {
-          "sha": "2da84b90814c808460f3f0df7b9b3b6aa3aa9c97",
-          "date": "2026-12-18",
-          "subject": "Capture the keyboard shortcuts sheet across all themes",
+          "sha": "86a5ffd17ec7c38be70d3dc89470b2e042ac9d2f",
+          "date": "2026-12-22",
+          "subject": "Regenerate app icon set from the latest master artwork",
           "impact": "user",
           "kind": "other",
           "review": true,
-          "draft_signal": "support",
           "reason": "ambiguous"
         },
         {
-          "sha": "3a5e5ae93b0f849dc7614ae0b1cd7fb259b67a4c",
-          "date": "2026-12-18",
-          "subject": "Announce the shortcuts sheet shortcut on its Help menu item",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "accessibility",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "1251cc2eb4a43e58307a652e322a8f7198c04af6",
-          "date": "2026-12-18",
-          "subject": "Add searchable keyboard shortcuts sheet with Help and tray entry points",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "272673e69300e09318878e58b0703e0a05f020f0",
-          "date": "2026-12-18",
-          "subject": "fix(db): create pinnedAt index only after migration adds the column",
+          "sha": "692eeb1fb82f39ebe7b2d1b5ec23754a47e0767b",
+          "date": "2026-12-22",
+          "subject": "Format external URL validator for rustfmt",
           "impact": "internal",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "4c551ac594c036894c65adfe68b5e6d8e626cd04",
-          "date": "2026-12-18",
-          "subject": "Add hints to settings cards that had none",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "partial_outcomes": [
-            "settings_hints"
-          ]
-        },
-        {
-          "sha": "5598ebd21261a410d3f37b38bd007f0a7c650560",
-          "date": "2026-12-17",
-          "subject": "Document standardized system requirements",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "3368bb7ab8aa879ad0143ae135c97c2466fc1b62",
-          "date": "2026-12-16",
-          "subject": "feat(reader): export articles to PDF",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "89ebc997541b6266afef3346c3c2d202d56d197f",
-          "date": "2026-12-16",
-          "subject": "fix(ui): keep sidebar visible when window grows past narrow width",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "draft_signal": "sidebar"
-        },
-        {
-          "sha": "f0f943f40c5413d3cc44b5a46e67f68f33c30efb",
-          "date": "2026-12-17",
-          "subject": "feat(favorites): allow pinning favorite articles to the top of Favorites",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "8a5541a58c64f77a70c5e80b0be840c432bccab3",
-          "date": "2026-12-17",
-          "subject": "Remove the accent highlight behind the dragged icon in the pin tip",
-          "impact": "user",
           "kind": "other",
           "review": true,
-          "draft_signal": "drag_icon",
           "reason": "ambiguous"
         },
         {
-          "sha": "f4aab5a41dec4b2560b7e91ef6ef01f8745c49e5",
-          "date": "2026-12-16",
-          "subject": "Remove obsolete CyberTray vault claim from README tables",
+          "sha": "27167f5c8ec86611b2ce26e18353611d7eb873db",
+          "date": "2026-12-22",
+          "subject": "Security: open external URLs without a shell",
+          "impact": "user",
+          "kind": "security",
+          "review": true,
+          "reason": "security"
+        },
+        {
+          "sha": "32fb13cd9d6a1f31c0d202c5ce75e170015fbf34",
+          "date": "2026-12-22",
+          "subject": "Adopt suite adaptive branding across in-app CyberClock surfaces",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "96484d7bee31afb0ac52344414073ef337ebea5a",
+          "date": "2026-12-22",
+          "subject": "Open the standalone tray pin tip from the tray menu",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8ca2a248a0a82c8d24c9532ba4ef0d9d5b724b40",
+          "date": "2026-12-20",
+          "subject": "Standardize the tint set to ten and lay it in one row",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "partial_outcomes": [
+            "tint_row"
+          ],
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "be5f8c52a3bda2396e96bd03c268f46028d6af41",
+          "date": "2026-12-20",
+          "subject": "Enlarge the Settings sidebar labels and finish the micro text scale",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "464c8bad943229701f3fcfe70ca7a0d8be74fe8f",
+          "date": "2026-12-20",
+          "subject": "Normalize the Settings text hierarchy",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "05f914575d1a669c4f8c6f50ec40060c510b305a",
+          "date": "2026-12-20",
+          "subject": "Refresh the app icon from the new master artwork",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "26f2bfe8cd39128394c929c9d7fa0ee2a40648d6",
+          "date": "2026-12-20",
+          "subject": "Remove stale calendar statistics mentions from READMEs",
           "impact": "noise",
           "kind": "docs",
           "review": false
         },
         {
-          "sha": "7467b3dc5463daf36a9fda3c8a6dc999c8b089a4",
-          "date": "2026-12-16",
-          "subject": "feat(appearance): allow accent tints on Gray theme and add Silver tint",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "fb75d979708e3641d6e92d366b921b2237b9fad7",
-          "date": "2026-12-16",
-          "subject": "Add donation link to release notes footer",
+          "sha": "7ceddb700088aec9542cb05b14cd476d5b481da6",
+          "date": "2026-12-20",
+          "subject": "Document the Silver tint and shortcuts sheet in the READMEs",
           "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "77902935926243341c5e236d9e74b64e8a08fb8a",
-          "date": "2026-12-15",
-          "subject": "Add Keyboard Everywhere pilot and fix reader, menu and modal focus paths",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "keyboard",
-          "partial_outcomes": [
-            "article_menu"
-          ]
-        },
-        {
-          "sha": "99ea9f0c85587a13253d614aa350fa8278a362e5",
-          "date": "2026-12-13",
-          "subject": "ci: run the licence check when its own workflow changes",
-          "impact": "noise",
-          "kind": "maintenance",
+          "kind": "docs",
           "review": false
         }
       ],
-      "suggested_version": "v1.36.0",
-      "review_count": 20,
-      "security_count": 0,
-      "user": 31,
-      "internal": 4,
+      "suggested_version": "v1.20.0",
+      "review_count": 31,
+      "security_count": 1,
+      "user": 34,
+      "internal": 1,
       "noise": 8,
-      "tag_date": "2026-12-13",
-      "tag_days": 15,
-      "oldest_days": 15,
-      "range": "2026-12-13 - 2026-12-27"
+      "tag_date": "2026-12-20",
+      "tag_days": 8,
+      "oldest_days": 8,
+      "range": "2026-12-20 - 2026-12-28"
     },
     {
       "app": "CyberFiles",
@@ -3168,758 +4091,6 @@
       "range": "2026-12-23 - 2026-12-26"
     },
     {
-      "app": "CyberWords",
-      "url": "https://github.com/CyberGems/CyberWords",
-      "branch": "master",
-      "since": "v0.3.0",
-      "has_tag": true,
-      "latest_tag": "v0.3.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 40,
-      "merges": 33,
-      "github_total": 73,
-      "commits": [
-        {
-          "sha": "9522e76131a54279701b36d3aac0d9ae403376cb",
-          "date": "2026-12-27",
-          "subject": "Run the live provider checks on a Linux runner",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "1917f5ec62fcd4ba05482e90314fda3d8e6aeb31",
-          "date": "2026-12-27",
-          "subject": "Link the live provider workflow from both READMEs",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "48c34eda3a21aae7fe4e45cf156c02f2520fbcee",
-          "date": "2026-12-27",
-          "subject": "Build the frontend before live provider tests compile",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "20a03baf00c254e79af81a88d293cd4118927ba5",
-          "date": "2026-12-27",
-          "subject": "Run live provider checks on a schedule and manual dispatch",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "378dd5e83adc046624289b27df8051c06badb2e3",
-          "date": "2026-12-27",
-          "subject": "Cover shortcut validation and OS conflicts in the keyboard E2E",
-          "impact": "internal",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "789f1764bc2825763e53c2a33f8089d32e8e4df1",
-          "date": "2026-12-27",
-          "subject": "Clean Wiktionary HTML and route definitions by detected language",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "definition_entities"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e0368e015a3501e333e8c1b07b86cda3179851fa",
-          "date": "2026-12-26",
-          "subject": "Fit the tray menu to narrow work areas without clipping labels",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "topic": "layout",
-          "partial_outcomes": [
-            "narrow_flyout"
-          ]
-        },
-        {
-          "sha": "a18f1ca3782db39f4cc12ba3ed738ae77a745beb",
-          "date": "2026-12-26",
-          "subject": "Cover context menu Escape layering in the keyboard E2E",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "93a03e2f0d67158f1e397a52bf45cdbec13f815b",
-          "date": "2026-12-26",
-          "subject": "Keep the tray menu window fixed while submenu flyouts open",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "3d95c17c3f43cb8611c62186fea3da803f378f49",
-          "date": "2026-12-26",
-          "subject": "Translate backend errors and surface shortcut registration status",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "shortcut_status",
-            "translated_errors"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "6ece4cccdeca273c163be776d71064c28ea189d9",
-          "date": "2026-12-26",
-          "subject": "Add main interface captures",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "226789043448dee41e4bddc5691f36f8461815d9",
-          "date": "2026-12-26",
-          "subject": "Group bilingual release highlights while keeping updater lists readable",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "ce002f7e73cdb5198ee7ba0cee33ecd1e1e1bae7",
-          "date": "2026-12-25",
-          "subject": "Pin the tray menu's seat to the card's bottom edge",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "bc0a7af7d45af38b6a8f84d6d1383af7517bb980",
-          "date": "2026-12-25",
-          "subject": "Hand the placement the card box without the frame, and read its width",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "c16037388d270fe4de70307f9cd687e07306a1a7",
-          "date": "2026-12-25",
-          "subject": "Guard the chevron invariant the mirrored chevron slipped past",
-          "impact": "internal",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "fd0913bb019bd2fa6ca0e67a6e5233a8f7f7b134",
-          "date": "2026-12-25",
-          "subject": "Carry the card size through the resize contract",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "ede5402b868681587e2a2330c6e5e03b0a3f38c3",
-          "date": "2026-12-25",
-          "subject": "Stop the tray menu flickering, jumping screens and pointing its chevrons left",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "27b8ceb7eaaeaef0f49a1c31853954813da4056a",
-          "date": "2026-12-25",
-          "subject": "Drop the needless borrow the clippy gate rejects",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "6203a4bbab5f326b45eac3ae176e4caeed43f877",
-          "date": "2026-12-25",
-          "subject": "Fix the tray menu flyouts, anchoring and two row styles",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "353cb94d60777007d9b802b7c069f314b1624506",
-          "date": "2026-12-25",
-          "subject": "Keep smoke checks limited to the renamed label",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "df63f2871d6e157242c89fc181cf53f0b8bca8d7",
-          "date": "2026-12-25",
-          "subject": "Give the tray menu the suite card and side flyouts",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "68d1783a2ccbce23f332403d99d57a7206ed3ae8",
-          "date": "2026-12-25",
-          "subject": "Rename the welcome guide to Quick setup",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "6d16848c188ab9c6c1aac7a6209189a90d40dab1",
-          "date": "2026-12-24",
-          "subject": "Align Help menus with the suite standard",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
-        },
-        {
-          "sha": "2882774efa2cd797fee26cec0f8ed994f311d810",
-          "date": "2026-12-24",
-          "subject": "Update smoke check for suite.json about-icons catalog path",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "92edd90d1fbefaedbeeb616886b409d97c9dac4b",
-          "date": "2026-12-24",
-          "subject": "Tray: right-align suite brand header, neutral text",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "59d2848940d443e8330eb2b00e08438acfa92f2e",
-          "date": "2026-12-24",
-          "subject": "Point about-icons sync config at suite.json manifest",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "76bb1c7cd32b70dd49155e2a877c79a7e6a09ae6",
-          "date": "2026-12-24",
-          "subject": "Use white ink on readable accent fill in tray pin tip",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "topic": "accessibility"
-        },
-        {
-          "sha": "ac17035074bf4f5ff517649156fbaf9967247c97",
-          "date": "2026-12-24",
-          "subject": "Tray: gate suite submenu, suite.json catalog, clickable brand header",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "47ce1f6fdf6c30365eca87314bd563a032a63bc8",
-          "date": "2026-12-24",
-          "subject": "Restore suite catalog regex in smoke check",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "5ee51b0d672a8c059afa6a17016f496cd51f9405",
-          "date": "2026-12-24",
-          "subject": "Create windows after AppState and send partial settings updates",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "426f2c8cbba8f00406eb350921ee8b34a98147ab",
-          "date": "2026-12-23",
-          "subject": "Fix capture offset, settings sync, cache policy and Escape layering",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "1439c5a0ea5a9276753c02297854496b09477b70",
-          "date": "2026-12-23",
-          "subject": "Format tray header",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "49a3138db872eec00fc4b93cb028b3e19114ec2b",
-          "date": "2026-12-23",
-          "subject": "Normalize tray header to CyberLauncher style",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "9a28c7c44c8a5d3ec9f612d6653ac47d1292a082",
-          "date": "2026-12-23",
-          "subject": "Document the About view and its access points",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "33bd03d9136625f0497b4f2913ed9285405320b0",
-          "date": "2026-12-23",
-          "subject": "Fail About icon verification when icons are stale",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "7488797c937e664cffd6343df054cf8e6eabdade",
-          "date": "2026-12-23",
-          "subject": "Add More from CyberGems submenu to the tray menu",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "cbc8e02fb1c5f78eb6c36618c9d1f4f89bfac458",
-          "date": "2026-12-23",
-          "subject": "Add a dedicated About view with suite apps and diagnostics",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
-        },
-        {
-          "sha": "1d49056147098b1280c08293b5cc278434583d58",
-          "date": "2026-12-23",
-          "subject": "Grant pull-requests write in translation guidance workflow",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "95cf9224e7f421570a8d232d0d1c3e8161959a36",
-          "date": "2026-12-23",
-          "subject": "Document release 0.3.0 interface additions",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "239df623f20b915a8beb2574f8a1541409e069d6",
-          "date": "2026-12-23",
-          "subject": "Pin release actions, attest build provenance and publish an SBOM",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        }
-      ],
-      "suggested_version": "v0.4.0",
-      "review_count": 16,
-      "security_count": 0,
-      "user": 23,
-      "internal": 2,
-      "noise": 15,
-      "tag_date": "2026-12-23",
-      "tag_days": 5,
-      "oldest_days": 5,
-      "range": "2026-12-23 - 2026-12-27"
-    },
-    {
-      "app": "CyberClock",
-      "url": "https://github.com/CyberGems/CyberClock",
-      "branch": "master",
-      "since": "v1.19.0",
-      "has_tag": true,
-      "latest_tag": "v1.19.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 38,
-      "merges": 27,
-      "github_total": 65,
-      "commits": [
-        {
-          "sha": "7f3e19cf69338a22d26e480a4bd86ddbf621c5e1",
-          "date": "2026-12-26",
-          "subject": "Group bilingual release highlights while keeping updater lists readable",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "083abd67ce917dc95c83d8d7c6209b8635fcf309",
-          "date": "2026-12-26",
-          "subject": "Fix settings panel accessibility and styling issues",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "8e051bcb102101a34fb41bdcad8108e912b65b6c",
-          "date": "2026-12-25",
-          "subject": "Rename the welcome guide to Quick setup",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "0aab2d8ea2ddf905793f39cace396cb15ff4e417",
-          "date": "2026-12-24",
-          "subject": "Align local tray check runner with CI WebView2 hook",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "654014ed8b52339798c4aeb50c319fad4bf93884",
-          "date": "2026-12-24",
-          "subject": "Keep the More Help flyout above the footer tab bar",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "f2f02e0c95ede02df526d2642094a275692e25c0",
-          "date": "2026-12-24",
-          "subject": "Add Copy diagnostic info to tray and More Help",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
-        },
-        {
-          "sha": "1b51a9bf07e8444da8574788bcf5c4ca100438fb",
-          "date": "2026-12-24",
-          "subject": "Disarm the flyout close timer while measuring its geometry",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "2f5b4f224d098808fd5f68bcd481e2b97ebc24e2",
-          "date": "2026-12-24",
-          "subject": "Report computed position for the flyout probe",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "1503ebf8e5a9f1f7e418c91a2762b24ae2b1d33f",
-          "date": "2026-12-24",
-          "subject": "Report flyout placement inputs in the tray check",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "7180bdb5e98fded722795ba8b24a1135af62e592",
-          "date": "2026-12-24",
-          "subject": "Place the flyout probe from its measured rect",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "8a5fe5dfbc8dcb66d4a30722137d5dc3d7cde17e",
-          "date": "2026-12-24",
-          "subject": "Size the flyout probe from the measured panel width",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "7b304ca2fbfa2e48c8a2d1a79143746a3418f359",
-          "date": "2026-12-24",
-          "subject": "Force reflow before measuring the flyout in the tray check",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "410d5acd715849a64a2c8b3a284f30eecc091d1c",
-          "date": "2026-12-24",
-          "subject": "Keep the flipped Help flyout 6px off its row",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "9f305e887937a2d0198437a29cdd48ead0b8dbb3",
-          "date": "2026-12-24",
-          "subject": "Nudge the flyout probe after reflow in the tray check",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "5b19bd6bf19b721875dfa5d3d0dba219e2bfbc60",
-          "date": "2026-12-24",
-          "subject": "Compare flyout distance with a 1px tolerance in the tray check",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "88a7af6c89fbef52523a53b669e035e592122d98",
-          "date": "2026-12-24",
-          "subject": "Settle the Help flyout before measuring it in the tray check",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "239a1b0dc88cc0cabfaaf1bb1f7ca924451801c0",
-          "date": "2026-12-24",
-          "subject": "Route More and Help flyout keyboard navigation through one branch",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "help_return"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "c23e1ac7478260a01e2e76aafe05d101324c6b0d",
-          "date": "2026-12-24",
-          "subject": "Convert the More Help submenu into a side flyout",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "help_flyout"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e82f34b9797fbfecf81552920be286f6bd9544c0",
-          "date": "2026-12-24",
-          "subject": "Normalize CyberClock Help submenus to the suite standard",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "4765a82bb229ae699d5a333eaeab82be6e160ec8",
-          "date": "2026-12-23",
-          "subject": "Tray: add diamond fallback for missing suite icons",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "aa11462fb725de036c5d90b41223cc18eaeb2100",
-          "date": "2026-12-23",
-          "subject": "Use white ink on readable accent fill in tray pin tip",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "topic": "accessibility"
-        },
-        {
-          "sha": "3adbeaf98577482847fe9ab76cc171eb28b8ea0f",
-          "date": "2026-12-23",
-          "subject": "Normalize tray header to CyberLauncher style",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e164c66cb9a4e444858bf92983d475acedd48d21",
-          "date": "2026-12-23",
-          "subject": "Grant pull-requests write in translation guidance workflow",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "b7a1b9736270e4fe5301499bc0bb536a47693e26",
-          "date": "2026-12-23",
-          "subject": "Make CyberClock tray icons sober like CyberLauncher",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "4f3930f0d7d7cce9b1aa218aac02eca5c18ea45e",
-          "date": "2026-12-23",
-          "subject": "Pin release actions, attest build provenance and publish an SBOM",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "80b3d120c5720280b57bd10d26d7cdab90f08ea4",
-          "date": "2026-12-23",
-          "subject": "Gate releases on signing secrets and verify the published .sig",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "2195d4224c3a1b6bf322d2810bcdff09100fb21c",
-          "date": "2026-12-23",
-          "subject": "Complete the CSP with object, base and form directives",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "86a5ffd17ec7c38be70d3dc89470b2e042ac9d2f",
-          "date": "2026-12-22",
-          "subject": "Regenerate app icon set from the latest master artwork",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "692eeb1fb82f39ebe7b2d1b5ec23754a47e0767b",
-          "date": "2026-12-22",
-          "subject": "Format external URL validator for rustfmt",
-          "impact": "internal",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "27167f5c8ec86611b2ce26e18353611d7eb873db",
-          "date": "2026-12-22",
-          "subject": "Security: open external URLs without a shell",
-          "impact": "user",
-          "kind": "security",
-          "review": true,
-          "reason": "security"
-        },
-        {
-          "sha": "32fb13cd9d6a1f31c0d202c5ce75e170015fbf34",
-          "date": "2026-12-22",
-          "subject": "Adopt suite adaptive branding across in-app CyberClock surfaces",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "96484d7bee31afb0ac52344414073ef337ebea5a",
-          "date": "2026-12-22",
-          "subject": "Open the standalone tray pin tip from the tray menu",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "8ca2a248a0a82c8d24c9532ba4ef0d9d5b724b40",
-          "date": "2026-12-20",
-          "subject": "Standardize the tint set to ten and lay it in one row",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "partial_outcomes": [
-            "tint_row"
-          ],
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "be5f8c52a3bda2396e96bd03c268f46028d6af41",
-          "date": "2026-12-20",
-          "subject": "Enlarge the Settings sidebar labels and finish the micro text scale",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "464c8bad943229701f3fcfe70ca7a0d8be74fe8f",
-          "date": "2026-12-20",
-          "subject": "Normalize the Settings text hierarchy",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "05f914575d1a669c4f8c6f50ec40060c510b305a",
-          "date": "2026-12-20",
-          "subject": "Refresh the app icon from the new master artwork",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "26f2bfe8cd39128394c929c9d7fa0ee2a40648d6",
-          "date": "2026-12-20",
-          "subject": "Remove stale calendar statistics mentions from READMEs",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "7ceddb700088aec9542cb05b14cd476d5b481da6",
-          "date": "2026-12-20",
-          "subject": "Document the Silver tint and shortcuts sheet in the READMEs",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        }
-      ],
-      "suggested_version": "v1.20.0",
-      "review_count": 28,
-      "security_count": 1,
-      "user": 30,
-      "internal": 1,
-      "noise": 7,
-      "tag_date": "2026-12-20",
-      "tag_days": 8,
-      "oldest_days": 8,
-      "range": "2026-12-20 - 2026-12-26"
-    },
-    {
       "app": "CyberViewer",
       "url": "https://github.com/CyberGems/CyberViewer",
       "branch": "main",
@@ -3928,10 +4099,26 @@
       "latest_tag": "v1.29.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 34,
-      "merges": 29,
-      "github_total": 63,
+      "total": 36,
+      "merges": 30,
+      "github_total": 66,
       "commits": [
+        {
+          "sha": "5e61f2640626f30bf7413e0583c7395eac6e308d",
+          "date": "2026-12-28",
+          "subject": "test(e2e): read theme colors from the search container",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "0eeb0e43b877c7ab2af3829dff07bb5fa4f153c8",
+          "date": "2026-12-28",
+          "subject": "feat(ui): standardize search field highlight across search inputs",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "0db8bf5e8fbb72364c80761de423a7cd35ede07c",
           "date": "2026-12-26",
@@ -4233,315 +4420,13 @@
       "suggested_version": "v1.30.0",
       "review_count": 17,
       "security_count": 1,
-      "user": 22,
+      "user": 23,
       "internal": 0,
-      "noise": 12,
+      "noise": 13,
       "tag_date": "2026-12-20",
       "tag_days": 8,
       "oldest_days": 8,
-      "range": "2026-12-20 - 2026-12-26"
-    },
-    {
-      "app": "CyberTray",
-      "url": "https://github.com/CyberGems/CyberTray",
-      "branch": "main",
-      "since": "v1.12.0",
-      "has_tag": true,
-      "latest_tag": "v1.12.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 31,
-      "merges": 29,
-      "github_total": 60,
-      "commits": [
-        {
-          "sha": "0fa221f3e4558d7186b7ccc9aff16ddcde268560",
-          "date": "2026-12-27",
-          "subject": "Cover the main and settings search highlights with component tests",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "f9b183bf29eb3fde74e954b8537eb5971d86a02e",
-          "date": "2026-12-27",
-          "subject": "Pin the shortcuts search highlight in the modal test",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "6015d08037914e63498145f474c3de2250993c81",
-          "date": "2026-12-27",
-          "subject": "Align shortcuts sheet search with the search highlight pattern",
-          "impact": "user",
-          "kind": "improvement",
-          "review": false,
-          "topic": "settings",
-          "partial_outcomes": [
-            "shortcut_search_line"
-          ]
-        },
-        {
-          "sha": "a43b59f18c60f64f54b888a5a7063c404d3a4b65",
-          "date": "2026-12-27",
-          "subject": "Share roving keyboard navigation for tabs and radiogroups",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "keyboard"
-        },
-        {
-          "sha": "6427af031fb98cacc88247c22a0766201da8a968",
-          "date": "2026-12-27",
-          "subject": "Improve settings panel layout, themes and i18n guards",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "118b8a7cb12e98cf201fb60217f349138cb31889",
-          "date": "2026-12-26",
-          "subject": "Group bilingual release highlights while keeping updater lists readable",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "a63d66ddf168870cff4aa5e3eb8b53b5ff6c4f92",
-          "date": "2026-12-25",
-          "subject": "Align the Italian and French Help labels with the suite",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "27cd57be0240b2b1bb9def0f125fae2790d150d1",
-          "date": "2026-12-25",
-          "subject": "Give the Help flyout test its own timeout",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "b1888545619fc59ae19b0c303a6970ca99fd5ccc",
-          "date": "2026-12-25",
-          "subject": "Standardize the tray and More Help menus",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
-        },
-        {
-          "sha": "2414a3ed414d6f50f6a3543de7c82e8ae5c36ed7",
-          "date": "2026-12-25",
-          "subject": "Open the More Help submenu as a side flyout",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "775037506e73bd628c8df24f0f9171bf2a6f7393",
-          "date": "2026-12-25",
-          "subject": "Rename the introduction to Quick setup",
-          "impact": "internal",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "9b1d089254db5b0f9c31f4149bc6963b33029b29",
-          "date": "2026-12-24",
-          "subject": "Tray: right-align suite brand header, neutral text",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e5a6d92768249a76567d74f2b0d96020723f6fd1",
-          "date": "2026-12-24",
-          "subject": "Tray: add More from CyberGems flyout",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e7196bd968835fdb488e3144a1234c73b42faaf7",
-          "date": "2026-12-23",
-          "subject": "Use white ink on readable accent fill in tray pin tip",
-          "impact": "user",
-          "kind": "fix",
-          "review": false,
-          "topic": "accessibility"
-        },
-        {
-          "sha": "f3d2eec09e18e2be5b553b6eb5782f71f509c5ed",
-          "date": "2026-12-23",
-          "subject": "Normalize tray header to CyberLauncher canonical style",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "49d74f2b339a6737645942b3b60453ad0b41b55e",
-          "date": "2026-12-23",
-          "subject": "Grant pull-requests write in translation guidance workflow",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "8c5958c8853ed6beac0ac8f5131e7e93ce7f8aa6",
-          "date": "2026-12-23",
-          "subject": "Pin release actions, attest build provenance and publish an SBOM",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "533d78c35b6148805877b19c4aef095d92fd35f9",
-          "date": "2026-12-22",
-          "subject": "Sync official PNG icon across tray, taskbar and menu brand assets",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "aebeffa4599d7a4657dbce78d0b2d664047afac1",
-          "date": "2026-12-22",
-          "subject": "Security: guard launch-app to the shelf window and sandbox all windows",
-          "impact": "user",
-          "kind": "security",
-          "review": true,
-          "reason": "security"
-        },
-        {
-          "sha": "ac868fa310c4a8e95480d75a4504af9b065d6126",
-          "date": "2026-12-22",
-          "subject": "Adopt suite adaptive branding across in-app CyberTray surfaces",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "774e6f51542293b3a20b3a2cf72b42385119be36",
-          "date": "2026-12-22",
-          "subject": "Capture the unified appearance card and refresh README shots",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "support",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "aeb73e742a9686be3bd951bc48882151b56ca4b2",
-          "date": "2026-12-22",
-          "subject": "Require the explicit onboarding flag for the automatic tray pin tip",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "onboarding",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "2a43a5d2793ab4610f08c4c9e4255829a8a0fb61",
-          "date": "2026-12-22",
-          "subject": "Anchor the tray pin tip to the tray display",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "f957ad67a0c394beb98ad434c483aab045a40ea6",
-          "date": "2026-12-21",
-          "subject": "Unify theme and accent tint picker in CyberTray",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "f2b4e706cd7a0dac4f328c6eedfffc30ab0c1e13",
-          "date": "2026-12-21",
-          "subject": "Tint settings saved LED and separator pulse with active accent",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "39f87f2cd4883357dda997f067432c207cc45af0",
-          "date": "2026-12-21",
-          "subject": "Keep the language chips on one line",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "b62224aa61d1252bc5e28699fc6e1ca4a3367ef1",
-          "date": "2026-12-21",
-          "subject": "Widen the Settings panel and finish the micro scale",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "58e6a0d1af37f495c158f533c0158e56a2d113c4",
-          "date": "2026-12-21",
-          "subject": "Align the Settings text scale",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "c05d4468f054dab219e2ed03a2c5722f72a13663",
-          "date": "2026-12-19",
-          "subject": "Increase settings sidebar text size",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "0bf4566438bfb556f5e5f39d9ef0e51d653d83c8",
-          "date": "2026-12-19",
-          "subject": "Remove uppercase styling from settings labels",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "draft_signal": "casing",
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "5da0f1bf86341622c466fdf51dc9f2deaf5b5bfc",
-          "date": "2026-12-19",
-          "subject": "Add stable React keys to ShortcutGrid list items",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        }
-      ],
-      "suggested_version": "v1.13.0",
-      "review_count": 19,
-      "security_count": 1,
-      "user": 24,
-      "internal": 1,
-      "noise": 6,
-      "tag_date": "2026-12-19",
-      "tag_days": 9,
-      "oldest_days": 9,
-      "range": "2026-12-19 - 2026-12-27"
+      "range": "2026-12-20 - 2026-12-28"
     },
     {
       "app": "CyberWall",
@@ -4941,6 +4826,47 @@
       "range": "2026-12-26 - 2026-12-27"
     },
     {
+      "app": "CyberWords",
+      "url": "https://github.com/CyberGems/CyberWords",
+      "branch": "master",
+      "since": "v0.4.0",
+      "has_tag": true,
+      "latest_tag": "v0.4.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 2,
+      "merges": 2,
+      "github_total": 4,
+      "commits": [
+        {
+          "sha": "e4a56700d1011d8147b85c5e5d67409a5357af7c",
+          "date": "2026-12-28",
+          "subject": "Refresh READMEs for the tray card and About view",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "57f0e147bd2d677e14e3505e13a72747291eaf30",
+          "date": "2026-12-28",
+          "subject": "Add About view to wiki capture script",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        }
+      ],
+      "suggested_version": null,
+      "review_count": 0,
+      "security_count": 0,
+      "user": 0,
+      "internal": 0,
+      "noise": 2,
+      "tag_date": "2026-12-28",
+      "tag_days": 0,
+      "oldest_days": 0,
+      "range": "2026-12-28 - 2026-12-28"
+    },
+    {
       "app": "CyberPDF",
       "url": "https://github.com/CyberGems/CyberPDF",
       "branch": "main",
@@ -4949,20 +4875,30 @@
       "latest_tag": "v0.5.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 0,
-      "merges": 0,
-      "github_total": 0,
-      "commits": [],
+      "total": 1,
+      "merges": 1,
+      "github_total": 2,
+      "commits": [
+        {
+          "sha": "a0028418042c762e0f3b01c752e4b63869893bc3",
+          "date": "2026-12-28",
+          "subject": "Open merged, extracted, and saved-page PDFs in a new tab",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        }
+      ],
       "suggested_version": null,
-      "review_count": 0,
+      "review_count": 1,
       "security_count": 0,
-      "user": 0,
+      "user": 1,
       "internal": 0,
       "noise": 0,
       "tag_date": "2026-12-27",
       "tag_days": 1,
-      "oldest_days": null,
-      "range": "-"
+      "oldest_days": 0,
+      "range": "2026-12-28 - 2026-12-28"
     }
   ],
   "errors": [],
@@ -6333,6 +6269,25 @@
         "CyberWall": 25,
         "CyberSnap": 15,
         "CyberPDF": 0
+      }
+    },
+    {
+      "at": "2026-12-28T22:31:27+00:00",
+      "totals": {
+        "CyberNotes": 52,
+        "CyberPaste": 52,
+        "CyberGo": 51,
+        "CyberTray": 49,
+        "CyberLauncher": 47,
+        "CyberFeeds": 45,
+        "CyberManager": 45,
+        "CyberClock": 43,
+        "CyberFiles": 41,
+        "CyberViewer": 36,
+        "CyberWall": 25,
+        "CyberSnap": 15,
+        "CyberWords": 2,
+        "CyberPDF": 1
       }
     }
   ]
