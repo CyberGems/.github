@@ -278,6 +278,15 @@ def check_draft(args: argparse.Namespace) -> int:
 
     placeholders = sorted(set(re.findall(r"\{\{[^}]+\}\}", notes)))
     require(not placeholders, f"unresolved template placeholders: {', '.join(placeholders)}")
+    # GitHub cuts release bodies around 10,000 characters in the releases list
+    # preview and can split a link or table there. Measure the rendered body the
+    # same way the app validators do (UTF-16 code units, as JavaScript counts).
+    max_notes_chars = 9700
+    notes_chars = len(notes.encode("utf-16-le")) // 2
+    require(
+        notes_chars <= max_notes_chars,
+        f"rendered notes are {notes_chars} characters; keep them at {max_notes_chars} or fewer so GitHub does not truncate the preview and break the footer",
+    )
     comments = re.findall(r"<!--.*?-->", notes, re.S)
     require(
         not comments,

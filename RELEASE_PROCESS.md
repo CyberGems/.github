@@ -43,7 +43,8 @@ was seen and that the draft is structurally ready.
   `python scripts/check_release_notes.py check --repo ../<Repo> --from <previous-tag> --to HEAD --notes <draft>.md --audit <audit>.json --version <tag>`
 - A non-zero exit means the draft is not ready. The check verifies that the
   audit matches the commit range, no template placeholders or maintainer
-  HTML comments remain, both summaries exist, the English summary is 25-45
+  HTML comments remain, the rendered body is 9,700 characters or fewer,
+  both summaries exist, the English summary is 25-45
   words, highlight counts match
   in English and Spanish, and no notes from the previous release were reused.
   It also requires coverage for every user-facing commit, rejects highlights
@@ -146,6 +147,7 @@ Choose the current selection or all apps and download **Agent draft · EN + ES (
 Each app has an English summary and grouped highlights, a Spanish mirror inside `<details>` and a separate audit. Copy the reviewed summaries and lists into the matching fields of the app template. Preserve its summary markers, version variables, links and installation guidance.
 
 - Validate the rendered Markdown after substituting placeholders and stripping comments as the app workflow does. Keep summary markers in the source template. For user-facing changes, update the repository template before the final check. A preview in a disposable clone validates only that copy. Repeat the check in the release checkout before tagging.
+- Keep the rendered release body at **9,700 characters or fewer**. GitHub truncates release notes around 10,000 characters in the releases list preview and can cut a link or table in half, which breaks the VirusTotal and SHA256 footer. Every app's `.github/scripts/validate-release-summary.mjs` enforces the limit, and `check_release_notes.py check` rejects a draft over it.
 - When checking a replacement, compare the previous behavior, the commit and the release tip. For copy changes, check the same key in each language and confirm the control still uses it. Describe a corrected label as a wording change.
 - **Partial drafts** group related outcomes within each app and retain a diff link and review status for each source. They suggest bilingual bullets linked to the source diff. They count once per commit toward missing wording until the agent covers the remaining effects. Keep review alerts independent of coverage.
 - **Awaiting wording** counts missing text independently of review alerts. The audit retains support-only work and exact reversals of a single product file. Check mixed changes and every alert even when a bullet already exists.
