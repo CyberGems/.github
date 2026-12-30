@@ -28,6 +28,7 @@ GitHub treats a public repository named `.github` as the default source of commu
 | `scripts/check_license.py` | Checks that READMEs, badges and metadata keep the GPL-3.0-only wording |
 | `.github/workflows/license-check.yml` | Reusable workflow that runs that check in an app repository |
 | `scripts/check_line_endings.py` | Finds CRLF in changed tracked files and normalizes them to LF |
+| `scripts/apply_line_endings_guard.py` | Reapplies hooks, LF attributes and `.editorconfig` after a backup restore or new repository |
 | `.githooks/` | Shared pre-commit and commit-msg dispatchers used by local suite checkouts |
 | `AI-DISCLOSURE.md` | English source of the reusable AI-use disclosure |
 | `AI-DISCLOSURE.es.md` | Spanish source of the same disclosure |
