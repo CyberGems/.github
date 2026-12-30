@@ -1,0 +1,26 @@
+#!/bin/sh
+# Suite pre-commit dispatcher. It runs the repository's own pre-commit hook
+# first, preserving local guards, and then normalizes CRLF line endings on the
+# files staged for this commit so no line-ending-only modifications remain.
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+legacy="$repo_root/.git/hooks/pre-commit"
+if [ -f "$legacy" ]; then
+    sh "$legacy" "$@" || exit $?
+fi
+
+script="C:/CyberGems/.github/scripts/check_line_endings.py"
+if [ ! -f "$script" ]; then
+    exit 0
+fi
+
+if command -v python >/dev/null 2>&1; then
+    python=python
+elif command -v python3 >/dev/null 2>&1; then
+    python=python3
+else
+    echo "line-endings guard skipped: python not found" >&2
+    exit 0
+fi
+
+"$python" "$script" --staged

@@ -27,6 +27,8 @@ GitHub trata un repositorio público llamado `.github` como la fuente por defect
 | `.github/workflows/validate-issue-forms.yml` | Ejecuta esa comprobación en cada push y pull request |
 | `scripts/check_license.py` | Comprueba que los README, las insignias y los metadatos mantienen la licencia GPL-3.0-only |
 | `.github/workflows/license-check.yml` | Flujo de trabajo reutilizable que ejecuta esa comprobación en un repositorio de app |
+| `scripts/check_line_endings.py` | Detecta CRLF en archivos rastreados modificados y los normaliza a LF |
+| `.githooks/` | Despachadores compartidos de pre-commit y commit-msg usados en las copias locales de la suite |
 | `AI-DISCLOSURE.md` | Plantilla EN de la declaración de uso de IA |
 | `AI-DISCLOSURE.es.md` | Plantilla ES de la misma declaración |
 

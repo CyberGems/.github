@@ -49,3 +49,6 @@ jobs:
 
       - name: Check licence wording and metadata
         run: python3 scripts/check_license.py --expect=MIT
+
+      - name: Check line endings
+        run: python3 scripts/check_line_endings.py .
