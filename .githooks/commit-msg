@@ -1,0 +1,11 @@
+#!/bin/sh
+# Suite commit-msg dispatcher. It forwards to the repository's own commit-msg
+# hook so installing the shared pre-commit hook never disables an existing
+# signature guard.
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+legacy="$repo_root/.git/hooks/commit-msg"
+if [ -f "$legacy" ]; then
+    exec sh "$legacy" "$@"
+fi
+exit 0

@@ -62,7 +62,7 @@ Every app that ships a language catalog also carries `### 🌍 Help translate` u
 
 - Change `README.md` and `README.es.md` together, including their tables of contents and links. A Spanish wiki link points at the `-es` page only when that translation exists; otherwise say so in the link text.
 - Copy heading anchors from the rendered README: emoji with a variation selector keep it in the slug (`#️-screenshots`, `#️-installation`), so a guessed anchor will silently break. The `🚀` heading slugged to `#-installation`; `⬇️` changed that anchor to `#️-installation`.
-- Preserve each file's existing line endings; the suite mixes CRLF and LF files.
+- Keep files in LF line endings; the suite repositories store LF and the shared line-ending guard normalizes CRLF before commits.
 - Verify the rendered README (GitHub's HTML API or the preview), not just the Markdown source.
 
 ## Local scratch and protected files
