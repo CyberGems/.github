@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T06:26:42+00:00",
+  "generated_at": "2026-12-31T19:53:55+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,81 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 84,
-      "merges": 75,
-      "github_total": 159,
+      "total": 92,
+      "merges": 85,
+      "github_total": 177,
       "commits": [
+        {
+          "sha": "81cd21cf7cf65cd8175fcacb5f8f4338ddae76d0",
+          "date": "2026-12-31",
+          "subject": "Refresh CyberNotes Settings screenshots",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "3d8a69e0e2cadedcf6da35b3fe63303f3af1e2c9",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip shadow bleed pass clicks through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "caef166f9091b24a79bb5523d00ad92f7af71201",
+          "date": "2026-12-31",
+          "subject": "Restore the full-width settings brand footer",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9135a656cc193cb3e9e3cea23ae596512d1f4d36",
+          "date": "2026-12-31",
+          "subject": "Reflow the name field earlier to accommodate longer German text",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "5f07dc3cdbe09b9462df668eee2674d5225b408b",
+          "date": "2026-12-31",
+          "subject": "Keep welcome choices visible across display scales and share the tint picker",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "53af1e18a1cd8ae279721028497f8dadb0fda3ce",
+          "date": "2026-12-31",
+          "subject": "Reflect accent intensity in the CyberNotes picker swatches",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7ae10532f19a60d5f2b21feb38e189e8d0296209",
+          "date": "2026-12-31",
+          "subject": "Calibrate CyberNotes accent intensity and scope it to the tint",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7fe7034b8d14fe575b9403874200b37ac999e461",
+          "date": "2026-12-31",
+          "subject": "Document optional full encryption in READMEs and factory notes",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "d8182a59c483c91e75cbff8cbb9153f6133ddec2",
           "date": "2026-12-30",
@@ -776,15 +847,15 @@
         }
       ],
       "suggested_version": "v1.22.0",
-      "review_count": 55,
+      "review_count": 62,
       "security_count": 0,
-      "user": 66,
+      "user": 72,
       "internal": 3,
-      "noise": 15,
+      "noise": 17,
       "tag_date": "2026-12-17",
       "tag_days": 14,
       "oldest_days": 14,
-      "range": "2026-12-17 - 2026-12-30"
+      "range": "2026-12-17 - 2026-12-31"
     },
     {
       "app": "CyberLauncher",
@@ -795,10 +866,82 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 73,
-      "merges": 58,
-      "github_total": 131,
+      "total": 81,
+      "merges": 68,
+      "github_total": 149,
       "commits": [
+        {
+          "sha": "50e19e00a2cf3143b917bc24f2c8ba24d8343fd4",
+          "date": "2026-12-31",
+          "subject": "Soften Light favorites and sidebars and neutralize context menu stars",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c21af2cfcaac39337578cd4b8f4568f8de059b53",
+          "date": "2026-12-31",
+          "subject": "Use neutral outline badges, light footer and softer clocks",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "4d6c16b52dcd33e85cea26f4a5dc180d4956a6f0",
+          "date": "2026-12-31",
+          "subject": "Keep the launch root for Vite development through junction paths",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "fcc8074ee3608c63170139de72ea0c4c4f54e9dd",
+          "date": "2026-12-31",
+          "subject": "Unify badge colors, remove light icon shadows and fix tray admin actions",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "33e237e13843d456d8b7b1e45e25f9a5dab2451e",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip shadow bleed pass clicks through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c5f4f6aa5bbd3ccfc35de8ce9eaaf14c091d5703",
+          "date": "2026-12-31",
+          "subject": "Give tray pin tip a shadow bleed and wait for the decoded icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6cdaee54e5f0b1f6059a01169b89b07cca6aedd3",
+          "date": "2026-12-31",
+          "subject": "Make tsx tests resolve tsconfig from a directory junction",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "dc7d92af708883b8ab94d70a397e2dd30c54afcd",
+          "date": "2026-12-31",
+          "subject": "Unify badge icon styling with the favorites star",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "14d3f180ab74d57c6e7e76b1b4f97d7de495c472",
           "date": "2026-12-30",
@@ -1449,15 +1592,15 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 41,
+      "review_count": 49,
       "security_count": 0,
-      "user": 48,
+      "user": 53,
       "internal": 2,
-      "noise": 23,
+      "noise": 26,
       "tag_date": "2026-12-16",
       "tag_days": 15,
       "oldest_days": 15,
-      "range": "2026-12-16 - 2026-12-30"
+      "range": "2026-12-16 - 2026-12-31"
     },
     {
       "app": "CyberManager",
@@ -1468,10 +1611,37 @@
       "latest_tag": "v1.13.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 69,
-      "merges": 57,
-      "github_total": 126,
+      "total": 72,
+      "merges": 60,
+      "github_total": 132,
       "commits": [
+        {
+          "sha": "eb883c227bb67cb2a28f908595a02ba7ced025ca",
+          "date": "2026-12-31",
+          "subject": "Align accent intensity with the suite contract",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "b5051e3123653db1cbad661196d333ebacc4d67c",
+          "date": "2026-12-31",
+          "subject": "Let clicks on the tray pin tip shadow pass through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "91c78ec08da34f1e2b57e4ebf88f266164b54e95",
+          "date": "2026-12-31",
+          "subject": "Remove the highlight tile behind the dragged tray pin icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "e4e8ecdd83ab1099fce23122f1e87a0feeba3dac",
           "date": "2026-12-30",
@@ -2075,15 +2245,631 @@
         }
       ],
       "suggested_version": "v1.14.0",
-      "review_count": 30,
+      "review_count": 33,
       "security_count": 0,
-      "user": 47,
+      "user": 50,
       "internal": 3,
       "noise": 19,
       "tag_date": "2026-12-20",
       "tag_days": 11,
       "oldest_days": 11,
-      "range": "2026-12-20 - 2026-12-30"
+      "range": "2026-12-20 - 2026-12-31"
+    },
+    {
+      "app": "CyberViewer",
+      "url": "https://github.com/CyberGems/CyberViewer",
+      "branch": "main",
+      "since": "v1.29.0",
+      "has_tag": true,
+      "latest_tag": "v1.29.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 69,
+      "merges": 57,
+      "github_total": 126,
+      "commits": [
+        {
+          "sha": "6274f783a055c5bb7cf9c362a2f832a810a7f0b9",
+          "date": "2026-12-31",
+          "subject": "Give audio visualizations their own settings panel",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6c965eda34a8b8114662c6caf11e4ce5ed25e02e",
+          "date": "2026-12-31",
+          "subject": "Persist equalizer spectrum layer choices",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "19a58872822659c021bea9b1bca863091a64382c",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip shadow bleed pass clicks through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "3610e78428df0968ff4f45e300105a32c44c4c91",
+          "date": "2026-12-31",
+          "subject": "Open the tray pin tip slot so the chevron shifts on drop",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6c89d4edd11b5d68e13dc6d29ef0512ba1ad0d4b",
+          "date": "2026-12-31",
+          "subject": "Refresh Waveform envelope with split crest gradients",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "0f12d77c8a59204f4f2fbb00a35152de667fc4f7",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "d8c4f4a1216eeb09fee5dbd523f8cb7d3fe78fea",
+          "date": "2026-12-31",
+          "subject": "Add Spiral audio visualization",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "7b761b7b91872d28e6c66043a004877370b8aacd",
+          "date": "2026-12-31",
+          "subject": "Add equalizer spectrum layer toggles",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "5c3ec42adf12b35b145375ae5dddc6c471a115e5",
+          "date": "2026-12-31",
+          "subject": "Ease fullscreen visual band into expanded space",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "796b030b9fdc9cd1e53ae68d97f1f16e95064caa",
+          "date": "2026-12-30",
+          "subject": "Show pre-EQ and post-EQ spectra behind the equalizer curve",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "4ecfd1f28320e3bb6aa7f35176820182bc6f7135",
+          "date": "2026-12-30",
+          "subject": "Add stereo channel metering to the Levels visualization",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "b3493912d21bddc54cfdb06a1876e863e591bb88",
+          "date": "2026-12-30",
+          "subject": "Fix visualizer picker menu and expand fullscreen idle visuals",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "dd68964b3382ba15bbd972ea46a825bdaa6d9e54",
+          "date": "2026-12-30",
+          "subject": "Add a live spectrum behind the equalizer curve",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "3f7ee69f2d2be0abab017ab8fc9653fce7a2f142",
+          "date": "2026-12-30",
+          "subject": "Add a peak and RMS level meter audio visualization",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "b8cc3d8510f7b759bc700b41e7a439734071d560",
+          "date": "2026-12-30",
+          "subject": "Keep audio visuals clear of the caption and fade fullscreen captions",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2c465f6dd8d1235fec8fca8f66a018fb1e6f3a11",
+          "date": "2026-12-30",
+          "subject": "Unify stereo waveform analysis and raw peak scaling",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "12fc95d907bce271324355dc8a755a4093cd95ec",
+          "date": "2026-12-30",
+          "subject": "Add a spectrogram audio visualization",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "8f2e270d15d7706a2e8f81f98adb998ea411e02b",
+          "date": "2026-12-30",
+          "subject": "Map audio visualization bands in Hz and fix spectrum caps",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "44d89d359bc706436febf745341825bfe6fc5410",
+          "date": "2026-12-30",
+          "subject": "Add optional YouTube capture view and Matrix visualizer note (#154)",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "d83077e7f31607d39160bdab9cc15a54bf6500c5",
+          "date": "2026-12-30",
+          "subject": "Add captures.json manifest, renovate capture harness, and soften canvas grid (#153)",
+          "impact": "internal",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "04c76a0ce50af30f8a98ca5aa77dd020a497667b",
+          "date": "2026-12-30",
+          "subject": "Validate that rendered release notes stay under GitHub's preview limit",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "fe9ce61f43d29e6d6f3bebbc03fd9097df293c68",
+          "date": "2026-12-29",
+          "subject": "Add dev build tray badge and menu header chip",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "7f5bb690d2c5b105e067d9139a27ce6e0ab3e24d",
+          "date": "2026-12-28",
+          "subject": "Strengthen subtitle handling and add appearance settings",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "ea26a4921893ca1bac26bb3aee60636cacca2fa4",
+          "date": "2026-12-28",
+          "subject": "Add real PGS bitmap fixture to subtitle smoke test",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "8b30e74f7325f02a684d4df1a8a263db170fb986",
+          "date": "2026-12-28",
+          "subject": "Cache embedded subtitle extraction by file metadata",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "83953b54c9fafba3d1916bd4a03a76e73c378091",
+          "date": "2026-12-28",
+          "subject": "Document sidecar and embedded subtitles in README files",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "0621c10d82556ddf7b3c128a37142f86eabf9a5d",
+          "date": "2026-12-28",
+          "subject": "Cover MP4 and WebM embedded subtitles in the smoke test",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "009c223846795676a1d7beb4f4d9597ca87754ef",
+          "date": "2026-12-28",
+          "subject": "Add real embedded subtitle extraction and smoke coverage",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "7e1e48ed293c227c32cba687a209f7f260792008",
+          "date": "2026-12-28",
+          "subject": "Stabilize video smoke session timing and 4K preview fixture",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1f0ed41c7c1364227f64f482320dd8d45688c4ec",
+          "date": "2026-12-28",
+          "subject": "Log raw file metadata for pending session drafts",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6fb2cddaee34bfa6842a38834258954019bb8337",
+          "date": "2026-12-28",
+          "subject": "Include pending draft context in workspace save errors",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "a87ffb4e14de8a4d3d34d12f3dcce0710bb6734c",
+          "date": "2026-12-28",
+          "subject": "Fix subtitle control-range escaping and improve session error logging",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "fdc4522ceb795e8607f6b83453fbece50e7f58f0",
+          "date": "2026-12-28",
+          "subject": "Fix review findings across media, security, workspace and localization",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "5e61f2640626f30bf7413e0583c7395eac6e308d",
+          "date": "2026-12-28",
+          "subject": "test(e2e): read theme colors from the search container",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "0eeb0e43b877c7ab2af3829dff07bb5fa4f153c8",
+          "date": "2026-12-28",
+          "subject": "feat(ui): standardize search field highlight across search inputs",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "0db8bf5e8fbb72364c80761de423a7cd35ede07c",
+          "date": "2026-12-26",
+          "subject": "Group bilingual release highlights while keeping updater lists readable",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "8e79573378a6a8adbdec7a7eb9c89f97a0426e81",
+          "date": "2026-12-26",
+          "subject": "Accept the openModal focus option in the YouTube parity guard",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "3d2736b4aea59009c667022505244aaf7fec9d9f",
+          "date": "2026-12-26",
+          "subject": "Restore Settings focus reliably and close one Escape layer at a time",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "46a1d9c4018777b93840cb3c5624ebd30aa1594a",
+          "date": "2026-12-26",
+          "subject": "Use Escape for the settings panel and improve its tab navigation",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "822d6038e9960a680233a3e67cbe677a35505fc3",
+          "date": "2026-12-26",
+          "subject": "Polish the settings panel layout, search and keyboard behavior",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
+        },
+        {
+          "sha": "0f62ac8d1a892cfc6b4a074d231c064aad823ee4",
+          "date": "2026-12-25",
+          "subject": "Align the German, French, Italian and Portuguese Help labels with the suite",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9f12aeba6d284904775638a88bed5ca74f4716a3",
+          "date": "2026-12-25",
+          "subject": "Complete Help submenus to match the suite standard",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "topic": "diagnostics"
+        },
+        {
+          "sha": "58855cb91d99543a42d1cbdb7d5edc55710b81ec",
+          "date": "2026-12-25",
+          "subject": "Refresh Settings search screenshots after the Quick setup rename",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "4b2aa5217eb3a63bb0b7acfce0aa6b504378a94d",
+          "date": "2026-12-25",
+          "subject": "Rename the welcome guide to Quick setup",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "4ec4a69764abd2dea713f9f01e5cbb6abaac38f4",
+          "date": "2026-12-24",
+          "subject": "Polish tray pin tip window, trigger after onboarding, and expand tests",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout"
+        },
+        {
+          "sha": "f5ccfb30aa62711d00de91eb6758108a154d1180",
+          "date": "2026-12-24",
+          "subject": "Convert tray pin tip from in-window modal to standalone window",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7fd871255a0dc29e9331803d72263bfc4f09cf08",
+          "date": "2026-12-24",
+          "subject": "Tray: neutral suite brand header text",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "e7b8f7794d9ffe8949b61fc72f2f9306fd43c1df",
+          "date": "2026-12-23",
+          "subject": "Tray: add diamond fallback for missing suite icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "21fa95ec90f96854bb0db10460420be99be44241",
+          "date": "2026-12-23",
+          "subject": "Update head-ver color assertion to --text-dim",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "48a7316633ee8afd6776018f770e023e6f1e1a0c",
+          "date": "2026-12-23",
+          "subject": "Normalize tray header to CyberLauncher style",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "70c8465fe0ec14abce01094705d73b90113b4445",
+          "date": "2026-12-23",
+          "subject": "Grant pull-requests write in translation guidance workflow",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "f757e259d3a59fc1175cacd2c288d28a914c69ea",
+          "date": "2026-12-23",
+          "subject": "Pin release actions, attest build provenance and publish an SBOM",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "31c8c10ac894841f06af7eba8741c696f2a562aa",
+          "date": "2026-12-22",
+          "subject": "Security: sandbox the GIF/AVIF thumbnail frame",
+          "impact": "user",
+          "kind": "security",
+          "review": true,
+          "reason": "security"
+        },
+        {
+          "sha": "347fe76463469848e828836896c6d4f507bc4760",
+          "date": "2026-12-22",
+          "subject": "feat(branding): adopt suite adaptive branding tokens and inline SVG",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "75cdd9005239f7623095ca3ac4dcf6bf9b41132e",
+          "date": "2026-12-21",
+          "subject": "Restore muted state after volume thumb smoke checks",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "599aaf47f236d3501837a3c249c0f768a92777bb",
+          "date": "2026-12-21",
+          "subject": "Park volume thumb at zero when muted or audio unavailable",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "47d7c63807d0a509657fac61e592f387540403d7",
+          "date": "2026-12-21",
+          "subject": "Update theme test for accent-tinted settings save indicator",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "1eccba4efe0fb01aedbe8b89dbd0bb612789090b",
+          "date": "2026-12-21",
+          "subject": "Tint settings saved LED and separator pulse with active accent",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "31578ae64be1f786fdf410685b07485caccf92c2",
+          "date": "2026-12-21",
+          "subject": "Cover settings save footer pulse and collapse in E2E",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "a7dbbd7eae58df47a4547b12e9f408c31b7d4768",
+          "date": "2026-12-21",
+          "subject": "Align the settings save footer and Close hover with the suite",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "layout",
+          "partial_outcomes": [
+            "save_pulse"
+          ]
+        },
+        {
+          "sha": "9693a4f22cf365ca5d58c3804f16128efd0f985e",
+          "date": "2026-12-21",
+          "subject": "Use mini-window theme previews and quiet settings rows",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "fab4baa97861afca8e8d2af5ff9ab7bdf67336cc",
+          "date": "2026-12-21",
+          "subject": "Align the theme and tint pickers with the suite standard",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ecbdd9b2e0bc2d988596d2c33989536620828615",
+          "date": "2026-12-21",
+          "subject": "Finish the ten-tint migration with aliases, certification and docs",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "de392c47e4563c342ad6614dad3a08b24a58d03c",
+          "date": "2026-12-21",
+          "subject": "Standardize the accent set to ten with tooltips",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1b440cf34e4366ddd71ab5d51c255edd572269e0",
+          "date": "2026-12-21",
+          "subject": "Paint the light CTA shortcut badge with the label's white ink",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "56b284a3b08d0d66ac21426460b569fb1e40b260",
+          "date": "2026-12-21",
+          "subject": "Refresh Home screenshots with Recents tabs",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "9c8f9bf0cb09ed19b3995b3183e90a49faecb1b7",
+          "date": "2026-12-20",
+          "subject": "Turn Settings section labels into real headings",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "109754634578fec3d57167b08548de0668c49bfc",
+          "date": "2026-12-20",
+          "subject": "Normalize the Settings text hierarchy",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "0d411c2827fb4d356493e54d7e6582220c1b67c8",
+          "date": "2026-12-20",
+          "subject": "Add the shortcut guide scene to wiki captures",
+          "impact": "user",
+          "kind": "feature",
+          "review": false,
+          "draft_signal": "support"
+        }
+      ],
+      "suggested_version": "v1.30.0",
+      "review_count": 31,
+      "security_count": 1,
+      "user": 46,
+      "internal": 1,
+      "noise": 22,
+      "tag_date": "2026-12-20",
+      "tag_days": 11,
+      "oldest_days": 11,
+      "range": "2026-12-20 - 2026-12-31"
     },
     {
       "app": "CyberClock",
@@ -2094,10 +2880,28 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 63,
-      "merges": 48,
-      "github_total": 111,
+      "total": 65,
+      "merges": 50,
+      "github_total": 115,
       "commits": [
+        {
+          "sha": "b88a0bf698775abdb791b1137c01625560d250d7",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip bleed pass clicks through, sit by the taskbar and open its slot",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2d9a60c75291fbb3f3851b50021620a61c6eecc0",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "b30bdad5813858ada46d27bae4aac4c8ae4530a0",
           "date": "2026-12-30",
@@ -2670,557 +3474,11 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 46,
+      "review_count": 48,
       "security_count": 1,
-      "user": 50,
+      "user": 52,
       "internal": 1,
       "noise": 12,
-      "tag_date": "2026-12-20",
-      "tag_days": 11,
-      "oldest_days": 11,
-      "range": "2026-12-20 - 2026-12-30"
-    },
-    {
-      "app": "CyberViewer",
-      "url": "https://github.com/CyberGems/CyberViewer",
-      "branch": "main",
-      "since": "v1.29.0",
-      "has_tag": true,
-      "latest_tag": "v1.29.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 61,
-      "merges": 49,
-      "github_total": 110,
-      "commits": [
-        {
-          "sha": "5c3ec42adf12b35b145375ae5dddc6c471a115e5",
-          "date": "2026-12-31",
-          "subject": "Ease fullscreen visual band into expanded space",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "796b030b9fdc9cd1e53ae68d97f1f16e95064caa",
-          "date": "2026-12-30",
-          "subject": "Show pre-EQ and post-EQ spectra behind the equalizer curve",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "4ecfd1f28320e3bb6aa7f35176820182bc6f7135",
-          "date": "2026-12-30",
-          "subject": "Add stereo channel metering to the Levels visualization",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "b3493912d21bddc54cfdb06a1876e863e591bb88",
-          "date": "2026-12-30",
-          "subject": "Fix visualizer picker menu and expand fullscreen idle visuals",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "dd68964b3382ba15bbd972ea46a825bdaa6d9e54",
-          "date": "2026-12-30",
-          "subject": "Add a live spectrum behind the equalizer curve",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "3f7ee69f2d2be0abab017ab8fc9653fce7a2f142",
-          "date": "2026-12-30",
-          "subject": "Add a peak and RMS level meter audio visualization",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "b8cc3d8510f7b759bc700b41e7a439734071d560",
-          "date": "2026-12-30",
-          "subject": "Keep audio visuals clear of the caption and fade fullscreen captions",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "2c465f6dd8d1235fec8fca8f66a018fb1e6f3a11",
-          "date": "2026-12-30",
-          "subject": "Unify stereo waveform analysis and raw peak scaling",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "12fc95d907bce271324355dc8a755a4093cd95ec",
-          "date": "2026-12-30",
-          "subject": "Add a spectrogram audio visualization",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "8f2e270d15d7706a2e8f81f98adb998ea411e02b",
-          "date": "2026-12-30",
-          "subject": "Map audio visualization bands in Hz and fix spectrum caps",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "44d89d359bc706436febf745341825bfe6fc5410",
-          "date": "2026-12-30",
-          "subject": "Add optional YouTube capture view and Matrix visualizer note (#154)",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "d83077e7f31607d39160bdab9cc15a54bf6500c5",
-          "date": "2026-12-30",
-          "subject": "Add captures.json manifest, renovate capture harness, and soften canvas grid (#153)",
-          "impact": "internal",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "04c76a0ce50af30f8a98ca5aa77dd020a497667b",
-          "date": "2026-12-30",
-          "subject": "Validate that rendered release notes stay under GitHub's preview limit",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "fe9ce61f43d29e6d6f3bebbc03fd9097df293c68",
-          "date": "2026-12-29",
-          "subject": "Add dev build tray badge and menu header chip",
-          "impact": "noise",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "7f5bb690d2c5b105e067d9139a27ce6e0ab3e24d",
-          "date": "2026-12-28",
-          "subject": "Strengthen subtitle handling and add appearance settings",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "ea26a4921893ca1bac26bb3aee60636cacca2fa4",
-          "date": "2026-12-28",
-          "subject": "Add real PGS bitmap fixture to subtitle smoke test",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "8b30e74f7325f02a684d4df1a8a263db170fb986",
-          "date": "2026-12-28",
-          "subject": "Cache embedded subtitle extraction by file metadata",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "83953b54c9fafba3d1916bd4a03a76e73c378091",
-          "date": "2026-12-28",
-          "subject": "Document sidecar and embedded subtitles in README files",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "0621c10d82556ddf7b3c128a37142f86eabf9a5d",
-          "date": "2026-12-28",
-          "subject": "Cover MP4 and WebM embedded subtitles in the smoke test",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "009c223846795676a1d7beb4f4d9597ca87754ef",
-          "date": "2026-12-28",
-          "subject": "Add real embedded subtitle extraction and smoke coverage",
-          "impact": "noise",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "7e1e48ed293c227c32cba687a209f7f260792008",
-          "date": "2026-12-28",
-          "subject": "Stabilize video smoke session timing and 4K preview fixture",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "1f0ed41c7c1364227f64f482320dd8d45688c4ec",
-          "date": "2026-12-28",
-          "subject": "Log raw file metadata for pending session drafts",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "6fb2cddaee34bfa6842a38834258954019bb8337",
-          "date": "2026-12-28",
-          "subject": "Include pending draft context in workspace save errors",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "a87ffb4e14de8a4d3d34d12f3dcce0710bb6734c",
-          "date": "2026-12-28",
-          "subject": "Fix subtitle control-range escaping and improve session error logging",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "fdc4522ceb795e8607f6b83453fbece50e7f58f0",
-          "date": "2026-12-28",
-          "subject": "Fix review findings across media, security, workspace and localization",
-          "impact": "user",
-          "kind": "fix",
-          "review": false
-        },
-        {
-          "sha": "5e61f2640626f30bf7413e0583c7395eac6e308d",
-          "date": "2026-12-28",
-          "subject": "test(e2e): read theme colors from the search container",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "0eeb0e43b877c7ab2af3829dff07bb5fa4f153c8",
-          "date": "2026-12-28",
-          "subject": "feat(ui): standardize search field highlight across search inputs",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "0db8bf5e8fbb72364c80761de423a7cd35ede07c",
-          "date": "2026-12-26",
-          "subject": "Group bilingual release highlights while keeping updater lists readable",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "8e79573378a6a8adbdec7a7eb9c89f97a0426e81",
-          "date": "2026-12-26",
-          "subject": "Accept the openModal focus option in the YouTube parity guard",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "3d2736b4aea59009c667022505244aaf7fec9d9f",
-          "date": "2026-12-26",
-          "subject": "Restore Settings focus reliably and close one Escape layer at a time",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "46a1d9c4018777b93840cb3c5624ebd30aa1594a",
-          "date": "2026-12-26",
-          "subject": "Use Escape for the settings panel and improve its tab navigation",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "822d6038e9960a680233a3e67cbe677a35505fc3",
-          "date": "2026-12-26",
-          "subject": "Polish the settings panel layout, search and keyboard behavior",
-          "impact": "user",
-          "kind": "improvement",
-          "review": false,
-          "topic": "layout"
-        },
-        {
-          "sha": "0f62ac8d1a892cfc6b4a074d231c064aad823ee4",
-          "date": "2026-12-25",
-          "subject": "Align the German, French, Italian and Portuguese Help labels with the suite",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "9f12aeba6d284904775638a88bed5ca74f4716a3",
-          "date": "2026-12-25",
-          "subject": "Complete Help submenus to match the suite standard",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "topic": "diagnostics"
-        },
-        {
-          "sha": "58855cb91d99543a42d1cbdb7d5edc55710b81ec",
-          "date": "2026-12-25",
-          "subject": "Refresh Settings search screenshots after the Quick setup rename",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "4b2aa5217eb3a63bb0b7acfce0aa6b504378a94d",
-          "date": "2026-12-25",
-          "subject": "Rename the welcome guide to Quick setup",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "4ec4a69764abd2dea713f9f01e5cbb6abaac38f4",
-          "date": "2026-12-24",
-          "subject": "Polish tray pin tip window, trigger after onboarding, and expand tests",
-          "impact": "user",
-          "kind": "improvement",
-          "review": false,
-          "topic": "layout"
-        },
-        {
-          "sha": "f5ccfb30aa62711d00de91eb6758108a154d1180",
-          "date": "2026-12-24",
-          "subject": "Convert tray pin tip from in-window modal to standalone window",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "7fd871255a0dc29e9331803d72263bfc4f09cf08",
-          "date": "2026-12-24",
-          "subject": "Tray: neutral suite brand header text",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "e7b8f7794d9ffe8949b61fc72f2f9306fd43c1df",
-          "date": "2026-12-23",
-          "subject": "Tray: add diamond fallback for missing suite icons",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "21fa95ec90f96854bb0db10460420be99be44241",
-          "date": "2026-12-23",
-          "subject": "Update head-ver color assertion to --text-dim",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "48a7316633ee8afd6776018f770e023e6f1e1a0c",
-          "date": "2026-12-23",
-          "subject": "Normalize tray header to CyberLauncher style",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "70c8465fe0ec14abce01094705d73b90113b4445",
-          "date": "2026-12-23",
-          "subject": "Grant pull-requests write in translation guidance workflow",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "f757e259d3a59fc1175cacd2c288d28a914c69ea",
-          "date": "2026-12-23",
-          "subject": "Pin release actions, attest build provenance and publish an SBOM",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "31c8c10ac894841f06af7eba8741c696f2a562aa",
-          "date": "2026-12-22",
-          "subject": "Security: sandbox the GIF/AVIF thumbnail frame",
-          "impact": "user",
-          "kind": "security",
-          "review": true,
-          "reason": "security"
-        },
-        {
-          "sha": "347fe76463469848e828836896c6d4f507bc4760",
-          "date": "2026-12-22",
-          "subject": "feat(branding): adopt suite adaptive branding tokens and inline SVG",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "75cdd9005239f7623095ca3ac4dcf6bf9b41132e",
-          "date": "2026-12-21",
-          "subject": "Restore muted state after volume thumb smoke checks",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "599aaf47f236d3501837a3c249c0f768a92777bb",
-          "date": "2026-12-21",
-          "subject": "Park volume thumb at zero when muted or audio unavailable",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "47d7c63807d0a509657fac61e592f387540403d7",
-          "date": "2026-12-21",
-          "subject": "Update theme test for accent-tinted settings save indicator",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "1eccba4efe0fb01aedbe8b89dbd0bb612789090b",
-          "date": "2026-12-21",
-          "subject": "Tint settings saved LED and separator pulse with active accent",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "31578ae64be1f786fdf410685b07485caccf92c2",
-          "date": "2026-12-21",
-          "subject": "Cover settings save footer pulse and collapse in E2E",
-          "impact": "noise",
-          "kind": "tests",
-          "review": false
-        },
-        {
-          "sha": "a7dbbd7eae58df47a4547b12e9f408c31b7d4768",
-          "date": "2026-12-21",
-          "subject": "Align the settings save footer and Close hover with the suite",
-          "impact": "user",
-          "kind": "improvement",
-          "review": false,
-          "topic": "layout",
-          "partial_outcomes": [
-            "save_pulse"
-          ]
-        },
-        {
-          "sha": "9693a4f22cf365ca5d58c3804f16128efd0f985e",
-          "date": "2026-12-21",
-          "subject": "Use mini-window theme previews and quiet settings rows",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "fab4baa97861afca8e8d2af5ff9ab7bdf67336cc",
-          "date": "2026-12-21",
-          "subject": "Align the theme and tint pickers with the suite standard",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "ecbdd9b2e0bc2d988596d2c33989536620828615",
-          "date": "2026-12-21",
-          "subject": "Finish the ten-tint migration with aliases, certification and docs",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "de392c47e4563c342ad6614dad3a08b24a58d03c",
-          "date": "2026-12-21",
-          "subject": "Standardize the accent set to ten with tooltips",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "1b440cf34e4366ddd71ab5d51c255edd572269e0",
-          "date": "2026-12-21",
-          "subject": "Paint the light CTA shortcut badge with the label's white ink",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "56b284a3b08d0d66ac21426460b569fb1e40b260",
-          "date": "2026-12-21",
-          "subject": "Refresh Home screenshots with Recents tabs",
-          "impact": "noise",
-          "kind": "docs",
-          "review": false
-        },
-        {
-          "sha": "9c8f9bf0cb09ed19b3995b3183e90a49faecb1b7",
-          "date": "2026-12-20",
-          "subject": "Turn Settings section labels into real headings",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "109754634578fec3d57167b08548de0668c49bfc",
-          "date": "2026-12-20",
-          "subject": "Normalize the Settings text hierarchy",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "0d411c2827fb4d356493e54d7e6582220c1b67c8",
-          "date": "2026-12-20",
-          "subject": "Add the shortcut guide scene to wiki captures",
-          "impact": "user",
-          "kind": "feature",
-          "review": false,
-          "draft_signal": "support"
-        }
-      ],
-      "suggested_version": "v1.30.0",
-      "review_count": 25,
-      "security_count": 1,
-      "user": 38,
-      "internal": 1,
-      "noise": 22,
       "tag_date": "2026-12-20",
       "tag_days": 11,
       "oldest_days": 11,
@@ -3235,10 +3493,36 @@
       "latest_tag": "v1.35.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 57,
-      "merges": 52,
-      "github_total": 109,
+      "total": 60,
+      "merges": 54,
+      "github_total": 114,
       "commits": [
+        {
+          "sha": "047248a871041284ab2c93d6d7d33bfdcc6e46ad",
+          "date": "2026-12-31",
+          "subject": "Keep the tray pin tip next to the taskbar, click-through and shift its chevron",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "4632fc8cd625fa9daf0982a9b10045437eb9a037",
+          "date": "2026-12-31",
+          "subject": "Format tray pin tip test to satisfy prettier",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "23f8af4cf43dc7db1f8ccfa3c0094e24a5b7ab92",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "406940f4f76c5a08eb998b5658a1ecb0ff000d1b",
           "date": "2026-12-30",
@@ -3748,15 +4032,15 @@
         }
       ],
       "suggested_version": "v1.36.0",
-      "review_count": 24,
+      "review_count": 26,
       "security_count": 0,
-      "user": 38,
+      "user": 40,
       "internal": 4,
-      "noise": 15,
+      "noise": 16,
       "tag_date": "2026-12-13",
       "tag_days": 18,
       "oldest_days": 18,
-      "range": "2026-12-13 - 2026-12-30"
+      "range": "2026-12-13 - 2026-12-31"
     },
     {
       "app": "CyberGo",
@@ -3767,10 +4051,55 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 54,
-      "merges": 51,
-      "github_total": 105,
+      "total": 59,
+      "merges": 53,
+      "github_total": 112,
       "commits": [
+        {
+          "sha": "66de3f8d4d82e0bb5cda995e0e18280369d82f08",
+          "date": "2026-12-31",
+          "subject": "Align accent intensity picker with the suite contract",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ac7f4799e786a40139af879142c1aff81b56aa4c",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip shadow bleed pass clicks through and fix the hook lint",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1d4663e6b964b1cf6f2ef4c74adc70ed364285b7",
+          "date": "2026-12-31",
+          "subject": "Sync the accent intensity draft during render to satisfy hook rules",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "154faa58ccfef003dad3b4c9ca1ebd24d83555a0",
+          "date": "2026-12-31",
+          "subject": "Keep the tray pin tip card next to the taskbar after the shadow bleed",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "694aa17ca965b7cba1e9a37f79ef4a307b855d0d",
+          "date": "2026-12-31",
+          "subject": "Give tray pin tip a shadow bleed and wait for the decoded icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "7d5f964d7cf80b32533eb7fb14b67c6d5fe90d4b",
           "date": "2026-12-30",
@@ -4139,9 +4468,6 @@
           "impact": "user",
           "kind": "other",
           "review": true,
-          "partial_outcomes": [
-            "fuchsia_tint"
-          ],
           "reason": "ambiguous"
         },
         {
@@ -4274,15 +4600,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 26,
+      "review_count": 31,
       "security_count": 0,
-      "user": 41,
+      "user": 44,
       "internal": 0,
-      "noise": 13,
+      "noise": 15,
       "tag_date": "2026-12-16",
       "tag_days": 15,
       "oldest_days": 15,
-      "range": "2026-12-16 - 2026-12-30"
+      "range": "2026-12-16 - 2026-12-31"
     },
     {
       "app": "CyberTray",
@@ -4293,10 +4619,55 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 52,
-      "merges": 39,
-      "github_total": 91,
+      "total": 57,
+      "merges": 42,
+      "github_total": 99,
       "commits": [
+        {
+          "sha": "946d3a62a78a87c602574a5d0b987f8012f53bed",
+          "date": "2026-12-31",
+          "subject": "Add rendered e2e checks for appearance previews and gradients",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "08c3ac402b1b196a2fc6d7dde780a4b01c04e050",
+          "date": "2026-12-31",
+          "subject": "Cover watcher prompt in every accent e2e case",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "fd855e878b6b70273c3abac070ab00306aea2800",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip bleed pass clicks through and open its taskbar slot",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "39cd0f624d7c340b9320e0cdf83bb712f0ff1d15",
+          "date": "2026-12-31",
+          "subject": "Read the tray pin tip card shadow from a surface token",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "31b90aa40a3458819e87c4a9e491af3f21b1bc50",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "b126ac58b477a2ca3a14c37df106b0ef67638da6",
           "date": "2026-12-30",
@@ -4757,15 +5128,15 @@
         }
       ],
       "suggested_version": "v1.13.0",
-      "review_count": 30,
+      "review_count": 34,
       "security_count": 1,
-      "user": 34,
+      "user": 39,
       "internal": 7,
       "noise": 11,
       "tag_date": "2026-12-19",
       "tag_days": 12,
       "oldest_days": 12,
-      "range": "2026-12-19 - 2026-12-30"
+      "range": "2026-12-19 - 2026-12-31"
     },
     {
       "app": "CyberFiles",
@@ -4776,10 +5147,28 @@
       "latest_tag": "v0.15.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 48,
-      "merges": 46,
-      "github_total": 94,
+      "total": 50,
+      "merges": 48,
+      "github_total": 98,
       "commits": [
+        {
+          "sha": "980957b7dc04bcb713fa57bfdbcc32be53ff9422",
+          "date": "2026-12-31",
+          "subject": "Open the tray pin tip taskbar slot and let its bleed pass clicks through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "7e56a145692238ec31e58f21b88529ff9017d5c8",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "283920ce0e25ef958ec98b6c6420cd1d8252149c",
           "date": "2026-12-30",
@@ -5206,15 +5595,15 @@
         }
       ],
       "suggested_version": "v0.16.0",
-      "review_count": 21,
+      "review_count": 23,
       "security_count": 0,
-      "user": 31,
+      "user": 33,
       "internal": 1,
       "noise": 16,
       "tag_date": "2026-12-23",
       "tag_days": 8,
       "oldest_days": 8,
-      "range": "2026-12-23 - 2026-12-30"
+      "range": "2026-12-23 - 2026-12-31"
     },
     {
       "app": "CyberWall",
@@ -5225,10 +5614,37 @@
       "latest_tag": "v2.8.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 29,
-      "merges": 24,
-      "github_total": 53,
+      "total": 32,
+      "merges": 27,
+      "github_total": 59,
       "commits": [
+        {
+          "sha": "98be78ab5fe4527388bd668cc23daf1c8fe0260c",
+          "date": "2026-12-31",
+          "subject": "Align search fields with the suite highlight pattern",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
+        },
+        {
+          "sha": "7c89668c1ad2cca148d7cc8694532483ceb01c6a",
+          "date": "2026-12-31",
+          "subject": "Let clicks on the tray pin tip shadow pass through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ba3fe6dbeb655b171f198dd5dfcd5d8dec7a0b0f",
+          "date": "2026-12-31",
+          "subject": "Remove the highlight tile behind the dragged tray pin icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "e7164603a88a4ef88986164f0f319983caaed399",
           "date": "2026-12-30",
@@ -5475,15 +5891,15 @@
         }
       ],
       "suggested_version": "v2.9.0",
-      "review_count": 9,
+      "review_count": 11,
       "security_count": 0,
-      "user": 16,
+      "user": 19,
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-22",
       "tag_days": 9,
       "oldest_days": 9,
-      "range": "2026-12-22 - 2026-12-30"
+      "range": "2026-12-22 - 2026-12-31"
     },
     {
       "app": "CyberSnap",
@@ -5494,10 +5910,28 @@
       "latest_tag": "v1.30.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 20,
-      "merges": 14,
-      "github_total": 34,
+      "total": 22,
+      "merges": 16,
+      "github_total": 38,
       "commits": [
+        {
+          "sha": "5fa178c5f83d62a6f553c506636200b0b26b28c7",
+          "date": "2026-12-31",
+          "subject": "Let clicks on the tray pin tip shadow pass through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "386a3eac66482e6a6802f75af950e125089e5ea2",
+          "date": "2026-12-31",
+          "subject": "Give tray pin tip a shadow buffer and drop the clipped tail",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "74707a74219ecd6f23a19c576d0348bd3d6170ea",
           "date": "2026-12-30",
@@ -5676,15 +6110,15 @@
         }
       ],
       "suggested_version": "v1.31.0",
-      "review_count": 7,
+      "review_count": 9,
       "security_count": 0,
-      "user": 7,
+      "user": 9,
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-25",
       "tag_days": 6,
       "oldest_days": 5,
-      "range": "2026-12-26 - 2026-12-30"
+      "range": "2026-12-26 - 2026-12-31"
     },
     {
       "app": "CyberPaste",
@@ -5695,10 +6129,19 @@
       "latest_tag": "v1.37.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 12,
-      "merges": 11,
-      "github_total": 23,
+      "total": 13,
+      "merges": 12,
+      "github_total": 25,
       "commits": [
+        {
+          "sha": "5116274e6e82b8b765fcb7a12789f210309f649c",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip bleed pass clicks through and give its card the suite shadow",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "535e719b8985552c015c4ad035845639bbdb8721",
           "date": "2026-12-30",
@@ -5806,15 +6249,15 @@
         }
       ],
       "suggested_version": "v1.37.1",
-      "review_count": 8,
+      "review_count": 9,
       "security_count": 0,
-      "user": 10,
+      "user": 11,
       "internal": 0,
       "noise": 2,
       "tag_date": "2026-12-29",
       "tag_days": 2,
       "oldest_days": 2,
-      "range": "2026-12-29 - 2026-12-30"
+      "range": "2026-12-29 - 2026-12-31"
     },
     {
       "app": "CyberPDF",
@@ -5825,10 +6268,28 @@
       "latest_tag": "v0.5.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 6,
-      "merges": 5,
-      "github_total": 11,
+      "total": 8,
+      "merges": 7,
+      "github_total": 15,
       "commits": [
+        {
+          "sha": "ce66d5a2bddea94d1b1857ad5a00c12af3842f0f",
+          "date": "2026-12-31",
+          "subject": "Let clicks outside the tray pin tip card pass through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2499302d4ca20c1f2199ba441406de34b69a613b",
+          "date": "2026-12-31",
+          "subject": "Remove the highlight tile behind the dragged tray pin icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "456c0e7df437066936bb27523c5891f26035be66",
           "date": "2026-12-30",
@@ -5883,15 +6344,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 4,
+      "review_count": 6,
       "security_count": 0,
-      "user": 2,
+      "user": 4,
       "internal": 0,
       "noise": 4,
       "tag_date": "2026-12-27",
       "tag_days": 4,
       "oldest_days": 3,
-      "range": "2026-12-28 - 2026-12-30"
+      "range": "2026-12-28 - 2026-12-31"
     },
     {
       "app": "CyberWords",
@@ -5902,10 +6363,37 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 4,
-      "merges": 4,
-      "github_total": 8,
+      "total": 7,
+      "merges": 6,
+      "github_total": 13,
       "commits": [
+        {
+          "sha": "1bede0026f9e6034eb4e4a64d5661b6456035fb1",
+          "date": "2026-12-31",
+          "subject": "Let the tray pin tip bleed pass clicks through, sit by the taskbar and open its slot",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8b2f0a699ebf178e6a9018e8975970ce955b0313",
+          "date": "2026-12-31",
+          "subject": "Expect the wider tray pin tip window in the desktop test",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1edd362932542a2c080d296c863b0b511a1fadf4",
+          "date": "2026-12-31",
+          "subject": "Polish tray pin tip shadow, icon pickup, and top-row source",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "97dec6f20791276148d2d9eb4256ddc06d9a54e6",
           "date": "2026-12-30",
@@ -5940,15 +6428,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 0,
+      "review_count": 3,
       "security_count": 0,
-      "user": 0,
+      "user": 2,
       "internal": 0,
-      "noise": 4,
+      "noise": 5,
       "tag_date": "2026-12-28",
       "tag_days": 3,
       "oldest_days": 3,
-      "range": "2026-12-28 - 2026-12-30"
+      "range": "2026-12-28 - 2026-12-31"
     }
   ],
   "errors": [],
@@ -7433,6 +7921,25 @@
         "CyberPaste": 12,
         "CyberPDF": 6,
         "CyberWords": 4
+      }
+    },
+    {
+      "at": "2026-12-31T19:53:55+00:00",
+      "totals": {
+        "CyberNotes": 92,
+        "CyberLauncher": 81,
+        "CyberManager": 72,
+        "CyberViewer": 69,
+        "CyberClock": 65,
+        "CyberFeeds": 60,
+        "CyberGo": 59,
+        "CyberTray": 57,
+        "CyberFiles": 50,
+        "CyberWall": 32,
+        "CyberSnap": 22,
+        "CyberPaste": 13,
+        "CyberPDF": 8,
+        "CyberWords": 7
       }
     }
   ]
