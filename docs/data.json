@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T19:53:55+00:00",
+  "generated_at": "2027-01-01T06:58:11+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,37 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 92,
-      "merges": 85,
-      "github_total": 177,
+      "total": 95,
+      "merges": 87,
+      "github_total": 182,
       "commits": [
+        {
+          "sha": "6cd154d0ad6931d45c18c902409ce2c58c4c8a69",
+          "date": "2026-12-31",
+          "subject": "Add CyberNotes full encryption screenshot capture (#222)",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "84b0b058d02897e37bc158f67592f2b33ee7206d",
+          "date": "2026-12-31",
+          "subject": "Prove held appearance slider keeps the backdrop hidden past the idle window",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8df9e9a9a62f91f480b2a9a0e160add55981686d",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear while adjusting appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "81cd21cf7cf65cd8175fcacb5f8f4338ddae76d0",
           "date": "2026-12-31",
@@ -847,14 +874,14 @@
         }
       ],
       "suggested_version": "v1.22.0",
-      "review_count": 62,
+      "review_count": 64,
       "security_count": 0,
-      "user": 72,
+      "user": 75,
       "internal": 3,
       "noise": 17,
       "tag_date": "2026-12-17",
-      "tag_days": 14,
-      "oldest_days": 14,
+      "tag_days": 15,
+      "oldest_days": 15,
       "range": "2026-12-17 - 2026-12-31"
     },
     {
@@ -866,10 +893,87 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 81,
-      "merges": 68,
-      "github_total": 149,
+      "total": 90,
+      "merges": 75,
+      "github_total": 165,
       "commits": [
+        {
+          "sha": "81b21a168f40fc9c9dc3dce25c4b0d7a8b4f0d2f",
+          "date": "2026-12-31",
+          "subject": "Keep E2E sidebar tooltip hover inside the painted window on narrow displays",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "10ea1a127814c21c952658ed873dfadfa8cb882a",
+          "date": "2026-12-31",
+          "subject": "Wait for tooltip gate before hovering sidebar rows in E2E",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "ef0c2149f508f591afc7503603a264e95a959ee8",
+          "date": "2026-12-31",
+          "subject": "Polish Light sidebar, enrich access tooltips and speed up settings drawer",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9b0e5f9384b9367a6c9d7c9aad5612fa72d6738e",
+          "date": "2026-12-31",
+          "subject": "Keep the terminal exit action aligned on narrow toolbars",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8815bfc904e11fe3664967696e1d685b597fc6e0",
+          "date": "2026-12-31",
+          "subject": "Widen narrow E2E viewport for right sidebar checks",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "46c22ae3ea339607efcbeeac978aea58ec661b8d",
+          "date": "2026-12-31",
+          "subject": "Keep appearance preview visible while sliders are dragged",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "1990938c211ac1f6b93022ae6ae553a82a0f3dcc",
+          "date": "2026-12-31",
+          "subject": "Refine Light terminal controls, card hover and taskbar tooltips",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c37ed9e7ddbf512ed7daf4c3b7ee32a6bf08462c",
+          "date": "2026-12-31",
+          "subject": "Soften Light controls, use SVG clock watermark and lighten terminal shadow",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c5cd6c81fb1430b3954750864a78737067041577",
+          "date": "2026-12-31",
+          "subject": "Remove Light halos, fix Light switches and neutralize favorite stars",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
         {
           "sha": "50e19e00a2cf3143b917bc24f2c8ba24d8343fd4",
           "date": "2026-12-31",
@@ -1592,14 +1696,14 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 49,
+      "review_count": 54,
       "security_count": 0,
-      "user": 53,
+      "user": 59,
       "internal": 2,
-      "noise": 26,
+      "noise": 29,
       "tag_date": "2026-12-16",
-      "tag_days": 15,
-      "oldest_days": 15,
+      "tag_days": 16,
+      "oldest_days": 16,
       "range": "2026-12-16 - 2026-12-31"
     },
     {
@@ -1611,10 +1715,53 @@
       "latest_tag": "v1.13.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 72,
-      "merges": 60,
-      "github_total": 132,
+      "total": 77,
+      "merges": 65,
+      "github_total": 142,
       "commits": [
+        {
+          "sha": "57ef1d21763672b828561e461b927c147937d7d3",
+          "date": "2027-01-01",
+          "subject": "Move the compact disk total into its column header and add the full Disk column",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "3d73a8bd2c0709d12b7789e99e6fe843a36466e1",
+          "date": "2026-12-31",
+          "subject": "Add a compact per-process Disk column and extend the disk activity LED",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "2ce1a59490276504d41ea97649a20bf029a3fef6",
+          "date": "2026-12-31",
+          "subject": "Move compact CPU and RAM totals into the column headers and give the disk lamp a fast probe",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "6c6b5580b15268381cf36d1ccad7db20c293215f",
+          "date": "2026-12-31",
+          "subject": "Align search fields with the suite highlight pattern",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
+        },
+        {
+          "sha": "d04ebfbad377bd041989b46977d462c2deb6fe3d",
+          "date": "2026-12-31",
+          "subject": "Emit quick setup capture for the wiki first run page",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "eb883c227bb67cb2a28f908595a02ba7ced025ca",
           "date": "2026-12-31",
@@ -2245,15 +2392,15 @@
         }
       ],
       "suggested_version": "v1.14.0",
-      "review_count": 33,
+      "review_count": 35,
       "security_count": 0,
-      "user": 50,
+      "user": 55,
       "internal": 3,
       "noise": 19,
       "tag_date": "2026-12-20",
-      "tag_days": 11,
-      "oldest_days": 11,
-      "range": "2026-12-20 - 2026-12-31"
+      "tag_days": 12,
+      "oldest_days": 12,
+      "range": "2026-12-20 - 2027-01-01"
     },
     {
       "app": "CyberViewer",
@@ -2264,10 +2411,19 @@
       "latest_tag": "v1.29.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 69,
-      "merges": 57,
-      "github_total": 126,
+      "total": 70,
+      "merges": 58,
+      "github_total": 128,
       "commits": [
+        {
+          "sha": "383cd10fcb164c50bc9b5b5017943bff3ca31469",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear while adjusting appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "6274f783a055c5bb7cf9c362a2f832a810a7f0b9",
           "date": "2026-12-31",
@@ -2861,14 +3017,14 @@
         }
       ],
       "suggested_version": "v1.30.0",
-      "review_count": 31,
+      "review_count": 32,
       "security_count": 1,
-      "user": 46,
+      "user": 47,
       "internal": 1,
       "noise": 22,
       "tag_date": "2026-12-20",
-      "tag_days": 11,
-      "oldest_days": 11,
+      "tag_days": 12,
+      "oldest_days": 12,
       "range": "2026-12-20 - 2026-12-31"
     },
     {
@@ -2880,10 +3036,19 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 65,
-      "merges": 50,
-      "github_total": 115,
+      "total": 66,
+      "merges": 51,
+      "github_total": 117,
       "commits": [
+        {
+          "sha": "fe165d3c8d25eed4ed98a275cc0f2b7ec555e842",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear when choosing an accent tint",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "b88a0bf698775abdb791b1137c01625560d250d7",
           "date": "2026-12-31",
@@ -3474,14 +3639,14 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 48,
+      "review_count": 49,
       "security_count": 1,
-      "user": 52,
+      "user": 53,
       "internal": 1,
       "noise": 12,
       "tag_date": "2026-12-20",
-      "tag_days": 11,
-      "oldest_days": 11,
+      "tag_days": 12,
+      "oldest_days": 12,
       "range": "2026-12-20 - 2026-12-31"
     },
     {
@@ -3493,10 +3658,27 @@
       "latest_tag": "v1.35.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 60,
-      "merges": 54,
-      "github_total": 114,
+      "total": 62,
+      "merges": 56,
+      "github_total": 118,
       "commits": [
+        {
+          "sha": "13e0d16e4f7802ae861d588d38b95624a0798e38",
+          "date": "2026-12-31",
+          "subject": "Keep appearance preview hidden through slider drags",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "54c3a5735de8b5bed3a3456efe6fcbfb48241f3e",
+          "date": "2026-12-31",
+          "subject": "Add accent intensity slider across CyberFeeds windows",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
         {
           "sha": "047248a871041284ab2c93d6d7d33bfdcc6e46ad",
           "date": "2026-12-31",
@@ -4032,14 +4214,14 @@
         }
       ],
       "suggested_version": "v1.36.0",
-      "review_count": 26,
+      "review_count": 27,
       "security_count": 0,
-      "user": 40,
+      "user": 42,
       "internal": 4,
       "noise": 16,
       "tag_date": "2026-12-13",
-      "tag_days": 18,
-      "oldest_days": 18,
+      "tag_days": 19,
+      "oldest_days": 19,
       "range": "2026-12-13 - 2026-12-31"
     },
     {
@@ -4051,10 +4233,29 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 59,
-      "merges": 53,
-      "github_total": 112,
+      "total": 61,
+      "merges": 55,
+      "github_total": 116,
       "commits": [
+        {
+          "sha": "403cf2eedba1a00623f466300c189f0bade7b629",
+          "date": "2026-12-31",
+          "subject": "Prove held appearance slider keeps the backdrop hidden past the idle window",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "draft_signal": "support",
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "dded298eeac8ead458f62b6b94bb4b06607b1985",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear while adjusting appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "66de3f8d4d82e0bb5cda995e0e18280369d82f08",
           "date": "2026-12-31",
@@ -4600,14 +4801,14 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 31,
+      "review_count": 33,
       "security_count": 0,
-      "user": 44,
+      "user": 46,
       "internal": 0,
       "noise": 15,
       "tag_date": "2026-12-16",
-      "tag_days": 15,
-      "oldest_days": 15,
+      "tag_days": 16,
+      "oldest_days": 16,
       "range": "2026-12-16 - 2026-12-31"
     },
     {
@@ -4619,10 +4820,28 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 57,
-      "merges": 42,
-      "github_total": 99,
+      "total": 59,
+      "merges": 44,
+      "github_total": 103,
       "commits": [
+        {
+          "sha": "f7f0cd6bc4eecc6b65bbb1d344233ed913a8d06f",
+          "date": "2026-12-31",
+          "subject": "Keep the backdrop hidden through appearance slider drags",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "11e354c45dd3692f8ad766537570b6bac235e88b",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear while adjusting appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "946d3a62a78a87c602574a5d0b987f8012f53bed",
           "date": "2026-12-31",
@@ -5128,14 +5347,14 @@
         }
       ],
       "suggested_version": "v1.13.0",
-      "review_count": 34,
+      "review_count": 36,
       "security_count": 1,
-      "user": 39,
+      "user": 41,
       "internal": 7,
       "noise": 11,
       "tag_date": "2026-12-19",
-      "tag_days": 12,
-      "oldest_days": 12,
+      "tag_days": 13,
+      "oldest_days": 13,
       "range": "2026-12-19 - 2026-12-31"
     },
     {
@@ -5147,10 +5366,27 @@
       "latest_tag": "v0.15.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 50,
-      "merges": 48,
-      "github_total": 98,
+      "total": 52,
+      "merges": 50,
+      "github_total": 102,
       "commits": [
+        {
+          "sha": "6b08e9b1eb303514ec870fed9e1e9a46a277018f",
+          "date": "2026-12-31",
+          "subject": "Resolve transfer conflicts and recover interrupted copies and previous versions",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "14e962ea3e6d2e30536097c67586df4c1416c454",
+          "date": "2026-12-31",
+          "subject": "Keep settings backdrop clear while adjusting appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "980957b7dc04bcb713fa57bfdbcc32be53ff9422",
           "date": "2026-12-31",
@@ -5595,14 +5831,14 @@
         }
       ],
       "suggested_version": "v0.16.0",
-      "review_count": 23,
+      "review_count": 24,
       "security_count": 0,
-      "user": 33,
+      "user": 35,
       "internal": 1,
       "noise": 16,
       "tag_date": "2026-12-23",
-      "tag_days": 8,
-      "oldest_days": 8,
+      "tag_days": 9,
+      "oldest_days": 9,
       "range": "2026-12-23 - 2026-12-31"
     },
     {
@@ -5897,8 +6133,8 @@
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-22",
-      "tag_days": 9,
-      "oldest_days": 9,
+      "tag_days": 10,
+      "oldest_days": 10,
       "range": "2026-12-22 - 2026-12-31"
     },
     {
@@ -6116,8 +6352,8 @@
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-25",
-      "tag_days": 6,
-      "oldest_days": 5,
+      "tag_days": 7,
+      "oldest_days": 6,
       "range": "2026-12-26 - 2026-12-31"
     },
     {
@@ -6255,8 +6491,8 @@
       "internal": 0,
       "noise": 2,
       "tag_date": "2026-12-29",
-      "tag_days": 2,
-      "oldest_days": 2,
+      "tag_days": 3,
+      "oldest_days": 3,
       "range": "2026-12-29 - 2026-12-31"
     },
     {
@@ -6268,10 +6504,27 @@
       "latest_tag": "v0.5.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 8,
-      "merges": 7,
-      "github_total": 15,
+      "total": 10,
+      "merges": 9,
+      "github_total": 19,
       "commits": [
+        {
+          "sha": "bd099f3831775816afce28a6f468c41a429d2f11",
+          "date": "2026-12-31",
+          "subject": "Add accent intensity with pointer-held backdrop preview",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "ebddf7baa80a9a2b7a1be85dc7189480e970f505",
+          "date": "2026-12-31",
+          "subject": "Clear the modal veil briefly while previewing appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "ce66d5a2bddea94d1b1857ad5a00c12af3842f0f",
           "date": "2026-12-31",
@@ -6343,15 +6596,15 @@
           "reason": "ambiguous"
         }
       ],
-      "suggested_version": null,
-      "review_count": 6,
+      "suggested_version": "v0.6.0",
+      "review_count": 7,
       "security_count": 0,
-      "user": 4,
+      "user": 6,
       "internal": 0,
       "noise": 4,
       "tag_date": "2026-12-27",
-      "tag_days": 4,
-      "oldest_days": 3,
+      "tag_days": 5,
+      "oldest_days": 4,
       "range": "2026-12-28 - 2026-12-31"
     },
     {
@@ -6434,8 +6687,8 @@
       "internal": 0,
       "noise": 5,
       "tag_date": "2026-12-28",
-      "tag_days": 3,
-      "oldest_days": 3,
+      "tag_days": 4,
+      "oldest_days": 4,
       "range": "2026-12-28 - 2026-12-31"
     }
   ],
@@ -7939,6 +8192,25 @@
         "CyberSnap": 22,
         "CyberPaste": 13,
         "CyberPDF": 8,
+        "CyberWords": 7
+      }
+    },
+    {
+      "at": "2027-01-01T06:58:11+00:00",
+      "totals": {
+        "CyberNotes": 95,
+        "CyberLauncher": 90,
+        "CyberManager": 77,
+        "CyberViewer": 70,
+        "CyberClock": 66,
+        "CyberFeeds": 62,
+        "CyberGo": 61,
+        "CyberTray": 59,
+        "CyberFiles": 52,
+        "CyberWall": 32,
+        "CyberSnap": 22,
+        "CyberPaste": 13,
+        "CyberPDF": 10,
         "CyberWords": 7
       }
     }
