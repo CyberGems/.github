@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T06:58:11+00:00",
+  "generated_at": "2027-01-01T19:56:20+00:00",
   "root": "/home/runner/work/.github/.github/repos",
   "fetched": false,
   "apps": [
@@ -12,10 +12,37 @@
       "latest_tag": "v1.21.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 95,
-      "merges": 87,
-      "github_total": 182,
+      "total": 98,
+      "merges": 91,
+      "github_total": 189,
       "commits": [
+        {
+          "sha": "c8452a4d396e2b487e8a63b60680b802de3354b3",
+          "date": "2027-01-01",
+          "subject": "Run vitest through its canonical path to avoid dual runtime instances",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "a136bf5ed0ab59cfc00db65c0fa45b37cd568bbf",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons on one row",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "af75a4bfe54c35e5906ed3b9b1cf59611980016d",
+          "date": "2027-01-01",
+          "subject": "Delay note list header flyout open on hover",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "6cd154d0ad6931d45c18c902409ce2c58c4c8a69",
           "date": "2026-12-31",
@@ -874,15 +901,15 @@
         }
       ],
       "suggested_version": "v1.22.0",
-      "review_count": 64,
+      "review_count": 67,
       "security_count": 0,
-      "user": 75,
+      "user": 78,
       "internal": 3,
       "noise": 17,
       "tag_date": "2026-12-17",
       "tag_days": 15,
       "oldest_days": 15,
-      "range": "2026-12-17 - 2026-12-31"
+      "range": "2026-12-17 - 2027-01-01"
     },
     {
       "app": "CyberLauncher",
@@ -893,10 +920,36 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 90,
-      "merges": 75,
-      "github_total": 165,
+      "total": 93,
+      "merges": 79,
+      "github_total": 172,
       "commits": [
+        {
+          "sha": "490cbf6a4ce5e5a20f116286e76d5ee496b3ea41",
+          "date": "2027-01-01",
+          "subject": "Fix Settings first open and unify panel headers",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "0c4df667c07a0ddbfb12073d71ea3e75fac90a0e",
+          "date": "2027-01-01",
+          "subject": "Refine tooltips, drawers and settings open performance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "d88475a44151746c3193d543ce2e8e1d031ad00d",
+          "date": "2027-01-01",
+          "subject": "Keep tray pin tip buttons on one row and make dismiss the primary action",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "81b21a168f40fc9c9dc3dce25c4b0d7a8b4f0d2f",
           "date": "2026-12-31",
@@ -1696,15 +1749,15 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 54,
+      "review_count": 56,
       "security_count": 0,
-      "user": 59,
+      "user": 62,
       "internal": 2,
       "noise": 29,
       "tag_date": "2026-12-16",
       "tag_days": 16,
       "oldest_days": 16,
-      "range": "2026-12-16 - 2026-12-31"
+      "range": "2026-12-16 - 2027-01-01"
     },
     {
       "app": "CyberManager",
@@ -1715,10 +1768,114 @@
       "latest_tag": "v1.13.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 77,
-      "merges": 65,
-      "github_total": 142,
+      "total": 89,
+      "merges": 73,
+      "github_total": 162,
       "commits": [
+        {
+          "sha": "10db8e3b5260d10f719fd0d82063f21ed10f2160",
+          "date": "2027-01-01",
+          "subject": "Document column persistence, header navigation, tooltip dismissal and resource alerts",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "cfab8c3e731769f3d2ea611592c014602a3c6830",
+          "date": "2027-01-01",
+          "subject": "Redesign resource notifications with app branding and themed cards",
+          "impact": "user",
+          "kind": "improvement",
+          "review": false,
+          "topic": "settings"
+        },
+        {
+          "sha": "8b9b98ed1fdaa27edf90784090ed2ac64386a8f3",
+          "date": "2027-01-01",
+          "subject": "Dismiss hover tooltips when the pointer leaves their target",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "54e963322594ff232c84aae3e363cbabf15bbe61",
+          "date": "2027-01-01",
+          "subject": "Use guarded visual tree walking in header navigation",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c9f5fe967741e5a534bb830a81cb1e97c194a8d6",
+          "date": "2027-01-01",
+          "subject": "Route header navigation through the shared header helper",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "8ac903a018dac93b2fe2f29c6ff248be39531016",
+          "date": "2027-01-01",
+          "subject": "Navigate between column headers with arrow keys",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "248d8b4646498c278edba0b7863031dd6dd20bd1",
+          "date": "2027-01-01",
+          "subject": "Persist compact column visibility across restarts",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "03dd9accbe381346ebe8355b546a5851daa48c88",
+          "date": "2027-01-01",
+          "subject": "Announce the Alt+H shortcut on the full Disk header tooltip",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "5ee6c780a8e1b737466975a18529a04321fb9c98",
+          "date": "2027-01-01",
+          "subject": "Improve Disk header menus, compact column visibility, graph tooltips and mode transitions",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "636d904468b733cf8d80a62ad4c3387b8df50c6a",
+          "date": "2027-01-01",
+          "subject": "Scale compact header totals, deepen header surface and add disk sort modes",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "5db25979ee743979ed1bffd1f54379709f434721",
+          "date": "2027-01-01",
+          "subject": "Update tray pin tip test for the primary got it button",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "452373263d5ad7e9bb82e87d664de4e50aea23f3",
+          "date": "2027-01-01",
+          "subject": "Standardize tray pin tip buttons and icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "57ef1d21763672b828561e461b927c147937d7d3",
           "date": "2027-01-01",
@@ -2392,11 +2549,11 @@
         }
       ],
       "suggested_version": "v1.14.0",
-      "review_count": 35,
+      "review_count": 42,
       "security_count": 0,
-      "user": 55,
+      "user": 65,
       "internal": 3,
-      "noise": 19,
+      "noise": 21,
       "tag_date": "2026-12-20",
       "tag_days": 12,
       "oldest_days": 12,
@@ -2411,10 +2568,18 @@
       "latest_tag": "v1.29.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 70,
-      "merges": 58,
-      "github_total": 128,
+      "total": 71,
+      "merges": 59,
+      "github_total": 130,
       "commits": [
+        {
+          "sha": "06978ec431fe3cce88a99a914e454c70724d655d",
+          "date": "2027-01-01",
+          "subject": "Document CyberGems.CyberViewer WinGet package",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
         {
           "sha": "383cd10fcb164c50bc9b5b5017943bff3ca31469",
           "date": "2026-12-31",
@@ -3021,11 +3186,11 @@
       "security_count": 1,
       "user": 47,
       "internal": 1,
-      "noise": 22,
+      "noise": 23,
       "tag_date": "2026-12-20",
       "tag_days": 12,
       "oldest_days": 12,
-      "range": "2026-12-20 - 2026-12-31"
+      "range": "2026-12-20 - 2027-01-01"
     },
     {
       "app": "CyberClock",
@@ -3036,10 +3201,19 @@
       "latest_tag": "v1.19.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 66,
-      "merges": 51,
-      "github_total": 117,
+      "total": 67,
+      "merges": 52,
+      "github_total": 119,
       "commits": [
+        {
+          "sha": "7b9d3e1b0f2efb421f432a6c9b98eded0b375db3",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons and fade the slot highlight out",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "fe165d3c8d25eed4ed98a275cc0f2b7ec555e842",
           "date": "2026-12-31",
@@ -3639,15 +3813,15 @@
         }
       ],
       "suggested_version": "v1.20.0",
-      "review_count": 49,
+      "review_count": 50,
       "security_count": 1,
-      "user": 53,
+      "user": 54,
       "internal": 1,
       "noise": 12,
       "tag_date": "2026-12-20",
       "tag_days": 12,
       "oldest_days": 12,
-      "range": "2026-12-20 - 2026-12-31"
+      "range": "2026-12-20 - 2027-01-01"
     },
     {
       "app": "CyberFeeds",
@@ -3658,10 +3832,27 @@
       "latest_tag": "v1.35.1",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 62,
-      "merges": 56,
-      "github_total": 118,
+      "total": 64,
+      "merges": 57,
+      "github_total": 121,
       "commits": [
+        {
+          "sha": "176c327c6bdcfe8a557bf01d70c64cb3795ec0da",
+          "date": "2027-01-01",
+          "subject": "Wrap the tray pin tip contract assertions",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "77419f69e6eb30704a15c39a6ff9ad8bffc7fd1c",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons and fade the slot highlight out",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "13e0d16e4f7802ae861d588d38b95624a0798e38",
           "date": "2026-12-31",
@@ -4214,15 +4405,15 @@
         }
       ],
       "suggested_version": "v1.36.0",
-      "review_count": 27,
+      "review_count": 28,
       "security_count": 0,
-      "user": 42,
+      "user": 43,
       "internal": 4,
-      "noise": 16,
+      "noise": 17,
       "tag_date": "2026-12-13",
       "tag_days": 19,
       "oldest_days": 19,
-      "range": "2026-12-13 - 2026-12-31"
+      "range": "2026-12-13 - 2027-01-01"
     },
     {
       "app": "CyberGo",
@@ -4233,10 +4424,19 @@
       "latest_tag": "v0.1.0-alpha.11",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 61,
-      "merges": 55,
-      "github_total": 116,
+      "total": 62,
+      "merges": 56,
+      "github_total": 118,
       "commits": [
+        {
+          "sha": "ef79225c200def7fe012297a16380cbf4dbceda7",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons on one row",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "403cf2eedba1a00623f466300c189f0bade7b629",
           "date": "2026-12-31",
@@ -4801,15 +5001,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 33,
+      "review_count": 34,
       "security_count": 0,
-      "user": 46,
+      "user": 47,
       "internal": 0,
       "noise": 15,
       "tag_date": "2026-12-16",
       "tag_days": 16,
       "oldest_days": 16,
-      "range": "2026-12-16 - 2026-12-31"
+      "range": "2026-12-16 - 2027-01-01"
     },
     {
       "app": "CyberTray",
@@ -4820,10 +5020,19 @@
       "latest_tag": "v1.12.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 59,
-      "merges": 44,
-      "github_total": 103,
+      "total": 60,
+      "merges": 45,
+      "github_total": 105,
       "commits": [
+        {
+          "sha": "b5488a7dadc6a4486cc905334634b130f13fd251",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons and fade the slot highlight out",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "f7f0cd6bc4eecc6b65bbb1d344233ed913a8d06f",
           "date": "2026-12-31",
@@ -5347,15 +5556,15 @@
         }
       ],
       "suggested_version": "v1.13.0",
-      "review_count": 36,
+      "review_count": 37,
       "security_count": 1,
-      "user": 41,
+      "user": 42,
       "internal": 7,
       "noise": 11,
       "tag_date": "2026-12-19",
       "tag_days": 13,
       "oldest_days": 13,
-      "range": "2026-12-19 - 2026-12-31"
+      "range": "2026-12-19 - 2027-01-01"
     },
     {
       "app": "CyberFiles",
@@ -5366,10 +5575,19 @@
       "latest_tag": "v0.15.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 52,
-      "merges": 50,
-      "github_total": 102,
+      "total": 53,
+      "merges": 51,
+      "github_total": 104,
       "commits": [
+        {
+          "sha": "41f4821d3aebefc27a90d3c79433c28056a0870b",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons and fade the slot highlight out",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "6b08e9b1eb303514ec870fed9e1e9a46a277018f",
           "date": "2026-12-31",
@@ -5831,15 +6049,15 @@
         }
       ],
       "suggested_version": "v0.16.0",
-      "review_count": 24,
+      "review_count": 25,
       "security_count": 0,
-      "user": 35,
+      "user": 36,
       "internal": 1,
       "noise": 16,
       "tag_date": "2026-12-23",
       "tag_days": 9,
       "oldest_days": 9,
-      "range": "2026-12-23 - 2026-12-31"
+      "range": "2026-12-23 - 2027-01-01"
     },
     {
       "app": "CyberWall",
@@ -5850,10 +6068,64 @@
       "latest_tag": "v2.8.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 32,
-      "merges": 27,
-      "github_total": 59,
+      "total": 38,
+      "merges": 33,
+      "github_total": 71,
       "commits": [
+        {
+          "sha": "59ea64a688f9bc24ac48190df7b728bd652cefb0",
+          "date": "2027-01-01",
+          "subject": "Drive every tooltip from hover enter and leave app-wide",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2ad806df96aa1e0131788e0453dc29c5af9b22c1",
+          "date": "2027-01-01",
+          "subject": "Drive chart tooltips from hover enter and leave for instant handover",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c5d745eb95d9a06163c5b44e9ebf57e81461a3af",
+          "date": "2027-01-01",
+          "subject": "Open chart tooltips below their control so they hand over instantly",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ea4e63d3b5d965e52e133d3c15ec1af6de766227",
+          "date": "2027-01-01",
+          "subject": "Give every tooltip a finite show duration so none stick around",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "5ab8538e1213250075622d1d83a14b03e0e04d42",
+          "date": "2027-01-01",
+          "subject": "Lift accent button fills for ink contrast and derive a per-tint hover",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "40cc28adda0226745ed73ecc0557bc0f028ed969",
+          "date": "2027-01-01",
+          "subject": "Standardize tray pin tip buttons and icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "98be78ab5fe4527388bd668cc23daf1c8fe0260c",
           "date": "2026-12-31",
@@ -6127,15 +6399,300 @@
         }
       ],
       "suggested_version": "v2.9.0",
-      "review_count": 11,
+      "review_count": 17,
       "security_count": 0,
-      "user": 19,
+      "user": 25,
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-22",
       "tag_days": 10,
       "oldest_days": 10,
-      "range": "2026-12-22 - 2026-12-31"
+      "range": "2026-12-22 - 2027-01-01"
+    },
+    {
+      "app": "CyberPDF",
+      "url": "https://github.com/CyberGems/CyberPDF",
+      "branch": "main",
+      "since": "v0.5.0",
+      "has_tag": true,
+      "latest_tag": "v0.5.0",
+      "latest_tag_reachable": true,
+      "stale_tag": false,
+      "total": 30,
+      "merges": 27,
+      "github_total": 57,
+      "commits": [
+        {
+          "sha": "96d092539af110b8cc3509fb899e96451ea4b2bd",
+          "date": "2027-01-01",
+          "subject": "Verify upgrades from the previous published release",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "aa4ed2617fa0aacdd67932c5b1fc230d7519e9e5",
+          "date": "2027-01-01",
+          "subject": "Fix tab switcher search contrast and close-all confirmation",
+          "impact": "user",
+          "kind": "fix",
+          "review": false
+        },
+        {
+          "sha": "a22d949477286d99e4ded855d19d9b97a696e177",
+          "date": "2027-01-01",
+          "subject": "Soften the recent and tab switcher row hover",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "cbf703ef08079ec4e9f3f775af07d88f514b0219",
+          "date": "2027-01-01",
+          "subject": "Rotate sidebar thumbnails with the viewer and resize their slots",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "4890ccd9b74f3b86614c7c7b3299e349ad610b75",
+          "date": "2027-01-01",
+          "subject": "Test installer upgrades for obsolete runtime files",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "bcb85932aed53347a198e23362cca3b4aebc6de2",
+          "date": "2027-01-01",
+          "subject": "Draw the add-tab button with a dashed rounded outline",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "cfb27122cb6019a8e4e5dc967d2432af76cedfed",
+          "date": "2027-01-01",
+          "subject": "Soften the sidebar handle hover to match the draggable edge",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "c4075ad68a98445e9a9f6af69c496ca614f420f5",
+          "date": "2027-01-01",
+          "subject": "Cap the sidebar width at a useful maximum",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "03ba3f811fa00ecf01215e4eb30c95f8365cc7e8",
+          "date": "2027-01-01",
+          "subject": "Add Markdown export for local highlights and bookmarks",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "495bdef2cdf509da91ab55152e666f2201984c86",
+          "date": "2027-01-01",
+          "subject": "Refresh final-package measurements and document print memory behavior",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "229182fd26db8901d894b67c63ed12c08cef33c6",
+          "date": "2027-01-01",
+          "subject": "Keep print rasters out of the page cache and clean stale runtime files on upgrade",
+          "impact": "internal",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "543de4aa6f469bcf2baf5a4d285ed9f61fc6a52c",
+          "date": "2027-01-01",
+          "subject": "Rebuild page layout at the active monitor DPI",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "534bd6893a3dc12c6e7847ee9d5a5a3e3fa5b61b",
+          "date": "2027-01-01",
+          "subject": "Simplify the READMEs and refresh published-build measurements",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "9332f3e962d18d1e45a2ad3b2666f2205f11631d",
+          "date": "2027-01-01",
+          "subject": "Register the thumbs up icon in the vector icon table",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "887adc2d9e1c71701fa5d4460992e70ce18ff625",
+          "date": "2027-01-01",
+          "subject": "Standardize tray pin tip action buttons and icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ba1de0bb88b2dc06f4040d2acc4ef814a49b3b6f",
+          "date": "2027-01-01",
+          "subject": "Refresh English and Spanish README captures with corrected sample PDF",
+          "impact": "noise",
+          "kind": "docs",
+          "review": false
+        },
+        {
+          "sha": "7cd4341a094d6486ab4618c36dee161cc6d8ad91",
+          "date": "2027-01-01",
+          "subject": "Explain local-only annotations in the Save As flow and guides",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "78a37141062198a639daec773062dca8be4b3cc3",
+          "date": "2027-01-01",
+          "subject": "Wait for print source disposal without a lingering delay timer",
+          "impact": "noise",
+          "kind": "tests",
+          "review": false
+        },
+        {
+          "sha": "b802a50c384abcd4c3ea5c772c9df5a7dac2c249",
+          "date": "2027-01-01",
+          "subject": "Stream print pages through a bounded one-page look-ahead buffer",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "07a554d71f92f72f8ac45aede5667c1199ee0651",
+          "date": "2027-01-01",
+          "subject": "Preserve annotations and surface save failures with recovery copy",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "bd099f3831775816afce28a6f468c41a429d2f11",
+          "date": "2026-12-31",
+          "subject": "Add accent intensity with pointer-held backdrop preview",
+          "impact": "user",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "ebddf7baa80a9a2b7a1be85dc7189480e970f505",
+          "date": "2026-12-31",
+          "subject": "Clear the modal veil briefly while previewing appearance",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "ce66d5a2bddea94d1b1857ad5a00c12af3842f0f",
+          "date": "2026-12-31",
+          "subject": "Let clicks outside the tray pin tip card pass through",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "2499302d4ca20c1f2199ba441406de34b69a613b",
+          "date": "2026-12-31",
+          "subject": "Remove the highlight tile behind the dragged tray pin icon",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "456c0e7df437066936bb27523c5891f26035be66",
+          "date": "2026-12-30",
+          "subject": "Align Windows taskbar titles with suite format",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "476299e9378e0f0c8602c7154f0759659d5909a3",
+          "date": "2026-12-30",
+          "subject": "Keep release notes under GitHub's preview limit and validate the summary",
+          "impact": "noise",
+          "kind": "maintenance",
+          "review": false
+        },
+        {
+          "sha": "9ee8cb015391ed74260e74daff7194ce731bfbf6",
+          "date": "2026-12-29",
+          "subject": "Harden shortcut validation and desktop workflow E2E",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "200448c3654df9d721bc9f6d26df4ea1b4ed1de6",
+          "date": "2026-12-29",
+          "subject": "Close deep review findings across engine, UI, CI and docs",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "37f178740a1fc153d947adb89bc3350ea54def25",
+          "date": "2026-12-29",
+          "subject": "Add dev build tray badge and menu header chip",
+          "impact": "noise",
+          "kind": "feature",
+          "review": false
+        },
+        {
+          "sha": "a0028418042c762e0f3b01c752e4b63869893bc3",
+          "date": "2026-12-28",
+          "subject": "Open merged, extracted, and saved-page PDFs in a new tab",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        }
+      ],
+      "suggested_version": "v0.6.0",
+      "review_count": 20,
+      "security_count": 0,
+      "user": 19,
+      "internal": 1,
+      "noise": 10,
+      "tag_date": "2026-12-27",
+      "tag_days": 5,
+      "oldest_days": 4,
+      "range": "2026-12-28 - 2027-01-01"
     },
     {
       "app": "CyberSnap",
@@ -6146,10 +6703,19 @@
       "latest_tag": "v1.30.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 22,
-      "merges": 16,
-      "github_total": 38,
+      "total": 23,
+      "merges": 17,
+      "github_total": 40,
       "commits": [
+        {
+          "sha": "70a4999b6dccbc09cd32bcada6bb2f1a82a93f95",
+          "date": "2027-01-01",
+          "subject": "Standardize tray pin tip buttons and icons",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "5fa178c5f83d62a6f553c506636200b0b26b28c7",
           "date": "2026-12-31",
@@ -6346,15 +6912,15 @@
         }
       ],
       "suggested_version": "v1.31.0",
-      "review_count": 9,
+      "review_count": 10,
       "security_count": 0,
-      "user": 9,
+      "user": 10,
       "internal": 0,
       "noise": 13,
       "tag_date": "2026-12-25",
       "tag_days": 7,
       "oldest_days": 6,
-      "range": "2026-12-26 - 2026-12-31"
+      "range": "2026-12-26 - 2027-01-01"
     },
     {
       "app": "CyberPaste",
@@ -6365,10 +6931,19 @@
       "latest_tag": "v1.37.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 13,
-      "merges": 12,
-      "github_total": 25,
+      "total": 14,
+      "merges": 13,
+      "github_total": 27,
       "commits": [
+        {
+          "sha": "de9c18b1c9bca8aff71e2c729f52d0b22d3d1683",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons on one row",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "5116274e6e82b8b765fcb7a12789f210309f649c",
           "date": "2026-12-31",
@@ -6485,127 +7060,15 @@
         }
       ],
       "suggested_version": "v1.37.1",
-      "review_count": 9,
+      "review_count": 10,
       "security_count": 0,
-      "user": 11,
+      "user": 12,
       "internal": 0,
       "noise": 2,
       "tag_date": "2026-12-29",
       "tag_days": 3,
       "oldest_days": 3,
-      "range": "2026-12-29 - 2026-12-31"
-    },
-    {
-      "app": "CyberPDF",
-      "url": "https://github.com/CyberGems/CyberPDF",
-      "branch": "main",
-      "since": "v0.5.0",
-      "has_tag": true,
-      "latest_tag": "v0.5.0",
-      "latest_tag_reachable": true,
-      "stale_tag": false,
-      "total": 10,
-      "merges": 9,
-      "github_total": 19,
-      "commits": [
-        {
-          "sha": "bd099f3831775816afce28a6f468c41a429d2f11",
-          "date": "2026-12-31",
-          "subject": "Add accent intensity with pointer-held backdrop preview",
-          "impact": "user",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "ebddf7baa80a9a2b7a1be85dc7189480e970f505",
-          "date": "2026-12-31",
-          "subject": "Clear the modal veil briefly while previewing appearance",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "ce66d5a2bddea94d1b1857ad5a00c12af3842f0f",
-          "date": "2026-12-31",
-          "subject": "Let clicks outside the tray pin tip card pass through",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "2499302d4ca20c1f2199ba441406de34b69a613b",
-          "date": "2026-12-31",
-          "subject": "Remove the highlight tile behind the dragged tray pin icon",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "456c0e7df437066936bb27523c5891f26035be66",
-          "date": "2026-12-30",
-          "subject": "Align Windows taskbar titles with suite format",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "476299e9378e0f0c8602c7154f0759659d5909a3",
-          "date": "2026-12-30",
-          "subject": "Keep release notes under GitHub's preview limit and validate the summary",
-          "impact": "noise",
-          "kind": "maintenance",
-          "review": false
-        },
-        {
-          "sha": "9ee8cb015391ed74260e74daff7194ce731bfbf6",
-          "date": "2026-12-29",
-          "subject": "Harden shortcut validation and desktop workflow E2E",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "200448c3654df9d721bc9f6d26df4ea1b4ed1de6",
-          "date": "2026-12-29",
-          "subject": "Close deep review findings across engine, UI, CI and docs",
-          "impact": "noise",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        },
-        {
-          "sha": "37f178740a1fc153d947adb89bc3350ea54def25",
-          "date": "2026-12-29",
-          "subject": "Add dev build tray badge and menu header chip",
-          "impact": "noise",
-          "kind": "feature",
-          "review": false
-        },
-        {
-          "sha": "a0028418042c762e0f3b01c752e4b63869893bc3",
-          "date": "2026-12-28",
-          "subject": "Open merged, extracted, and saved-page PDFs in a new tab",
-          "impact": "user",
-          "kind": "other",
-          "review": true,
-          "reason": "ambiguous"
-        }
-      ],
-      "suggested_version": "v0.6.0",
-      "review_count": 7,
-      "security_count": 0,
-      "user": 6,
-      "internal": 0,
-      "noise": 4,
-      "tag_date": "2026-12-27",
-      "tag_days": 5,
-      "oldest_days": 4,
-      "range": "2026-12-28 - 2026-12-31"
+      "range": "2026-12-29 - 2027-01-01"
     },
     {
       "app": "CyberWords",
@@ -6616,10 +7079,28 @@
       "latest_tag": "v0.4.0",
       "latest_tag_reachable": true,
       "stale_tag": false,
-      "total": 7,
-      "merges": 6,
-      "github_total": 13,
+      "total": 9,
+      "merges": 7,
+      "github_total": 16,
       "commits": [
+        {
+          "sha": "ebd7e11bc3ddbfd63865ae1d38249b636a26e223",
+          "date": "2027-01-01",
+          "subject": "Update the tray pin tip window width in the desktop test",
+          "impact": "noise",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
+        {
+          "sha": "9834928f5357c274ab356cd91489cdedd604721a",
+          "date": "2027-01-01",
+          "subject": "Standardize the tray pin tip buttons and fade the slot highlight out",
+          "impact": "user",
+          "kind": "other",
+          "review": true,
+          "reason": "ambiguous"
+        },
         {
           "sha": "1bede0026f9e6034eb4e4a64d5661b6456035fb1",
           "date": "2026-12-31",
@@ -6681,15 +7162,15 @@
         }
       ],
       "suggested_version": null,
-      "review_count": 3,
+      "review_count": 5,
       "security_count": 0,
-      "user": 2,
+      "user": 3,
       "internal": 0,
-      "noise": 5,
+      "noise": 6,
       "tag_date": "2026-12-28",
       "tag_days": 4,
       "oldest_days": 4,
-      "range": "2026-12-28 - 2026-12-31"
+      "range": "2026-12-28 - 2027-01-01"
     }
   ],
   "errors": [],
@@ -8212,6 +8693,25 @@
         "CyberPaste": 13,
         "CyberPDF": 10,
         "CyberWords": 7
+      }
+    },
+    {
+      "at": "2027-01-01T19:56:20+00:00",
+      "totals": {
+        "CyberNotes": 98,
+        "CyberLauncher": 93,
+        "CyberManager": 89,
+        "CyberViewer": 71,
+        "CyberClock": 67,
+        "CyberFeeds": 64,
+        "CyberGo": 62,
+        "CyberTray": 60,
+        "CyberFiles": 53,
+        "CyberWall": 38,
+        "CyberPDF": 30,
+        "CyberSnap": 23,
+        "CyberPaste": 14,
+        "CyberWords": 9
       }
     }
   ]
